@@ -66,8 +66,9 @@ html[dir=ltr] th,html[dir=ltr] td,html[dir=ltr] header button{text-align:left}ht
 html[dir=ltr] #tg{right:auto;left:260px;border-radius:0 10px 10px 0;transform:scaleX(-1)}html[dir=ltr] #app.mini #tg{left:0;right:auto}html[dir=ltr] #lg{left:auto;right:14px}html[dir=ltr] td small{text-align:left}
 @media print{#lg{display:none}}
 #pg button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}#pg b{color:var(--a)}
+.jl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin:6px 0}
 </style></head><body>
-<div id="login" hidden><div class="form"><h1>MGCHEM</h1><p>نظام إدارة المصنع</p><input id="em" type="email" placeholder="البريد الإلكتروني" dir="ltr"><input id="pw" type="password" placeholder="كلمة المرور" dir="ltr"><button class="p" id="go">دخول</button><p class="err" id="le"></p></div></div>
+<div id="login" hidden><div class="form"><h1>MGCHEM</h1><p>نظام إدارة المصنع</p><input id="nn" type="text" placeholder="الاسم" hidden><input id="em" type="email" placeholder="البريد الإلكتروني" dir="ltr"><input id="pw" type="password" placeholder="كلمة المرور" dir="ltr"><button class="p" id="go">دخول</button><button type="button" id="sw">إنشاء حساب جديد</button><p class="err" id="le"></p></div></div>
 <div id="app" hidden><header id="nav"></header><button id="tg" title="طي القائمة" aria-label="طي القائمة">&#8250;</button><main id="main"></main></div>
 <dialog id="dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
