@@ -1,0 +1,103 @@
+/* ================================================================
+   ROLLEX — التجاوب مع شاشة الموبايل (لكل صفحات النظام)
+   يُحمَّل تلقائيًا من sidebar.css (بعد readability.css). شاشة فقط، ما يمسّش الطباعة.
+   الأساس: الجداول تتحرّك أفقيًا بدل ما تتزنق، والنوافذ والفلاتر والنماذج تتكدّس عمودي،
+   والأزرار والحقول بحجم مناسب للمس. (الأكواد المشتركة بين الصفحات: modal-box, page-header,
+   filters-section, form-row, stats-grid, table-wrapper ...)
+   ================================================================ */
+
+/* غلاف الجدول اللي بيضيفه sidebar.js تلقائيًا للجداول اللي مالهاش حاوية تمرير */
+.rlx-table-wrap { max-width: 100%; }
+
+@media screen and (max-width: 768px) {
+
+    /* ---------- أساسيات ---------- */
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { -webkit-text-size-adjust: 100%; }
+    img, video, canvas { max-width: 100%; }
+    .container, .main-content, .page-content, .dashboard-content, .main-wrapper, main {
+        max-width: 100% !important; min-width: 0 !important;
+    }
+    .main-content, .page-content, .dashboard-content { padding-left: 12px !important; padding-right: 12px !important; }
+    .container { padding-left: 10px !important; padding-right: 10px !important; }
+
+    /* ---------- الجداول: تمرير أفقي بدل التزنيق ---------- */
+    .rlx-table-wrap,
+    .table-wrapper, .table-scroll, .table-card, .table-wrap, .items-table-wrapper,
+    .mini-table-wrapper, .transactions-table-wrap, .import-table-scroll {
+        overflow-x: auto !important; -webkit-overflow-scrolling: touch; max-width: 100%;
+    }
+    table { max-width: none; }
+    th { white-space: normal !important; line-height: 1.3; }
+    td.desc { min-width: 150px; }
+    /* أزرار صغيرة داخل الجداول */
+    table button, table .btn, table a.btn { min-height: 32px; }
+
+    /* ---------- رأس الصفحة والأزرار ---------- */
+    .page-header, .toolbar {
+        flex-wrap: wrap !important; gap: 10px !important; height: auto !important;
+    }
+    .page-header > * { min-width: 0; }
+    .page-header .header-actions, .page-header .actions, .toolbar .grp {
+        width: 100%; display: flex !important; flex-wrap: wrap; gap: 8px !important;
+    }
+    .page-header .header-actions > *, .page-header .actions > *, .toolbar .grp > * {
+        flex: 1 1 calc(50% - 8px); min-width: 0; justify-content: center; text-align: center;
+    }
+    h1 { font-size: 1.25rem; }
+    h2 { font-size: 1.1rem; }
+
+
+    /* صفوف الإدخال (شبكات): العناصر تتقلّص بدل ما تدفع الصفحة برّه الشاشة */
+    .item-row, .product-row, .client-row, .invoice-row, .data-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .item-row > *, .form-row > *, .form-grid > *, .product-row > *, .client-row > *, .invoice-row > *, .data-row > * { min-width: 0; }
+    .item-row select, .item-row input, .product-row select, .product-row input { width: 100%; min-width: 0; }
+
+    /* ---------- الفلاتر والنماذج ---------- */
+    .filters-section, .filter-bar, .filters-row, .filter-row {
+        display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; align-items: end;
+    }
+    .filter-group, .filter-actions { min-width: 0; width: 100%; }
+    .filter-actions { grid-column: 1 / -1; display: flex; gap: 8px; }
+    .filter-actions > * { flex: 1; }
+    .form-row, .form-grid, .info-grid, .permissions-grid, .modal-grid {
+        display: grid !important; grid-template-columns: 1fr !important; gap: 10px !important;
+    }
+    .form-group { min-width: 0; width: 100%; }
+    .form-actions, .modal-actions, .btn-actions-row, .print-actions {
+        display: flex !important; flex-wrap: wrap; gap: 8px !important;
+    }
+    .form-actions > *, .modal-actions > * { flex: 1 1 calc(50% - 8px); justify-content: center; }
+
+    /* حقول بحجم 16px (يمنع تكبير الصفحة تلقائيًا في iOS) وارتفاع مريح للمس */
+    input, select, textarea { font-size: 16px !important; max-width: 100%; }
+    input[type="text"], input[type="number"], input[type="search"], input[type="date"],
+    input[type="email"], input[type="tel"], input[type="password"], select { min-height: 42px; }
+    button, .btn, .btn-action, .btn-primary, .btn-secondary { min-height: 40px; }
+
+    /* ---------- الإحصائيات والكروت ---------- */
+    .stats-grid, .stats-row { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+    .stat-card { min-width: 0; padding: 12px !important; }
+    .summary-bar { flex-wrap: wrap; gap: 8px; }
+
+    /* ---------- النوافذ المنبثقة ---------- */
+    .modal-overlay, .modal-overlay-small, .accounts-modal-overlay { padding: 8px !important; align-items: flex-start !important; overflow-y: auto; }
+    .modal-box, .modal-box-small, .accounts-modal {
+        width: 100% !important; max-width: 100% !important; margin: 8px auto !important;
+        max-height: calc(100vh - 16px) !important; overflow-y: auto !important;
+        padding: 16px 14px !important; border-radius: 16px !important; box-sizing: border-box;
+    }
+    .modal-header h3 { font-size: 1rem; }
+
+    /* ---------- الإشعارات ---------- */
+    .toast-container { left: 8px !important; right: 8px !important; max-width: calc(100vw - 16px) !important; }
+    .toast { max-width: 100% !important; }
+}
+
+@media screen and (max-width: 480px) {
+    /* صناديق البحث تاخد الصف كله بدل ما تتزنق جنب الفلاتر */
+    .filters-bar .search-wrap, .search-wrap { flex: 1 1 100% !important; max-width: 100% !important; min-width: 0 !important; }
+    .filters-section, .filter-bar, .filters-row, .filter-row { grid-template-columns: 1fr; }
+    .page-header .header-actions > *, .page-header .actions > *, .toolbar .grp > *, .form-actions > *, .modal-actions > * { flex: 1 1 100%; }
+    .stats-grid, .stats-row { gap: 8px !important; }
+}

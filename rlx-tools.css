@@ -1,0 +1,118 @@
+/* ================================================================
+   rlx-tools.css — نوافذ أدوات (طباعة PDF / نسخة احتياطية) + وضع الطباعة
+   بيتحمّل من sidebar.css. وضع الطباعة مقيّد بـ html.rlx-print فمايأثرش على طباعة الصفحات الأخرى.
+   ================================================================ */
+
+/* ---------- أزرار الأدوات في أسفل القائمة الجانبية ---------- */
+.sidebar .footer .tools { display: flex; gap: 8px; margin-bottom: 12px; }
+.sidebar .footer .tools .tool-btn {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+    height: 36px; padding: 0 8px; border-radius: 10px; cursor: pointer; font-family: inherit;
+    font-size: .74rem; font-weight: 700; white-space: nowrap;
+    color: rgba(255,255,255,.82); background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+    transition: background .15s, border-color .15s, color .15s, transform .15s;
+}
+.sidebar .footer .tools .tool-btn:hover { background: rgba(255,255,255,.14); color: #fff; border-color: var(--accent, #b8942a); transform: translateY(-1px); }
+.sidebar .footer .tools .tool-btn i { font-size: .82rem; color: var(--accent, #d6b24a); }
+.sidebar .footer .tools .tool-btn.backup i { color: #7be0ad; }
+
+/* ---------- النوافذ ---------- */
+.rlx-dlg-overlay {
+    position: fixed; inset: 0; z-index: 200000; display: none; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(8, 19, 31, .55); backdrop-filter: blur(3px);
+}
+.rlx-dlg-overlay.open { display: flex; }
+.rlx-dlg {
+    position: relative; width: 100%; max-width: 460px; max-height: calc(100vh - 32px); overflow-y: auto;
+    background: #fff; color: #2b2a26; border-radius: 20px; padding: 22px 22px 18px; direction: rtl;
+    box-shadow: 0 24px 60px rgba(0,0,0,.35); font-family: inherit; border-top: 4px solid var(--accent, #b8942a);
+}
+.rlx-dlg.wide { max-width: 560px; }
+.rlx-dlg h3 { font-size: 1.1rem; font-weight: 900; margin: 0 0 6px; display: flex; align-items: center; gap: 9px; }
+.rlx-dlg h3 i { color: var(--accent, #b8942a); }
+.rlx-dlg-x { position: absolute; top: 12px; left: 12px; width: 32px; height: 32px; border-radius: 10px; border: none; background: #f3f0e8; cursor: pointer; color: #6b675c; }
+.rlx-dlg-sub { font-size: .84rem; color: #6b675c; line-height: 1.7; margin: 0 0 12px; }
+.rlx-field { margin: 12px 0; }
+.rlx-field label { display: block; font-size: .76rem; font-weight: 800; color: #6b675c; margin-bottom: 6px; }
+.rlx-seg { display: flex; gap: 8px; }
+.rlx-seg button {
+    flex: 1; height: 44px; border-radius: 12px; border: 1.5px solid #e2dccd; background: #fff; cursor: pointer;
+    font: inherit; font-size: .86rem; font-weight: 800; color: #6b675c; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.rlx-seg button.on { border-color: var(--accent, #b8942a); background: rgba(184,148,42,.12); color: #7a5f12; }
+.rlx-check { display: flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 700; margin: 12px 0; cursor: pointer; }
+.rlx-check input { width: 18px; height: 18px; accent-color: var(--accent, #b8942a); }
+.rlx-hint { display: flex; gap: 8px; align-items: flex-start; font-size: .78rem; line-height: 1.6; padding: 10px 12px; border-radius: 12px; background: #eef3fb; color: #1f3a5f; margin: 12px 0; }
+.rlx-hint.warn { background: #fff4db; color: #7a5200; }
+.rlx-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.rlx-btn { height: 42px; padding: 0 18px; border-radius: 12px; border: 1px solid #e2dccd; background: #fff; font: inherit; font-size: .86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; color: #2b2a26; }
+.rlx-btn.primary { background: linear-gradient(135deg, #1f3a5f, #0e1c2e); color: #fff; border: none; box-shadow: 0 4px 12px rgba(14,28,46,.28); flex: 1; justify-content: center; }
+.rlx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.rlx-chips span { font-size: .72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #f3f0e8; color: #6b675c; }
+.rlx-bar { height: 12px; border-radius: 999px; background: #efe9da; overflow: hidden; margin: 14px 0 8px; }
+.rlx-bar div { height: 100%; background: linear-gradient(90deg, #1fa36f, #137a52); transition: width .2s; }
+.rlx-prog { display: flex; justify-content: space-between; gap: 10px; font-size: .8rem; font-weight: 700; color: #6b675c; }
+.rlx-done { text-align: center; padding: 8px 0 4px; }
+.rlx-done i { font-size: 2.6rem; color: #1a8a5a; }
+.rlx-done h4 { font-size: 1.1rem; font-weight: 900; margin: 6px 0 2px; }
+.rlx-done p { font-size: .86rem; color: #6b675c; margin: 2px 0; }
+.rlx-done .fn { font-family: monospace; font-size: .76rem; direction: ltr; word-break: break-all; margin-top: 8px; padding: 6px 10px; background: #f3f0e8; border-radius: 8px; }
+
+#rlxPrintHeader { display: none; }
+
+/* ============================================================
+   وضع الطباعة (يتفعّل بس لما زر «طباعة PDF» يحط html.rlx-print)
+   ============================================================ */
+@media print {
+    html.rlx-print, html.rlx-print body { background: #fff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; color: #000 !important; }
+    html.rlx-print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; text-shadow: none !important; }
+
+    /* نخفي كل عناصر التحكم والتنقل */
+    html.rlx-print .sidebar, html.rlx-print .sidebar-overlay, html.rlx-print #rlxSidebarHandle,
+    html.rlx-print .toast-container, html.rlx-print #toastContainer, html.rlx-print .rlx-dlg-overlay,
+    html.rlx-print body > header, html.rlx-print body > .swatch-stripe, html.rlx-print body > .topbar, html.rlx-print body > .top-bar,
+    html.rlx-print button, html.rlx-print .btn, html.rlx-print .btn-action, html.rlx-print .action-btn,
+    html.rlx-print .actions-row, html.rlx-print .header-actions, html.rlx-print .page-header .actions,
+    html.rlx-print .filters-section, html.rlx-print .filter-bar, html.rlx-print .toolbar, html.rlx-print .stmt-toolbar,
+    html.rlx-print .search-bar, html.rlx-print .desc-search, html.rlx-print .pagination, html.rlx-print .back-to-top,
+    html.rlx-print input[type="search"], html.rlx-print .no-print { display: none !important; }
+
+    /* المحتوى بعرض الورقة كله */
+    html.rlx-print .rlx-pushed, html.rlx-print main, html.rlx-print .main-content, html.rlx-print .container {
+        margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: none !important; transform: none !important; position: static !important;
+    }
+    html.rlx-print .sticky-top-section { position: static !important; }
+
+    /* الجداول: كل الأعمدة والصفوف، بدون تمرير، العنوان يتكرر في كل صفحة */
+    html.rlx-print .table-wrapper, html.rlx-print .table-scroll, html.rlx-print .table-card, html.rlx-print .table-wrap,
+    html.rlx-print .rlx-table-wrap, html.rlx-print .mini-table-wrapper, html.rlx-print .cp-table-wrap {
+        overflow: visible !important; max-height: none !important; border: none !important; border-radius: 0 !important; background: transparent !important;
+    }
+    html.rlx-print table { width: 100% !important; min-width: 0 !important; table-layout: auto !important; font-size: 9.5pt !important; border-collapse: collapse !important; }
+    html.rlx-print thead { display: table-header-group !important; position: static !important; }
+    html.rlx-print tfoot { display: table-footer-group !important; }
+    html.rlx-print thead th { position: static !important; background: #efe7d9 !important; color: #000 !important; border: 1px solid #bbb !important; }
+    html.rlx-print th, html.rlx-print td { white-space: normal !important; padding: 4px 6px !important; border: 1px solid #ccc !important; font-size: 9.5pt !important; }
+    html.rlx-print tr { break-inside: avoid; page-break-inside: avoid; }
+    html.rlx-print .stat-card, html.rlx-print .cp-card, html.rlx-print .box { break-inside: avoid; }
+
+    /* لو في نافذة مفتوحة (زي كشف الحساب): نطبع النافذة بس */
+    html.rlx-print-modal body > *:not([data-rlx-print-target]) { display: none !important; }
+    html.rlx-print-modal [data-rlx-print-target] {
+        position: static !important; display: block !important; background: none !important; padding: 0 !important; overflow: visible !important; backdrop-filter: none !important;
+    }
+    html.rlx-print-modal [data-rlx-print-target] .modal-box, html.rlx-print-modal [data-rlx-print-target] .modal-content,
+    html.rlx-print-modal [data-rlx-print-target] .accounts-modal {
+        width: 100% !important; max-width: none !important; max-height: none !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; border: none !important;
+    }
+    html.rlx-print-modal [data-rlx-print-target] .close-modal, html.rlx-print-modal [data-rlx-print-target] .modal-close { display: none !important; }
+
+    /* رأس التقرير */
+    html.rlx-print #rlxPrintHeader {
+        display: flex !important; justify-content: space-between; align-items: flex-end; gap: 12px;
+        border-bottom: 2px solid #000; padding: 0 0 6px; margin: 0 0 10px;
+    }
+    #rlxPrintHeader .ph-title { font-size: 16pt; font-weight: 900; }
+    #rlxPrintHeader .ph-co { font-size: 9.5pt; color: #444; }
+    #rlxPrintHeader .ph-date { font-size: 9pt; color: #444; white-space: nowrap; }
+}

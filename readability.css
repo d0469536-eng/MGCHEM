@@ -1,0 +1,69 @@
+/* ================================================================
+   ROLLEX — وضوح القراءة (خطوط أكبر وألوان أغمق) — لكل صفحات النظام
+   يُحمَّل تلقائيًا من sidebar.css. على الشاشة فقط (لا يمس الطباعة).
+   ================================================================ */
+/* ---- حجم العرض: تصغير ~10% على الديسكتوب (الأحجام بالـrem بتتصغّر كلها). الموبايل مابيتغيّرش. ---- */
+@media screen and (min-width: 769px) {
+    html { font-size: 14.4px; }
+}
+
+@media screen {
+    body { color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+    /* ---- رؤوس الجداول ---- */
+    table th, table thead th, thead th {
+        font-size: .88rem !important; font-weight: 800 !important;
+        color: var(--ink) !important; text-transform: none !important;
+        letter-spacing: 0 !important; line-height: 1.45;
+        background: #efeadd !important;
+        border-bottom: 2px solid rgba(14,28,46,.22) !important;
+    }
+    table th i, thead th i { font-size: .85em !important; color: var(--accent-dark); }
+    table th .arr { color: var(--ink-3); }
+
+    /* ---- خلايا الجداول ---- */
+    table td, table tbody td, tbody td {
+        font-size: .9rem !important; color: var(--ink);
+        border-bottom-color: rgba(14,28,46,.12) !important;
+    }
+    table tfoot td { font-size: .92rem !important; font-weight: 800 !important; color: var(--ink) !important; }
+
+    /* ---- الحقول والعناوين ---- */
+    label, .form-group label, .filter-group label, .stmt-toolbar label {
+        font-size: .82rem !important; font-weight: 700 !important; color: var(--ink-2) !important;
+    }
+    input, select, textarea { font-size: .88rem !important; color: var(--ink) !important; }
+    /* لو النص أطول من الحقل: نقطتين بدل ما يتقص فجأة */
+    input[type="text"], input[type="search"], input:not([type]) { text-overflow: ellipsis; }
+    input::placeholder, textarea::placeholder { color: #6a6454 !important; opacity: 1; }
+    .modal-box .helper-text, .helper-text { font-size: .78rem !important; color: var(--ink-3) !important; }
+
+    /* ---- الأزرار والشارات ---- */
+    .btn-action, .btn-filter, .btn-reset, .modal-box .form-actions .btn-save, .modal-box .form-actions .btn-cancel {
+        font-size: .88rem !important; font-weight: 700 !important;
+    }
+    .btn-action { color: var(--ink-2); }
+    .badge, .badge-status, .tb-tag, .stat-pill, .toggle-chip, .chip { font-size: .74rem !important; font-weight: 700 !important; }
+
+    /* ---- كروت وملخصات ---- */
+    .stat-card .lbl, .stmt-summary .box small, .stat-card small, .totals-section .total-item .label {
+        font-size: .82rem !important; font-weight: 700 !important; color: var(--ink-2) !important;
+    }
+    .summary-bar, .summary-bar .total, .summary-bar .count { font-size: .9rem !important; color: var(--ink-2) !important; }
+    .summary-bar .count span { font-size: 1rem !important; }
+
+    /* ---- الهيدر والعناوين الثانوية ---- */
+    .logo-text span, .header h1 span { font-size: .76rem !important; color: var(--ink-2) !important; }
+    .page-header .subtitle, .page-header .breadcrumb { font-size: .86rem !important; color: var(--ink-2) !important; }
+    .page-header h1 { color: var(--ink) !important; }
+
+    /* ---- رسائل التنبيه ---- */
+    .toast .toast-title { font-size: .92rem !important; }
+    .toast .toast-message, .toast .content .message { font-size: .82rem !important; color: var(--ink-2) !important; }
+    .empty-state, .loading-state { font-size: .95rem; color: var(--ink-2); }
+
+    /* ---- شاشات صغيرة: لا نصغّر الخط مرة أخرى ---- */
+    @media (max-width: 768px) {
+        table th, table td, thead th, tbody td { font-size: .84rem !important; }
+    }
+}
