@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<script src="latin-digits.js"></script>
+<meta name="theme-color" content="#0e1c2e">
+
+
+<link rel="icon" href="favicon.ico">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MGCHEM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>بيانات الموظفين</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<script src="daily-report-core.js"></script>
+<link rel="stylesheet" href="theme.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Cairo', sans-serif; background: var(--canvas, #f3f1eb); color: var(--ink, #181712); direction: rtl; padding: 20px; }
+.container { max-width: 1280px; margin: 0 auto; }
+.header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 16px; border-bottom: 2px solid var(--line, #ddd); margin-bottom: 18px; }
+.header h1 { font-size: 1.4rem; font-weight: 900; display: flex; gap: 12px; align-items: center; }
+.header h1 i { width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 1rem; border-radius: 10px; background: var(--accent, #9c7a3c); }
+.btn { font-family: inherit; font-weight: 700; font-size: .78rem; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line, #ddd); background: var(--surface, #fff); color: var(--ink, #181712); cursor: pointer; text-decoration: none; display: inline-flex; gap: 7px; align-items: center; }
+.btn:hover { border-color: var(--accent, #9c7a3c); }
+.btn.primary { background: var(--primary, #0e1c2e); color: #fff; border-color: var(--primary, #0e1c2e); }
+.btn.gold { background: var(--accent, #9c7a3c); color: #fff; border-color: var(--accent, #9c7a3c); }
+.btn:disabled { opacity: .5; cursor: wait; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--surface, #fff); border: 1px solid var(--line, #ddd); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; }
+.bar .grp { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+input[type=date], input[type=time], input[type=text], select { font-family: inherit; padding: 7px 9px; border: 1px solid var(--line, #ddd); border-radius: 8px; font-size: .78rem; background: #fff; }
+.wrap { background: var(--surface, #fff); border: 1px solid var(--line, #ddd); border-radius: 12px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+th { background: var(--primary, #0e1c2e); color: #fff; padding: 10px; text-align: right; font-weight: 800; white-space: nowrap; }
+td { padding: 7px 10px; border-bottom: 1px solid var(--line-soft, #eee); }
+td.nm b { display: block; } td.nm small { color: var(--ink-3, #928c79); font-size: .65rem; }
+tr.saved { background: var(--success-bg, rgba(30,120,86,.07)); }
+tr.dirty { background: var(--ochre-tint, #f6efdd); }
+td input[type=text] { width: 100%; min-width: 120px; }
+.summary { display: flex; gap: 14px; font-size: .78rem; font-weight: 700; color: var(--ink-2, #5c5648); flex-wrap: wrap; }
+.addbox { display: none; background: var(--surface-2, #faf8f3); border: 1px dashed var(--accent, #9c7a3c); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; align-items: center; }
+.addbox.open { display: flex; }
+.state { text-align: center; padding: 40px 20px; color: var(--ink-3, #928c79); }
+.toast { position: fixed; bottom: 22px; left: 22px; background: var(--primary, #0e1c2e); color: #fff; padding: 12px 20px; border-radius: 10px; font-weight: 700; font-size: .8rem; z-index: 99; display: none; }
+.toast.err { background: var(--danger, #ad3f30); }
+
+.fpbadge { display:inline-flex; align-items:center; gap:7px; font-size:.74rem; font-weight:800; padding:7px 13px; border-radius:99px; border:1px solid var(--line,#ddd); background:var(--surface,#fff); color:#4a463c; }
+.fpbadge i { font-size:.85rem; }
+.fpbadge.on { background:#e6f4ec; border-color:#2f8f5b; color:#14593a; }
+.fpbadge.warn { background:#fdf3d7; border-color:#c9a13a; color:#7a4d00; }
+.fpbadge.off { background:#f1efe9; }
+.mdl { position:fixed; inset:0; background:rgba(14,28,46,.55); display:none; align-items:center; justify-content:center; z-index:90; padding:14px; }
+.mdl.open { display:flex; }
+.mdl .box { background:var(--surface,#fff); border-radius:14px; width:100%; max-width:560px; max-height:92vh; overflow:auto; padding:20px 22px; border:1px solid var(--line,#ddd); }
+.mdl h3 { font-size:1.05rem; font-weight:900; margin-bottom:12px; display:flex; gap:8px; align-items:center; }
+.mdl label { display:block; font-size:.74rem; font-weight:800; margin:10px 0 4px; }
+.mdl input[type=time], .mdl input[type=number], .mdl textarea { width:100%; }
+.mdl textarea { font-family:'JetBrains Mono',monospace; font-size:.74rem; direction:ltr; text-align:left; padding:9px; border:1px solid var(--line,#ddd); border-radius:8px; min-height:120px; background:#faf8f3; }
+.mdl .acts { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap; }
+.mdl .note { font-size:.74rem; color:#4a463c; line-height:1.8; margin-top:8px; }
+.mdl .stat { background:var(--surface-2,#faf8f3); border:1px solid var(--line,#ddd); border-radius:10px; padding:10px 12px; font-size:.78rem; line-height:1.9; }
+td input.fpno { width:90px; min-width:70px; text-align:center; direction:ltr; }
+.src { font-size:.66rem; font-weight:800; padding:2px 8px; border-radius:99px; background:#f1efe9; color:#4a463c; white-space:nowrap; }
+.src.fp { background:#e6f4ec; color:#14593a; }
+th, td { white-space:nowrap; }
+td.nm b { white-space:nowrap; }
+td input[type=text].notes { min-width:160px; }
+td select { min-width:110px; }
+td.mn { white-space:nowrap; text-align:center; font-weight:700; }
+.tabs { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+.tabs button { font-family:inherit; font-weight:800; font-size:.78rem; padding:8px 18px; border-radius:99px; border:1px solid var(--line,#ddd); background:var(--surface,#fff); cursor:pointer; }
+.tabs button.on { background:var(--primary,#0e1c2e); color:#fff; border-color:var(--primary,#0e1c2e); }
+.pn-row { display:flex; gap:8px; align-items:center; margin-bottom:6px; }
+.pn-row input { flex:1; }
+.red { color:var(--danger,#ad3f30); }
+
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+.stat-c { background:var(--surface,#fff); border:1px solid var(--line,#ddd); border-radius:12px; padding:12px 16px; }
+.stat-c b { display:block; font-size:1.4rem; font-weight:900; } .stat-c span { font-size:.72rem; color:var(--ink-3,#928c79); font-weight:700; }
+.bdg { font-size:.68rem; font-weight:800; padding:3px 10px; border-radius:99px; background:#e6f4ec; color:#14593a; white-space:nowrap; }
+.bdg.stop { background:#fdf3d7; color:#7a4d00; } .bdg.end { background:#f1efe9; color:#4a463c; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+.mdl input[type=text], .mdl input[type=tel], .mdl input[type=date], .mdl select { width:100%; }
+.mdl textarea.plain { font-family:inherit; direction:rtl; text-align:right; min-height:70px; }
+td.act { white-space:nowrap; } td.act .btn { padding:5px 10px; font-size:.7rem; }
+.btn.danger { color:var(--danger,#ad3f30); }
+@media (max-width:560px){ .grid2{ grid-template-columns:1fr; } }
+</style>
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-id-badge"></i> بيانات الموظفين</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="attendance.html" class="btn"><i class="fas fa-user-check"></i> حضور الموظفين</a>
+            <a href="users.html" class="btn"><i class="fas fa-user-shield"></i> حسابات الدخول والصلاحيات</a>
+            <button class="btn gold" id="addBtn" onclick="openEmp()"><i class="fas fa-user-plus"></i> موظف جديد</button>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-c"><b id="stTotal">0</b><span>إجمالي الموظفين</span></div>
+        <div class="stat-c"><b id="stActive">0</b><span>نشط</span></div>
+        <div class="stat-c"><b id="stFp">0</b><span>لهم رقم بصمة</span></div>
+        <div class="stat-c"><b id="stNoFp">0</b><span>بلا رقم بصمة (نشط)</span></div>
+    </div>
+
+    <div class="bar">
+        <div class="grp">
+            <input type="text" id="q" placeholder="بحث بالاسم أو الوظيفة أو الهاتف أو رقم البصمة" style="min-width:260px" oninput="render()">
+            <select id="st" onchange="render()">
+                <option value="">كل الحالات</option><option>نشط</option><option>متوقف</option><option>منتهي</option>
+            </select>
+        </div>
+        <div class="summary" id="cnt"></div>
+    </div>
+
+    <div class="wrap">
+        <table>
+            <thead><tr><th>#</th><th>الموظف</th><th>القسم</th><th>الهاتف</th><th>رقم البصمة</th><th>تاريخ التعيين</th><th>المرتب</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody id="tbody"><tr><td colspan="9" class="state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mdl" id="empModal" onclick="if(event.target===this)closeMdl()">
+  <div class="box">
+    <h3><i class="fas fa-id-badge"></i> <span id="empTitle">موظف جديد</span></h3>
+    <label>الاسم الكامل *</label><input type="text" id="fName" maxlength="120">
+    <div class="grid2">
+      <div><label>الوظيفة</label><input type="text" id="fPos" maxlength="80"></div>
+      <div><label>القسم</label><input type="text" id="fDept" maxlength="80"></div>
+      <div><label>الهاتف</label><input type="tel" id="fPhone" dir="ltr" maxlength="30"></div>
+      <div><label>رقم البصمة (No Employee على الجهاز)</label><input type="text" id="fFp" dir="ltr" inputmode="numeric" maxlength="30"></div>
+      <div><label>تاريخ التعيين</label><input type="date" id="fHire"></div>
+      <div><label>نوع الراتب</label><select id="fPayType"><option>شهري</option><option>يومي</option></select></div>
+      <div><label>طريقة القبض</label><select id="fPayCycle"><option>آخر الشهر</option><option>كل خميس</option><option>يومي</option></select></div>
+      <div><label>يشارك في فلوس الشكاير</label><select id="fSacks"><option value="1">نعم</option><option value="0">لا</option></select></div>
+      <div><label>اسمه في الخزينة (لو مختلف)</label><input id="fTNames" placeholder="افصل بين الأسماء بفاصلة"></div>
+      <div><label>الراتب (الشهري أو أجر اليوم)</label><input type="number" id="fSalary" min="0" step="0.01" dir="ltr"></div>
+      <div><label>الحالة</label><select id="fStatus"><option>نشط</option><option>متوقف</option><option>منتهي</option></select></div>
+    </div>
+    <label>ملاحظات</label><textarea class="plain" id="fNotes" maxlength="500"></textarea>
+    <div class="note">الموظف هنا لا يحتاج حساب دخول للنظام. حسابات الدخول والصلاحيات من صفحة «المستخدمون والصلاحيات».</div>
+    <div class="acts"><button class="btn" onclick="closeMdl()">إلغاء</button><button class="btn primary" id="saveBtn" onclick="saveEmp()"><i class="fas fa-floppy-disk"></i> حفظ</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var EMPS = [], COMPANY = null, EDIT_ID = null;
+
+function toast(msg, err) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.style.display = 'block';
+    setTimeout(function () { t.style.display = 'none'; }, 3500);
+}
+function cleanFp(v) { return String(v || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/\s+/g, '').slice(0, 30); }
+function can(a) { try { return hasPermissionSimple('employees', a); } catch (e) { return false; } }
+function fitTables() {
+    Array.prototype.forEach.call(document.querySelectorAll('.wrap table'), function (t) {
+        var w = t.parentNode; if (!w.offsetParent) return;
+        t.style.zoom = '1';
+        var need = t.scrollWidth, have = w.clientWidth;
+        if (need > have + 1) t.style.zoom = String(Math.max(0.3, have / need * 0.97));
+    });
+}
+window.addEventListener('resize', fitTables);
+
+async function load() {
+    EMPS = await getTable('employees');
+    // من له صلاحية «الموظفون» من غير «الإعدادات» يشوف القائمة من غير المرتبات
+    if (!EMPS.length) {
+        var r = await fetch(SUPABASE_URL + '/rest/v1/rpc/attendance_employees', { method: 'POST',
+            headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + getToken(), 'Content-Type': 'application/json' }, body: '{}' });
+        if (r.ok) EMPS = await r.json();
+    }
+    render();
+}
+
+function render() {
+    var q = document.getElementById('q').value.trim().toLowerCase();
+    var st = document.getElementById('st').value;
+    var list = EMPS.filter(function (e) {
+        if (st && (e.status || 'نشط') !== st) return false;
+        if (!q) return true;
+        return [e.name, e.position, e.department, e.phone, e.fingerprint_no].join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+    var active = EMPS.filter(function (e) { return (e.status || 'نشط') === 'نشط'; });
+    document.getElementById('stTotal').textContent = EMPS.length;
+    document.getElementById('stActive').textContent = active.length;
+    document.getElementById('stFp').textContent = EMPS.filter(function (e) { return e.fingerprint_no; }).length;
+    document.getElementById('stNoFp').textContent = active.filter(function (e) { return !e.fingerprint_no; }).length;
+    document.getElementById('cnt').textContent = 'المعروض: ' + list.length + ' من ' + EMPS.length;
+    var tb = document.getElementById('tbody');
+    if (!EMPS.length) { tb.innerHTML = '<tr><td colspan="9" class="state">لا يوجد موظفون بعد. اضغط «موظف جديد» لإضافة أول موظف.</td></tr>'; return; }
+    if (!list.length) { tb.innerHTML = '<tr><td colspan="9" class="state">لا توجد نتائج مطابقة.</td></tr>'; return; }
+    var html = '';
+    list.forEach(function (e, i) {
+        var s = e.status || 'نشط';
+        var cls = s === 'نشط' ? '' : (s === 'متوقف' ? ' stop' : ' end');
+        html += '<tr><td>' + (i + 1) + '</td>' +
+            '<td class="nm"><b>' + drEsc(e.name) + '</b><small>' + drEsc(e.position || '') + '</small></td>' +
+            '<td>' + drEsc(e.department || '—') + '</td>' +
+            '<td dir="ltr" style="text-align:right">' + drEsc(e.phone || '—') + '</td>' +
+            '<td class="mn" dir="ltr">' + (e.fingerprint_no ? drEsc(e.fingerprint_no) : '<span class="red">بدون</span>') + '</td>' +
+            '<td>' + drEsc(e.hire_date || '—') + '</td>' +
+            '<td>' + (Number(e.salary) > 0 ? Number(e.salary).toLocaleString('en-US') + (e.pay_type === 'يومي' ? ' / يوم' : '') : '—') + '</td>' +
+            '<td><span class="bdg' + cls + '">' + drEsc(s) + '</span></td>' +
+            '<td class="act">' +
+              (can('edit') ? '<button class="btn" onclick="openEmp(' + e.id + ')"><i class="fas fa-pen"></i> تعديل</button> ' : '') +
+              (can('delete') ? '<button class="btn danger" onclick="delEmp(' + e.id + ')"><i class="fas fa-trash-alt"></i> حذف</button>' : '') +
+            '</td></tr>';
+    });
+    tb.innerHTML = html;
+    fitTables();
+}
+
+function openEmp(id) {
+    EDIT_ID = id || null;
+    var e = EMPS.filter(function (x) { return x.id === id; })[0] || {};
+    document.getElementById('empTitle').textContent = id ? 'تعديل موظف' : 'موظف جديد';
+    document.getElementById('fName').value = e.name || '';
+    document.getElementById('fPos').value = e.position || '';
+    document.getElementById('fDept').value = e.department || '';
+    document.getElementById('fPhone').value = e.phone || '';
+    document.getElementById('fFp').value = e.fingerprint_no || '';
+    document.getElementById('fHire').value = e.hire_date || '';
+    document.getElementById('fSalary').value = e.salary || '';
+    document.getElementById('fPayType').value = e.pay_type || 'شهري';
+    document.getElementById('fTNames').value = e.treasury_names || '';
+    document.getElementById('fPayCycle').value = e.pay_cycle || 'آخر الشهر';
+    document.getElementById('fSacks').value = e.sacks_share === false ? '0' : '1';
+    document.getElementById('fStatus').value = e.status || 'نشط';
+    document.getElementById('fNotes').value = e.notes || '';
+    document.getElementById('empModal').classList.add('open');
+    setTimeout(function () { document.getElementById('fName').focus(); }, 50);
+}
+function closeMdl() { document.getElementById('empModal').classList.remove('open'); }
+
+async function saveEmp() {
+    var name = document.getElementById('fName').value.trim();
+    if (!name) { toast('اكتب اسم الموظف', true); return; }
+    var fp = cleanFp(document.getElementById('fFp').value) || null;
+    if (fp && EMPS.some(function (x) { return x.fingerprint_no === fp && x.id !== EDIT_ID; })) { toast('رقم البصمة مستخدم لموظف آخر', true); return; }
+    var v = function (id) { return document.getElementById(id).value.trim() || null; };
+    var data = {
+        name: name, position: v('fPos'), department: v('fDept'), phone: v('fPhone'), fingerprint_no: fp,
+        hire_date: document.getElementById('fHire').value || null, status: document.getElementById('fStatus').value,
+        notes: v('fNotes'), salary: parseFloat(document.getElementById('fSalary').value) || 0,
+        pay_type: document.getElementById('fPayType').value, treasury_names: v('fTNames') || null,
+        pay_cycle: document.getElementById('fPayCycle').value, sacks_share: document.getElementById('fSacks').value === '1'
+    };
+    var btn = document.getElementById('saveBtn'); btn.disabled = true;
+    try {
+        if (EDIT_ID) { data.updated_at = new Date().toISOString(); await patchRow('employees', EDIT_ID, data); }
+        else { data.company_id = COMPANY; data.user_id = null; await insertRow('employees', data); }
+        closeMdl(); toast(EDIT_ID ? 'تم حفظ التعديل' : 'تمت إضافة الموظف');
+        await load();
+    } catch (e) {
+        toast(/duplicate|unique/i.test(e.message) ? 'رقم البصمة مستخدم لموظف آخر' : 'تعذّر الحفظ: ' + e.message, true);
+    }
+    btn.disabled = false;
+}
+
+async function delEmp(id) {
+    var e = EMPS.filter(function (x) { return x.id === id; })[0]; if (!e) return;
+    if (!confirm('حذف الموظف «' + e.name + '»؟\nسجلات حضوره السابقة تبقى محفوظة، لكنه لن يظهر في القوائم.')) return;
+    try { await patchRow('employees', id, { deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() }); toast('تم الحذف'); await load(); }
+    catch (er) { toast('تعذّر الحذف: ' + er.message, true); }
+}
+
+(async function init() {
+    if (!getToken()) {
+        var ok = await refreshSession();
+        if (!ok) { location.href = 'index.html'; return; }
+    }
+    var allowed = await checkPageAccess('employees', 'view');
+    if (!allowed) return;
+    COMPANY = await getCompanyId();
+    if (!can('add')) document.getElementById('addBtn').style.display = 'none';
+    await load();
+    setTimeout(function () { try { startSessionMonitor(); } catch (e) {} }, 3000);
+})();
+</script>
+</body>
+</html>

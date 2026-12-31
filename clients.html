@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+<script src="latin-digits.js"></script>
+<meta name="theme-color" content="#0e1c2e">
+
+
+<link rel="icon" href="favicon.ico">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MGCHEM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>بيانات العملاء - QuickData ProSoft</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="client-ledger.js"></script>
+    <link rel="stylesheet" href="theme.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            direction: rtl;
+            min-height: 100vh;
+            padding: 10px 14px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 8px;
+        }
+        ::selection {
+            background: var(--gold-light);
+            color: var(--gold-dark);
+        }
+        :focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gold-dark);
+        }
+
+        /* ============================================================ */
+        /* SIDEBAR */
+        /* ============================================================ */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 16, 22, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .sidebar-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: calc(-1 * var(--sidebar-width));
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--bg-card);
+            border-left: 1px solid var(--border-color);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-xl);
+            overflow-y: auto;
+        }
+        .sidebar.open {
+            right: 0;
+        }
+
+        .sidebar .brand {
+            padding: 18px 16px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+            background: var(--navy-gradient);
+            position: relative;
+            overflow: hidden;
+        }
+        .sidebar .brand::before {
+            content: '';
+            position: absolute;
+            inset: -40% -10%;
+            background: linear-gradient(115deg, transparent 38%, rgba(211, 162, 90, 0.55) 48%, rgba(179, 129, 58, 0.25) 54%, transparent 62%);
+            pointer-events: none;
+        }
+        .sidebar .brand::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: var(--gold-gradient);
+        }
+        .sidebar .brand .mark {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(211, 162, 90, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: var(--gold-light);
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+        .sidebar .brand .text {
+            font-weight: 800;
+            font-size: 0.8rem;
+            color: #fff;
+            line-height: 1.2;
+            position: relative;
+            z-index: 1;
+        }
+        .sidebar .brand .text span {
+            display: block;
+            font-size: 0.48rem;
+            font-weight: 600;
+            color: var(--gold-light);
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+        .sidebar .close-btn {
+            margin-right: auto;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            position: relative;
+            z-index: 1;
+        }
+        .sidebar .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .sidebar .menu {
+            flex: 1;
+            padding: 10px 12px 6px;
+            overflow-y: auto;
+        }
+        .sidebar .menu .label {
+            font-size: 0.45rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            padding: 12px 10px 4px;
+            font-weight: 800;
+            position: relative;
+        }
+        .sidebar .menu .label::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 10px;
+            width: 14px;
+            height: 2px;
+            background: var(--gold);
+            border-radius: 2px;
+        }
+        .sidebar .menu .label:first-child {
+            padding-top: 2px;
+        }
+        .sidebar .menu .item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.7rem;
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            border-right: 3px solid transparent;
+            margin: 1px 0;
+        }
+        .sidebar .menu .item:hover {
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            transform: translateX(-3px);
+        }
+        .sidebar .menu .item.active {
+            background: var(--gold-glow);
+            color: var(--gold-dark);
+            border-right-color: var(--gold);
+            font-weight: 800;
+        }
+        .sidebar .menu .item i {
+            width: 16px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+        .sidebar .menu .item.active i {
+            color: var(--gold);
+        }
+        .sidebar .menu .item:hover i {
+            color: var(--gold);
+        }
+
+        .sidebar .footer {
+            padding: 10px 14px;
+            border-top: 1px solid var(--border-color);
+            flex-shrink: 0;
+            background: var(--bg-primary);
+        }
+        .sidebar .footer .user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sidebar .footer .user .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--gold-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.65rem;
+            color: #fff;
+            box-shadow: var(--shadow-gold);
+        }
+        .sidebar .footer .user .info .name {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+        }
+        .sidebar .footer .user .info .role {
+            font-size: 0.48rem;
+            color: var(--text-light);
+        }
+        .sidebar .footer .logout-btn {
+            margin-right: auto;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+        .sidebar .footer .logout-btn:hover {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        /* ============================================================ */
+        /* TOP RIBBON */
+        /* ============================================================ */
+        .top-ribbon {
+            max-width: 1440px;
+            margin: 0 auto 6px;
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.5rem;
+            color: var(--text-light);
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .top-ribbon .line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border-color), transparent);
+        }
+        .top-ribbon i {
+            color: var(--gold);
+            font-size: 0.5rem;
+        }
+
+        /* ============================================================ */
+        /* القسم العلوي (ثابت) */
+        /* ============================================================ */
+        .sticky-top-section {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-primary);
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* 1. الهيدر */
+        header {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            height: var(--header-height);
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-radius: var(--radius-xl);
+            margin-bottom: 8px;
+            transition: var(--transition);
+        }
+        header:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .hamburger {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+        .hamburger:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--navy-gradient);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 900;
+            color: var(--gold-light);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            inset: -60% -10%;
+            background: linear-gradient(115deg, transparent 40%, rgba(211, 162, 90, 0.5) 50%, transparent 60%);
+        }
+        .logo-icon i {
+            position: relative;
+            z-index: 1;
+        }
+        .logo-text h1 {
+            font-size: 0.85rem;
+            font-weight: 900;
+            color: var(--text-secondary);
+            line-height: 1.15;
+            letter-spacing: -0.3px;
+        }
+        .logo-text h1 span {
+            color: var(--gold);
+        }
+        .logo-text .sub {
+            font-size: 0.4rem;
+            color: var(--text-light);
+            display: block;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-top: 1px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .header-right button {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+        .header-right button:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: var(--shadow-gold);
+            transform: translateY(-1px);
+        }
+
+        /* 2. عنوان الصفحة */
+        .page-header {
+            padding: 8px 0 6px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .page-header .title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .page-header .title-group .icon-wrapper {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-lg);
+            background: var(--navy-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: var(--gold-light);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+        .page-header .title-group .icon-wrapper::after {
+            content: '';
+            position: absolute;
+            right: -2px;
+            bottom: -2px;
+            left: -2px;
+            height: 3px;
+            background: var(--gold-gradient);
+        }
+        .page-header h1 {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--text-secondary);
+            letter-spacing: -0.5px;
+        }
+        .page-header h1 .highlight {
+            color: var(--gold);
+        }
+        .page-header .subtitle {
+            font-size: 0.6rem;
+            color: var(--text-light);
+            font-weight: 500;
+            display: block;
+            margin-top: 1px;
+        }
+
+        .page-header .actions {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .btn-action {
+            padding: 5px 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            font-size: 0.6rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: var(--font);
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-action:hover {
+            background: var(--bg-primary);
+            border-color: var(--gold);
+            color: var(--text-secondary);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .btn-action.primary {
+            background: var(--gold-gradient);
+            color: #fff;
+            border: none;
+            box-shadow: var(--shadow-gold);
+        }
+        .btn-action.primary:hover {
+            box-shadow: var(--shadow-gold-lg);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+        .btn-action.success {
+            background: linear-gradient(135deg, #22916a, #1e7856);
+            color: #fff;
+            border: none;
+            box-shadow: 0 6px 18px rgba(30, 120, 86, 0.22);
+        }
+        .btn-action.success:hover {
+            box-shadow: 0 10px 26px rgba(30, 120, 86, 0.3);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+        .btn-action.info {
+            background: var(--navy-gradient);
+            color: #fff;
+            border: none;
+            box-shadow: 0 6px 18px rgba(33, 43, 66, 0.22);
+        }
+        .btn-action.info:hover {
+            box-shadow: 0 10px 26px rgba(33, 43, 66, 0.3);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+
+        /* 3. الفلاتر */
+        .filters-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+            background: #ffffff;
+            border-radius: var(--radius-xl);
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            align-items: center;
+        }
+        .filters-section:hover {
+            box-shadow: var(--shadow-md);
+        }
+        .filters-section .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex: 1;
+            min-width: 100px;
+        }
+        .filters-section .filter-group label {
+            font-size: 0.52rem;
+            color: var(--text-light);
+            font-weight: 700;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .filters-section .filter-group label i {
+            color: var(--gold);
+        }
+        .filters-section .filter-group input,
+        .filters-section .filter-group select {
+            width: 100%;
+            padding: 5px 8px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            font-size: 0.65rem;
+            font-family: inherit;
+            transition: var(--transition);
+            outline: none;
+        }
+        .filters-section .filter-group input:focus,
+        .filters-section .filter-group select:focus {
+            border-color: var(--gold);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px var(--gold-glow);
+        }
+        .filters-section .filter-group input::placeholder {
+            color: var(--text-light);
+        }
+
+        .btn-filter {
+            padding: 5px 14px;
+            border-radius: var(--radius-md);
+            background: var(--gold-gradient);
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            box-shadow: var(--shadow-gold);
+            font-family: var(--font);
+        }
+        .btn-filter:hover {
+            box-shadow: var(--shadow-gold-lg);
+            transform: translateY(-1px);
+        }
+        .btn-reset {
+            padding: 5px 10px;
+            border-radius: var(--radius-md);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            font-family: var(--font);
+        }
+        .btn-reset:hover {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border-color: var(--gold);
+        }
+
+        /* 4. الإحصائيات */
+        .summary-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 6px;
+            align-items: stretch;
+            justify-content: space-between;
+        }
+        .summary-bar .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 140px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 8px 14px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .summary-bar .stat-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--gold-gradient);
+        }
+        .summary-bar .stat-item:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        .summary-bar .stat-item .stat-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-md);
+            background: var(--gold-glow);
+            border: 1px solid rgba(179, 129, 58, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+        .summary-bar .stat-item .stat-info .stat-label {
+            font-size: 0.48rem;
+            color: var(--text-light);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .summary-bar .stat-item .stat-info .stat-value {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--text-secondary);
+            letter-spacing: -0.3px;
+            font-variant-numeric: tabular-nums;
+        }
+        .summary-bar .stat-item .stat-info .stat-value .gold {
+            color: var(--gold);
+        }
+        .summary-bar .badge-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 12px;
+            border-radius: var(--radius-xl);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.6rem;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+        }
+        .summary-bar .badge-stat i {
+            color: var(--gold);
+        }
+        .summary-bar .badge-stat span {
+            color: var(--text-secondary);
+            font-weight: 800;
+        }
+
+        /* ============================================================ */
+        /* الجدول - بعد إخفاء عامود العنوان */
+        /* ============================================================ */
+        .scrollable-section {
+            position: relative;
+            z-index: 1;
+        }
+
+        .table-wrapper {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            overflow: visible;
+        }
+
+        .table-wrapper:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .table-wrapper table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.68rem;
+            table-layout: fixed;
+            min-width: 800px;
+        }
+
+        /* تثبيت رأس الجدول */
+        .table-wrapper table thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .table-wrapper table thead tr {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .table-wrapper table tbody tr {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        /* توزيع الأعمدة بعد إخفاء العنوان */
+        .table-wrapper table th:nth-child(1),
+        .table-wrapper table td:nth-child(1) {
+            width: 0px;
+            display: none;
+        }
+
+        /* كود العميل */
+        .table-wrapper table th:nth-child(2),
+        .table-wrapper table td:nth-child(2) {
+            width: 9%;
+        }
+
+        /* اسم العميل */
+        .table-wrapper table th:nth-child(3),
+        .table-wrapper table td:nth-child(3) {
+            width: 18%;
+        }
+
+        /* الهاتف */
+        .table-wrapper table th:nth-child(4),
+        .table-wrapper table td:nth-child(4) {
+            width: 12%;
+        }
+
+        /* العنوان - مخفي */
+        .table-wrapper table th:nth-child(5),
+        .table-wrapper table td:nth-child(5) {
+            display: none;
+        }
+
+        /* الرصيد الافتتاحي */
+        .table-wrapper table th:nth-child(6),
+        .table-wrapper table td:nth-child(6) {
+            width: 8%;
+        }
+
+        /* حد الائتمان */
+        .table-wrapper table th:nth-child(7),
+        .table-wrapper table td:nth-child(7) {
+            width: 8%;
+        }
+
+        /* المندوب */
+        .table-wrapper table th:nth-child(8),
+        .table-wrapper table td:nth-child(8) {
+            width: 8%;
+        }
+
+        /* الحالة */
+        .table-wrapper table th:nth-child(9),
+        .table-wrapper table td:nth-child(9) {
+            width: 8%;
+        }
+
+        /* إجمالي المبيعات */
+        .table-wrapper table th:nth-child(10),
+        .table-wrapper table td:nth-child(10) {
+            width: 8%;
+        }
+
+        /* التحصيلات */
+        .table-wrapper table th:nth-child(11),
+        .table-wrapper table td:nth-child(11) {
+            width: 8%;
+        }
+
+        /* الرصيد المستحق */
+        .table-wrapper table th:nth-child(12),
+        .table-wrapper table td:nth-child(12) {
+            width: 10%;
+        }
+
+        /* الإجراءات */
+        .table-wrapper table th:nth-child(13),
+        .table-wrapper table td:nth-child(13) {
+            width: 11%;
+        }
+
+        /* تنسيق رأس الجدول */
+        .table-wrapper table thead th {
+            background: var(--bg-primary);
+            color: var(--text-muted);
+            padding: 8px 10px;
+            text-align: right;
+            font-weight: 800;
+            white-space: nowrap;
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        thead tr {
+            position: relative;
+        }
+        thead tr::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            bottom: -2px;
+            left: 0;
+            height: 2px;
+            background: var(--gold-gradient);
+            opacity: 0.85;
+        }
+
+        th i {
+            margin-left: 4px;
+            color: var(--gold);
+            font-size: 0.45rem;
+        }
+
+        /* تنسيق خلايا الجدول */
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.62rem;
+            transition: var(--transition);
+        }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+        tbody tr:hover td {
+            background: var(--bg-card-hover);
+        }
+        tbody tr:hover {
+            box-shadow: inset 3px 0 0 0 var(--gold);
+        }
+        tbody tr:nth-child(even) {
+            background: var(--bg-primary);
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 50px;
+            font-size: 0.5rem;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+        }
+        .badge-status::before {
+            content: '';
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .badge-status.active {
+            background: var(--success-bg);
+            border: 1px solid rgba(30, 120, 86, 0.16);
+            color: var(--success);
+        }
+        .badge-status.active::before {
+            background: var(--success);
+        }
+        .badge-status.inactive {
+            background: var(--danger-bg);
+            border: 1px solid rgba(173, 63, 48, 0.16);
+            color: var(--danger);
+        }
+        .badge-status.inactive::before {
+            background: var(--danger);
+        }
+        .badge-status.suspended {
+            background: var(--warning-bg);
+            border: 1px solid rgba(165, 112, 31, 0.16);
+            color: var(--warning);
+        }
+        .badge-status.suspended::before {
+            background: var(--warning);
+        }
+
+        .code-cell {
+            color: var(--gold-dark);
+            font-weight: 800;
+            font-size: 0.6rem;
+            background: var(--gold-glow);
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            display: inline-block;
+            border: 1px solid rgba(179, 129, 58, 0.14);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.2px;
+        }
+        .name-cell {
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+        .amount-cell {
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+        .amount-cell.gold {
+            color: var(--gold-dark);
+        }
+        .amount-cell.positive {
+            color: var(--success);
+        }
+        .amount-cell.negative {
+            color: var(--danger);
+        }
+
+        /* ============================================================ */
+        /* ACTIONS (تعديل / حذف) */
+        /* ============================================================ */
+        .actions-cell {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            white-space: nowrap;
+        }
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-muted);
+            font-size: 0.55rem;
+            font-weight: 700;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .action-btn.edit {
+            color: var(--gold-dark);
+            border-color: rgba(179, 129, 58, 0.25);
+            background: var(--gold-glow);
+        }
+        .action-btn.edit:hover {
+            border-color: var(--gold);
+            background: var(--gold);
+            color: #fff;
+            box-shadow: var(--shadow-gold);
+        }
+        .action-btn.delete {
+            color: var(--danger);
+            border-color: rgba(173, 63, 48, 0.2);
+            background: var(--danger-bg);
+        }
+        .action-btn.delete:hover {
+            border-color: var(--danger);
+            background: var(--danger);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(173, 63, 48, 0.25);
+        }
+
+        /* ============================================================ */
+        /* MODAL */
+        /* ============================================================ */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 16, 22, 0.55);
+            backdrop-filter: blur(9px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--bg-card);
+            border-radius: var(--radius-2xl);
+            max-width: 500px;
+            width: 100%;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-xl);
+            animation: modalIn 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 4px;
+            background: var(--gold-gradient);
+            border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+        }
+        @keyframes modalIn {
+            from {
+                transform: scale(0.96) translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-box .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--bg-primary);
+        }
+        .modal-box .modal-header h3 {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .modal-box .modal-header h3 i {
+            color: var(--gold);
+        }
+        .modal-box .modal-header .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1rem;
+            cursor: pointer;
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-box .modal-header .close-modal:hover {
+            color: var(--danger);
+            background: var(--danger-bg);
+        }
+
+        .modal-box .form-group {
+            margin-bottom: 16px;
+        }
+        .modal-box .form-group label {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .modal-box .form-group label .required {
+            color: var(--danger);
+            margin-right: 3px;
+        }
+        .modal-box .form-group input:not([type="file"]),
+        .modal-box .form-group select,
+        .modal-box .form-group textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-family: var(--font);
+            outline: none;
+            transition: var(--transition);
+        }
+        .modal-box .form-group input:not([type="file"]):focus,
+        .modal-box .form-group select:focus,
+        .modal-box .form-group textarea:focus {
+            border-color: var(--gold);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px var(--gold-glow, rgba(184, 148, 42, 0.15));
+        }
+        .modal-box .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .modal-box .form-group input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 2px dashed var(--border-color);
+            background: var(--bg-primary);
+            font-family: var(--font);
+            font-size: 0.72rem;
+            outline: none;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .modal-box .form-group input[type="file"]:hover,
+        .modal-box .form-group input[type="file"]:focus {
+            border-color: var(--gold);
+            background: var(--bg-card);
+        }
+        .modal-box .form-group .helper-text {
+            font-size: 0.55rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .import-progress {
+            display: none;
+            margin-top: 10px;
+        }
+        .import-progress .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .import-progress .progress-track {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .import-progress .progress-track .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--gold-gradient);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        .import-progress .progress-count {
+            font-size: 0.55rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .modal-box .form-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 18px;
+        }
+        .modal-box .form-actions .btn-save {
+            padding: 8px 24px;
+            background: var(--gold-gradient);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: var(--font);
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: var(--shadow-gold);
+        }
+        .modal-box .form-actions .btn-save:hover {
+            box-shadow: var(--shadow-gold-lg);
+            transform: translateY(-2px);
+        }
+        .modal-box .form-actions .btn-save:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .modal-box .form-actions .btn-cancel {
+            padding: 8px 18px;
+            background: var(--bg-primary);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: var(--font);
+        }
+        .modal-box .form-actions .btn-cancel:hover {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+        }
+
+        /* ============================================================ */
+        /* TOAST */
+        /* ============================================================ */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            left: 20px;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 380px;
+            width: 100%;
+        }
+        .toast {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-md);
+            border-right: 4px solid var(--gold);
+        }
+        .toast .toast-icon {
+            font-size: 0.9rem;
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .toast .toast-icon.success {
+            color: var(--success);
+            background: var(--success-bg);
+        }
+        .toast .toast-icon.error {
+            color: var(--danger);
+            background: var(--danger-bg);
+        }
+        .toast .toast-icon.warning {
+            color: var(--warning);
+            background: var(--warning-bg);
+        }
+        .toast .toast-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+        }
+        .toast .toast-message {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+        .toast .toast-close {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 4px;
+            margin-right: auto;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+        .empty-state i {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+            display: block;
+            color: var(--gold);
+            opacity: 0.35;
+        }
+        .empty-state p {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .loading-state i {
+            animation: spin 0.9s linear infinite;
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 10px;
+            color: var(--gold);
+        }
+        .loading-state p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ============================================================ */
+        /* RESPONSIVE - MOBILE */
+        /* ============================================================ */
+        @media (max-width: 1024px) {
+            .page-header h1 {
+                font-size: 1.1rem;
+            }
+            .table-wrapper table {
+                min-width: 700px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 8px 10px;
+            }
+            .container {
+                padding: 0 4px;
+            }
+            .top-ribbon {
+                display: none;
+            }
+
+            /* إخفاء أعمدة إضافية في الموبايل */
+            .table-wrapper table th:nth-child(6),
+            .table-wrapper table td:nth-child(6) {
+                display: none;
+            }
+            /* الرصيد الافتتاحي */
+            .table-wrapper table th:nth-child(7),
+            .table-wrapper table td:nth-child(7) {
+                display: none;
+            }
+            /* حد الائتمان */
+            .table-wrapper table th:nth-child(10),
+            .table-wrapper table td:nth-child(10) {
+                display: none;
+            }
+            /* إجمالي المبيعات */
+            .table-wrapper table th:nth-child(11),
+            .table-wrapper table td:nth-child(11) {
+                display: none;
+            }
+            /* التحصيلات */
+
+            /* إعادة توزيع الأعمدة */
+            .table-wrapper table th:nth-child(2),
+            .table-wrapper table td:nth-child(2) {
+                width: 12%;
+            }
+            .table-wrapper table th:nth-child(3),
+            .table-wrapper table td:nth-child(3) {
+                width: 22%;
+            }
+            .table-wrapper table th:nth-child(4),
+            .table-wrapper table td:nth-child(4) {
+                width: 14%;
+            }
+            .table-wrapper table th:nth-child(8),
+            .table-wrapper table td:nth-child(8) {
+                width: 10%;
+            }
+            .table-wrapper table th:nth-child(9),
+            .table-wrapper table td:nth-child(9) {
+                width: 10%;
+            }
+            .table-wrapper table th:nth-child(12),
+            .table-wrapper table td:nth-child(12) {
+                width: 14%;
+            }
+            .table-wrapper table th:nth-child(13),
+            .table-wrapper table td:nth-child(13) {
+                width: 16%;
+            }
+
+            .action-btn span {
+                display: none;
+            }
+            .action-btn {
+                padding: 4px 6px;
+            }
+
+            .sticky-top-section {
+                position: sticky;
+                top: 0;
+                padding-bottom: 4px;
+            }
+
+            header {
+                height: 50px;
+                padding: 0 12px;
+            }
+            .page-header {
+                padding: 6px 0 4px;
+            }
+            .page-header .title-group .icon-wrapper {
+                width: 30px;
+                height: 30px;
+                font-size: 0.75rem;
+            }
+            .page-header h1 {
+                font-size: 0.9rem;
+            }
+            .page-header .subtitle {
+                font-size: 0.5rem;
+            }
+            .page-header .actions .btn-action {
+                flex: 1;
+                min-width: 50px;
+                justify-content: center;
+                padding: 4px 6px;
+                font-size: 0.5rem;
+            }
+            .page-header .actions .btn-action span {
+                display: none;
+            }
+
+            .filters-section {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 8px 10px;
+                gap: 6px;
+            }
+            .filters-section .filter-group {
+                min-width: unset;
+            }
+            .filters-section .filter-group input,
+            .filters-section .filter-group select {
+                font-size: 0.6rem;
+                padding: 4px 8px;
+            }
+            .btn-filter,
+            .btn-reset {
+                width: 100%;
+                justify-content: center;
+                padding: 5px;
+                font-size: 0.6rem;
+            }
+
+            .summary-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+            }
+            .summary-bar .stat-item {
+                min-width: unset;
+                padding: 6px 12px;
+            }
+            .summary-bar .badge-stat {
+                justify-content: center;
+            }
+
+            table {
+                font-size: 0.55rem;
+                min-width: 550px;
+            }
+            th,
+            td {
+                padding: 5px 6px;
+            }
+            .badge-status {
+                font-size: 0.4rem;
+                padding: 2px 6px;
+            }
+            .code-cell {
+                font-size: 0.5rem;
+                padding: 2px 6px;
+            }
+
+            .header-right button {
+                width: 28px;
+                height: 28px;
+                font-size: 0.65rem;
+            }
+            .sidebar {
+                width: 280px;
+                right: calc(-1 * 280px);
+            }
+            .logo-text h1 {
+                font-size: 0.75rem;
+            }
+            .logo-text .sub {
+                display: none;
+            }
+            .logo-icon {
+                width: 28px;
+                height: 28px;
+                font-size: 0.7rem;
+            }
+            .hamburger {
+                width: 28px;
+                height: 28px;
+                font-size: 0.75rem;
+            }
+
+            .modal-box {
+                padding: 16px;
+                margin: 8px;
+                max-width: 100%;
+            }
+            .modal-box .form-actions {
+                flex-direction: column;
+            }
+            .modal-box .form-actions .btn-save,
+            .modal-box .form-actions .btn-cancel {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .toast-container {
+                top: 60px;
+                left: 8px;
+                max-width: 95%;
+            }
+            .toast {
+                padding: 8px 12px;
+                font-size: 0.6rem;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 6px;
+            }
+
+            .page-header h1 {
+                font-size: 0.75rem;
+            }
+            .page-header .title-group .icon-wrapper {
+                width: 24px;
+                height: 24px;
+                font-size: 0.65rem;
+            }
+            .page-header .actions .btn-action {
+                font-size: 0.45rem;
+                padding: 3px 5px;
+                min-width: 40px;
+            }
+
+            .filters-section {
+                padding: 6px 8px;
+                gap: 4px;
+            }
+            .filters-section .filter-group label {
+                font-size: 0.45rem;
+            }
+            .filters-section .filter-group input,
+            .filters-section .filter-group select {
+                font-size: 0.52rem;
+                padding: 3px 6px;
+            }
+
+            .summary-bar .stat-item .stat-info .stat-value {
+                font-size: 0.85rem;
+            }
+            .summary-bar .stat-item .stat-icon {
+                width: 24px;
+                height: 24px;
+                font-size: 0.6rem;
+            }
+
+            .table-wrapper table {
+                font-size: 0.45rem;
+                min-width: 420px;
+            }
+            th,
+            td {
+                padding: 3px 4px;
+            }
+            .code-cell {
+                font-size: 0.4rem;
+                padding: 1px 4px;
+            }
+
+            .sticky-top-section {
+                position: sticky;
+                top: 0;
+                padding-bottom: 4px;
+            }
+
+            header {
+                height: 44px;
+                padding: 0 8px;
+            }
+            .header-right button {
+                width: 24px;
+                height: 24px;
+                font-size: 0.55rem;
+            }
+            .hamburger {
+                width: 24px;
+                height: 24px;
+                font-size: 0.65rem;
+            }
+            .logo-icon {
+                width: 24px;
+                height: 24px;
+                font-size: 0.6rem;
+            }
+            .logo-text h1 {
+                font-size: 0.65rem;
+            }
+
+            .modal-box {
+                padding: 12px;
+            }
+            .modal-box .modal-header h3 {
+                font-size: 0.75rem;
+            }
+            .modal-box .form-actions .btn-save {
+                font-size: 0.65rem;
+                padding: 6px 16px;
+            }
+            .modal-box .form-actions .btn-cancel {
+                font-size: 0.65rem;
+                padding: 6px 16px;
+            }
+
+            .toast-container {
+                top: 50px;
+                left: 4px;
+            }
+            .toast {
+                padding: 6px 10px;
+                font-size: 0.55rem;
+            }
+        }
+
+        /* ============================================================ */
+        /* إصلاح تصميم الجدول (v3.27): عرض مرن بدل الأعمدة النسبية الثابتة، خطوط مقروءة، تمرير داخلي */
+        /* ============================================================ */
+        .sticky-top-section { position: static !important; border-bottom: none !important; }
+        .table-wrapper { overflow: auto !important; max-height: calc(100vh - 110px); -webkit-overflow-scrolling: touch; }
+        .table-wrapper table { table-layout: auto !important; width: 100%; min-width: 1120px; font-size: .86rem; }
+        .table-wrapper table thead { position: static !important; }
+        .table-wrapper table thead tr, .table-wrapper table tbody tr { display: table-row !important; width: auto !important; table-layout: auto !important; }
+        .table-wrapper table th:nth-child(n+2), .table-wrapper table td:nth-child(n+2) { width: auto !important; }
+        .table-wrapper table thead th {
+            position: sticky; top: 0; z-index: 5; background: #efe7d9 !important; color: var(--text-secondary) !important;
+            font-size: .76rem !important; letter-spacing: 0 !important; text-transform: none !important;
+            padding: 13px 10px !important; white-space: nowrap; border-bottom: 3px solid var(--gold) !important;
+        }
+        thead tr::after { display: none !important; }
+        .table-wrapper table th i { font-size: .72rem !important; margin-left: 6px; }
+        .table-wrapper table td { font-size: .86rem !important; padding: 11px 10px !important; vertical-align: middle; }
+        .table-wrapper table td.name-cell { min-width: 190px; font-weight: 800; }
+        .code-cell { font-size: .8rem !important; padding: 3px 10px !important; }
+        .badge-status { font-size: .72rem !important; padding: 3px 10px !important; }
+        .badge-status::before { width: 6px !important; height: 6px !important; }
+        .amount-cell { font-size: .92rem !important; font-variant-numeric: tabular-nums; }
+        .amount-cell .bal-tag { display: inline-block; margin-inline-start: 6px; font-size: .64rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; vertical-align: middle; }
+        .amount-cell .bal-tag.on { background: rgba(184,148,42,.16); color: var(--gold-dark); }
+        .amount-cell .bal-tag.for { background: rgba(26,138,90,.14); color: var(--success); }
+        .action-btn { font-size: .74rem !important; padding: 6px 12px !important; }
+        .actions-cell { gap: 6px !important; }
+        .cl-sub { display: none; font-size: .72rem; color: var(--text-light); font-weight: 600; margin-top: 2px; direction: rtl; }
+        .cl-sub bdi { font-family: monospace; }
+        /* الشاشات الأضيق (مع القائمة الجانبية): نخفي الهاتف وحد الائتمان والمندوب من الأعمدة ونعرضهم تحت الاسم عشان الأرصدة تبان من غير تمرير */
+        @media (max-width: 1400px) {
+            .table-wrapper table th:nth-child(4), .table-wrapper table td:nth-child(4),
+            .table-wrapper table th:nth-child(7), .table-wrapper table td:nth-child(7),
+            .table-wrapper table th:nth-child(8), .table-wrapper table td:nth-child(8) { display: none !important; }
+            .cl-sub { display: block; }
+            .table-wrapper table { min-width: 760px; }
+        }
+        @media (max-width: 1100px) {
+            /* مع القائمة الجانبية مساحة المحتوى ~650px: نخفي الرصيد الافتتاحي كمان (موجود في تلميح الرصيد) ونضغط الحشو */
+            .table-wrapper table th:nth-child(6), .table-wrapper table td:nth-child(6) { display: none !important; }
+            .table-wrapper table th, .table-wrapper table td { padding-left: 6px !important; padding-right: 6px !important; }
+            .table-wrapper table { min-width: 640px; }
+            .action-btn { padding: 5px 8px !important; }
+            .table-wrapper table td.name-cell { min-width: 140px; }
+            .table-wrapper table thead th { font-size: .72rem !important; }
+            .table-wrapper table th i { display: none; }
+            .action-btn i { display: none; }
+        }
+        @media (max-width: 768px) {
+            .table-wrapper { max-height: none; }
+            .table-wrapper table { font-size: .8rem; }
+            .table-wrapper table td { white-space: nowrap !important; }
+            .table-wrapper table td.name-cell { white-space: normal !important; min-width: 170px; }
+        }
+    </style>
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
+</head>
+<body>
+
+    <!-- ===== SIDEBAR ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <nav class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="mark"><i class="fas fa-paint-roller"></i></div>
+            <div class="text">
+                نظام المبيعات
+                <span>MGCHEM</span>
+            </div>
+            <button class="close-btn" id="closeSidebar"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="menu">
+            <div class="label">القائمة الرئيسية</div>
+            <a href="index.html" class="item"><i class="fas fa-house"></i> الرئيسية</a>
+            <a href="treasury.html" class="item"><i class="fas fa-coins"></i> الخزينة</a>
+            <a href="entry.html" class="item"><i class="fas fa-pen"></i> إدخال حركة</a>
+            <div class="label">المبيعات والمشتريات</div>
+            <a href="sales.html" class="item"><i class="fas fa-chart-line"></i> المبيعات</a>
+            <a href="purchases.html" class="item"><i class="fas fa-shopping-cart"></i> المشتريات</a>
+            <div class="label">العملاء والموردين</div>
+            <a href="clients.html" class="item active"><i class="fas fa-users"></i> العملاء</a>
+            <a href="statement.html" class="item"><i class="fas fa-file-invoice-dollar"></i> كشف حساب العملاء</a>
+            <a href="suppliers.html" class="item"><i class="fas fa-truck"></i> الموردين</a>
+            <div class="label">المخزون</div>
+            <a href="materials.html" class="item"><i class="fas fa-boxes"></i> الخامات</a>
+            <a href="products.html" class="item"><i class="fas fa-cubes"></i> المنتجات</a>
+            <a href="raw-material-stock.html" class="item"><i class="fas fa-warehouse"></i> مخزن المواد الخام</a>
+            <a href="finished-goods-stock.html" class="item"><i class="fas fa-warehouse"></i> مخزن المنتج التام</a>
+            <div class="label">الإنتاج</div>
+            <a href="formulations.html" class="item"><i class="fas fa-flask"></i> التركيبات</a>
+            <a href="production-orders.html" class="item"><i class="fas fa-industry"></i> أوامر الإنتاج</a>
+            <a href="costs.html" class="item"><i class="fas fa-calculator"></i> التكاليف</a>
+            <div class="label">التقارير</div>
+            <a href="reports.html" class="item"><i class="fas fa-file-lines"></i> التقارير</a>
+            <a href="general-tabs-reports.html" class="item"><i class="fas fa-chart-column"></i> تقارير التبويبات العامة</a>
+            <a href="daily-report.html" class="item"><i class="fas fa-clipboard-list"></i> التقرير اليومي للمصنع</a>
+            <a href="daily-reports.html" class="item"><i class="fas fa-table-list"></i> كل التقارير اليومية</a>
+            <a href="attendance.html" class="item"><i class="fas fa-user-clock"></i> حضور الموظفين</a>
+            <a href="invoices-summary.html" class="item"><i class="fas fa-file-invoice"></i> ملخص الفواتير</a>
+            <div class="label">الإعدادات</div>
+            <a href="tabs-settings.html" class="item"><i class="fas fa-tags"></i> التبويبات العامة</a>
+            <a href="settings.html" class="item"><i class="fas fa-gear"></i> الإعدادات</a>
+            <a href="help.html" class="item"><i class="fas fa-circle-question"></i> المساعدة</a>
+        </div>
+        <div class="footer">
+            <div class="user">
+                <div class="avatar">م</div>
+                <div class="info">
+                    <div class="name">محمد خلاف</div>
+                    <div class="role">مدير النظام</div>
+                </div>
+                <button class="logout-btn" onclick="logout()" title="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== TOP RIBBON ===== -->
+    <div class="top-ribbon">
+        <i class="fas fa-swatchbook"></i>
+        <span>QuickData ProSoft · نظام إدارة المبيعات</span>
+        <span class="line"></span>
+        <span>MGCHEM</span>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- القسم العلوي (ثابت) -->
+    <!-- ============================================================ -->
+    <div class="sticky-top-section">
+
+        <!-- ===== HEADER ===== -->
+        <header>
+            <div class="header-left">
+                <button class="hamburger" id="openSidebar"><i class="fas fa-bars"></i></button>
+                <div class="logo">
+                    <div class="logo-icon"><i class="fas fa-paint-roller"></i></div>
+                    <div class="logo-text">
+                        <h1>بيانات <span>العملاء</span></h1>
+                        <span class="sub">QuickData ProSoft</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <button onclick="loadData()" title="تحديث"><i class="fas fa-sync-alt"></i></button>
+                <button onclick="logout()" title="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </header>
+
+        <!-- ===== PAGE HEADER ===== -->
+        <div class="page-header">
+            <div class="title-group">
+                <div class="icon-wrapper"><i class="fas fa-users"></i></div>
+                <div>
+                    <h1>إدارة <span class="highlight">العملاء</span></h1>
+                    <span class="subtitle">عرض وإدارة بيانات العملاء والمبيعات</span>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn-action primary" onclick="openAddClientModal()">
+                    <i class="fas fa-user-plus"></i> <span>عميل جديد</span>
+                </button>
+                <button class="btn-action success" onclick="exportToExcel()">
+                    <i class="fas fa-file-excel"></i> <span>تصدير Excel</span>
+                </button>
+                <button class="btn-action info" onclick="downloadTemplate()">
+                    <i class="fas fa-download"></i> <span>تحميل القالب</span>
+                </button>
+                <button class="btn-action" onclick="openImportModal()">
+                    <i class="fas fa-file-upload"></i> <span>استيراد Excel</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== FILTERS ===== -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label><i class="fas fa-user"></i> اسم العميل</label>
+                <input type="text" id="filterClient" placeholder="بحث باسم العميل..." />
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-phone"></i> الهاتف</label>
+                <input type="text" id="filterPhone" placeholder="بحث برقم الهاتف..." />
+            </div>
+            <div class="filter-group" style="flex:0.4;min-width:80px;">
+                <label><i class="fas fa-circle"></i> الحالة</label>
+                <select id="filterStatus">
+                    <option value="all">الكل</option>
+                    <option value="نشط">نشط</option>
+                    <option value="غير نشط">غير نشط</option>
+                    <option value="موقوف">موقوف</option>
+                </select>
+            </div>
+            <button class="btn-filter" onclick="applyFilters()"><i class="fas fa-filter"></i> تطبيق</button>
+            <button class="btn-reset" onclick="resetFilters()"><i class="fas fa-undo"></i> إلغاء</button>
+        </div>
+
+        <!-- ===== SUMMARY ===== -->
+        <div class="summary-bar">
+            <div class="stat-item">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-info">
+                    <div class="stat-label">إجمالي العملاء</div>
+                    <div class="stat-value"><span id="totalCount">0</span></div>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                <div class="stat-info">
+                    <div class="stat-label">إجمالي الرصيد المستحق</div>
+                    <div class="stat-value"><span class="gold" id="totalBalance">0 ج.م</span></div>
+                </div>
+            </div>
+            <div class="badge-stat">
+                <i class="fas fa-clock"></i> آخر تحديث: <span id="lastUpdate">الآن</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- القسم السفلي (بيتحرك مع التمرير) -->
+    <!-- ============================================================ -->
+    <div class="scrollable-section">
+
+        <!-- ===== TABLE ===== -->
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="display:none;">#</th>
+                        <th><i class="fas fa-hashtag"></i> كود العميل</th>
+                        <th><i class="fas fa-user"></i> اسم العميل</th>
+                        <th><i class="fas fa-phone"></i> الهاتف</th>
+                        <th style="display:none;"><i class="fas fa-location-dot"></i> العنوان</th>
+                        <th style="text-align:center;"><i class="fas fa-coins"></i> الرصيد الافتتاحي</th>
+                        <th style="text-align:center;"><i class="fas fa-credit-card"></i> حد الائتمان</th>
+                        <th><i class="fas fa-user-tie"></i> المندوب</th>
+                        <th><i class="fas fa-circle"></i> الحالة</th>
+                        <th style="text-align:center;"><i class="fas fa-chart-simple"></i> إجمالي المبيعات</th>
+                        <th style="text-align:center;"><i class="fas fa-hand-holding-dollar"></i> التحصيلات</th>
+                        <th style="text-align:center;"><i class="fas fa-scale-balanced"></i> الرصيد المستحق</th>
+                        <th style="text-align:center;"><i class="fas fa-gear"></i> الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="entriesBody">
+                    <tr>
+                        <td colspan="13">
+                            <div class="loading-state">
+                                <i class="fas fa-spinner"></i>
+                                <p>جاري تحميل البيانات...</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- ===== IMPORT MODAL ===== -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-upload"></i> استيراد العملاء من Excel</h3>
+                <button class="close-modal" onclick="closeImportModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="importForm" onsubmit="importFromExcel(event)">
+                <div class="form-group">
+                    <label>تحميل قالب Excel</label>
+                    <button type="button" class="btn-action info" onclick="downloadTemplate()" style="width:100%;justify-content:center;padding:8px;">
+                        <i class="fas fa-download"></i> تحميل القالب
+                    </button>
+                    <div class="helper-text">قم بتحميل القالب واملأ البيانات ثم ارفعه</div>
+                </div>
+                <div class="form-group">
+                    <label>ملف Excel <span class="required">*</span></label>
+                    <input type="file" id="importFile" accept=".xlsx,.xls" required />
+                    <div class="helper-text">الصيغ المدعومة: .xlsx, .xls</div>
+                </div>
+
+                <div class="import-progress" id="importProgress">
+                    <div class="progress-header">
+                        <span id="progressText">جاري الاستيراد...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <div class="progress-count">
+                        <span id="progressCount">0</span> / <span id="progressTotal">0</span> سجل
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-save" id="importSubmitBtn">
+                        <i class="fas fa-upload"></i> استيراد
+                    </button>
+                    <button type="button" class="btn-cancel" onclick="closeImportModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== ADD/EDIT CLIENT MODAL ===== -->
+    <div class="modal-overlay" id="clientModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-pen"></i> <span id="clientModalTitle">عميل جديد</span></h3>
+                <button class="close-modal" onclick="closeClientModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="clientForm" onsubmit="saveClient(event)">
+                <input type="hidden" id="clientId" />
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>كود العميل</label>
+                        <input type="text" id="clientCode" placeholder="سيتم توليده تلقائيًا" />
+                    </div>
+                    <div class="form-group">
+                        <label>الحالة</label>
+                        <select id="clientStatus">
+                            <option value="نشط">نشط</option>
+                            <option value="غير نشط">غير نشط</option>
+                            <option value="موقوف">موقوف</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>اسم العميل <span class="required">*</span></label>
+                    <input type="text" id="clientName" placeholder="اسم العميل" required />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>الهاتف</label>
+                        <input type="text" id="clientPhone" placeholder="رقم الهاتف" dir="ltr" />
+                    </div>
+                    <div class="form-group">
+                        <label>المندوب</label>
+                        <input type="text" id="clientSalesman" placeholder="اسم المندوب" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>العنوان</label>
+                    <input type="text" id="clientAddress" placeholder="عنوان العميل" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>الرصيد الافتتاحي</label>
+                        <input type="number" id="clientOpeningBalance" placeholder="0" step="0.01" />
+                        <small style="display:block;margin-top:4px;font-size:.7rem;color:var(--text-light);">موجب = على العميل (عليه) • سالب = للعميل (له)</small>
+                    </div>
+                    <div class="form-group">
+                        <label>حد الائتمان</label>
+                        <input type="number" id="clientCreditLimit" placeholder="0" step="0.01" min="0" />
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-save" id="clientSubmitBtn">
+                        <i class="fas fa-save"></i> حفظ العميل
+                    </button>
+                    <button type="button" class="btn-cancel" onclick="closeClientModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================================ -->
+    <script>
+        // ============================================================
+        // SIDEBAR
+        // ============================================================
+        var sidebar = document.getElementById('sidebar');
+        var overlay = document.getElementById('sidebarOverlay');
+        var openBtn = document.getElementById('openSidebar');
+        var closeBtn = document.getElementById('closeSidebar');
+
+        function openSidebarFn() {
+            sidebar.classList.add('open');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSidebarFn() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        openBtn.addEventListener('click', openSidebarFn);
+        closeBtn.addEventListener('click', closeSidebarFn);
+        overlay.addEventListener('click', closeSidebarFn);
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') { closeSidebarFn();
+                closeImportModal(); }
+        });
+
+        // ============================================================
+        // TOAST
+        // ============================================================
+        function showToast(title, message, type) {
+            var container = document.getElementById('toastContainer');
+            var toast = document.createElement('div');
+            toast.className = 'toast';
+            var iconMap = { 'success': 'fa-check-circle', 'error': 'fa-times-circle', 'warning': 'fa-exclamation-triangle' };
+            var iconClass = type || 'warning';
+            if (iconClass === 'success') iconClass = 'success';
+            else if (iconClass === 'error') iconClass = 'error';
+            else iconClass = 'warning';
+            toast.innerHTML = `
+                    <div class="toast-icon ${iconClass}"><i class="fas ${iconMap[iconClass] || 'fa-info-circle'}"></i></div>
+                    <div class="toast-content">
+                        <div class="toast-title">${title}</div>
+                        <div class="toast-message">${message}</div>
+                    </div>
+                    <button class="toast-close"><i class="fas fa-times"></i></button>
+                `;
+            container.appendChild(toast);
+            requestAnimationFrame(function() { toast.classList.add('show'); });
+            setTimeout(function() {
+                toast.classList.remove('show');
+                setTimeout(function() { if (toast.parentElement) toast.remove(); }, 300);
+            }, 5000);
+            toast.querySelector('.toast-close').addEventListener('click', function() {
+                toast.classList.remove('show');
+                setTimeout(function() { if (toast.parentElement) toast.remove(); }, 300);
+            });
+        }
+
+        // ============================================================
+        // LOGOUT
+        // ============================================================
+        async function logout() {
+            try {
+                localStorage.removeItem('mgchem_session');
+                sessionStorage.removeItem('mgchem_session');
+                window.location.href = 'index.html';
+            } catch (error) { console.error('❌ خطأ في تسجيل الخروج:', error); }
+        }
+        window.logout = logout;
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        var entriesBody = document.getElementById('entriesBody');
+        var totalCount = document.getElementById('totalCount');
+        var totalBalance = document.getElementById('totalBalance');
+        var lastUpdate = document.getElementById('lastUpdate');
+        var filterClient = document.getElementById('filterClient');
+        var filterPhone = document.getElementById('filterPhone');
+        var filterStatus = document.getElementById('filterStatus');
+        var allClients = [];
+
+        // ============================================================
+        // GET CLIENTS
+        // ============================================================
+        async function getClients() {
+            var isValid = await checkSessionAndRedirect();
+            if (!isValid) return [];
+
+            try {
+                var data = await getTable('clients', 'code.asc');
+                console.log('✅ تم جلب العملاء:', data ? data.length : 0);
+                return sortClientsByCodeNumeric(data || []);
+            } catch (e) {
+                console.error('❌ خطأ في جلب العملاء:', e);
+                return [];
+            }
+        }
+
+        function sortClientsByCodeNumeric(clients) {
+            return clients.slice().sort(function(a, b) {
+                var aCode = (a.code || '').toString().trim();
+                var bCode = (b.code || '').toString().trim();
+                var aNum = /^\d+$/.test(aCode) ? parseInt(aCode, 10) : null;
+                var bNum = /^\d+$/.test(bCode) ? parseInt(bCode, 10) : null;
+
+                if (aNum !== null && bNum !== null) return aNum - bNum;
+                if (aNum !== null) return -1;
+                if (bNum !== null) return 1;
+                return aCode.localeCompare(bCode, 'ar');
+            });
+        }
+
+        // ============================================================
+        // INSERT CLIENT
+        // ============================================================
+        async function insertClient(clientData) {
+            var isValid = await checkSessionAndRedirect();
+            if (!isValid) {
+                throw new Error('جلسة منتهية، يرجى تسجيل الدخول مجدداً');
+            }
+
+            var companyId = await getCompanyId();
+            if (!companyId) throw new Error('لم يتم العثور على الشركة');
+
+            var user = await getCurrentUserProfile();
+            if (!user) throw new Error('فشل جلب المستخدم');
+
+            var payload = {
+                company_id: companyId,
+                user_id: user.id,
+                code: clientData.code || '',
+                name: clientData.name,
+                phone: clientData.phone || '',
+                address: clientData.address || '',
+                opening_balance: parseFloat(clientData.opening_balance) || 0,
+                credit_limit: parseFloat(clientData.credit_limit) || 0,
+                salesman: clientData.salesman || '',
+                status: clientData.status || 'نشط',
+                total_sales: 0,
+                manual_additions: 0,
+                collections: 0,
+                due_balance: parseFloat(clientData.opening_balance) || 0,
+                credit_status: clientData.credit_status || 'جيد',
+                open_statement: clientData.open_statement || ''
+            };
+
+            return await insertRow('clients', payload);
+        }
+
+        // ============================================================
+        // DISPLAY CLIENTS
+        // ============================================================
+        function displayClients(clients) {
+            var filtered = filterClients(clients);
+            var total = filtered.length;
+            var totalBal = 0;
+            filtered.forEach(function(c) {
+                var bal = parseFloat(c.due_balance) || 0;
+                totalBal += bal;
+            });
+            totalCount.textContent = total;
+            totalBalance.textContent = formatNumberWithCommas(totalBal) + ' ج.م';
+            var now = new Date();
+            lastUpdate.textContent = now.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+
+            if (filtered.length === 0) {
+                entriesBody.innerHTML = '<tr><td colspan="13"><div class="empty-state"><i class="fas fa-users-slash"></i><p>لا يوجد عملاء</p></div></td></tr>';
+                return;
+            }
+
+            var html = '';
+            filtered.forEach(function(c, i) {
+                var status = getStatusBadge(c.status || '');
+                var bal = parseFloat(c.due_balance) || 0;
+                var balClass = bal > 0 ? 'gold' : (bal < 0 ? 'positive' : '');
+                var balTag = bal > 0 ? '<span class="bal-tag on">عليه</span>' : (bal < 0 ? '<span class="bal-tag for">له</span>' : '');
+                var L = c._ledger;
+                var balTip = L ? ('افتتاحي ' + formatNumber(L.opening) + ' + مبيعات ' + formatNumber(L.sales) +
+                    ' − مرتجعات ' + formatNumber(L.returns) + ' − تحصيلات ' + formatNumber(L.collections) +
+                    (L.refunds ? ' + رد تحصيل ' + formatNumber(L.refunds) : '') +
+                    ((L.adjDebit - L.adjCredit) ? ' + تسويات ' + formatNumber(L.adjDebit - L.adjCredit) : '')) : '';
+                html += '<tr>' +
+                    '<td style="display:none;">' + (i + 1) + '</td>' +
+                    '<td><span class="code-cell">' + (c.code || '-') + '</span></td>' +
+                    '<td class="name-cell">' + (c.name || '-') + ((c.phone || c.salesman) ? '<div class="cl-sub">' + (c.phone ? '<bdi>' + c.phone + '</bdi>' : '') + (c.phone && c.salesman ? ' • ' : '') + (c.salesman ? c.salesman : '') + '</div>' : '') + '</td>' +
+                    '<td dir="ltr" style="text-align:left;font-family:monospace;font-size:0.6rem;">' + (c.phone || '-') + '</td>' +
+                    '<td style="display:none;"></td>' + // عنوان مخفي
+                    '<td style="text-align:center;">' + formatNumber(c.opening_balance) + '</td>' +
+                    '<td style="text-align:center;">' + formatNumber(c.credit_limit) + '</td>' +
+                    '<td style="font-size:0.6rem;">' + (c.salesman || '-') + '</td>' +
+                    '<td>' + status + '</td>' +
+                    '<td style="text-align:center;">' + formatNumber(c.total_sales) + '</td>' +
+                    '<td style="text-align:center;">' + formatNumber(c.collections) + '</td>' +
+                    '<td style="text-align:center;font-weight:800;" class="amount-cell ' + balClass + '" title="' + balTip + '">' + formatNumber(Math.abs(bal)) + balTag +
+                    '</td>' +
+                    '<td>' +
+                    '<div class="actions-cell">' +
+                    '<button class="action-btn edit" onclick="openClientModal(\'' + c.id + '\')" title="تعديل"><i class="fas fa-edit"></i><span>تعديل</span></button>' +
+                    '<button class="action-btn delete" onclick="deleteClientConfirm(\'' + c.id + '\')" title="حذف"><i class="fas fa-trash"></i><span>حذف</span></button>' +
+                    '</div>' +
+                    '</td>' +
+                    '</tr>';
+            });
+            entriesBody.innerHTML = html;
+        }
+
+        // ============================================================
+        // FILTER CLIENTS
+        // ============================================================
+        function filterClients(clients) {
+            var name = filterClient.value.trim().toLowerCase();
+            var phone = filterPhone.value.trim().toLowerCase();
+            var status = filterStatus.value;
+            return clients.filter(function(c) {
+                if (name && !(c.name || '').toLowerCase().includes(name)) return false;
+                if (phone && !(c.phone || '').toLowerCase().includes(phone)) return false;
+                if (status !== 'all') {
+                    var s = (c.status || '').toLowerCase();
+                    var map = { 'نشط': 'نشط', 'غير نشط': 'غير نشط', 'موقوف': 'موقوف' };
+                    var key = map[status] || status;
+                    if (!s.includes(key)) return false;
+                }
+                return true;
+            });
+        }
+
+        // ============================================================
+        // APPLY / RESET FILTERS
+        // ============================================================
+        function applyFilters() {
+            displayClients(allClients);
+        }
+
+        function resetFilters() {
+            filterClient.value = '';
+            filterPhone.value = '';
+            filterStatus.value = 'all';
+            displayClients(allClients);
+        }
+
+        // ============================================================
+        // EXPORT EXCEL
+        // ============================================================
+        function exportToExcel() {
+            if (!allClients || allClients.length === 0) {
+                showToast('⚠️ تنبيه', 'لا توجد بيانات لتصديرها', 'warning');
+                return;
+            }
+            try {
+                var data = allClients.map(function(c) {
+                    return {
+                        'كود العميل': c.code || '',
+                        'اسم العميل': c.name || '',
+                        'الهاتف': c.phone || '',
+                        'العنوان': c.address || '',
+                        'الرصيد الافتتاحي': c.opening_balance || 0,
+                        'حد الائتمان': c.credit_limit || 0,
+                        'المندوب': c.salesman || '',
+                        'الحالة': c.status || '',
+                        'إجمالي المبيعات': c.total_sales || 0,
+                        'التحصيلات': c.collections || 0,
+                        'الرصيد المستحق': c.due_balance || 0,
+                        'حالة الائتمان': c.credit_status || '',
+                        'كشف حساب مفتوح': c.open_statement || ''
+                    };
+                });
+                var ws = XLSX.utils.json_to_sheet(data);
+                var wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'العملاء');
+                ws['!cols'] = [{ wch: 15 }, { wch: 25 }, { wch: 15 }, { wch: 30 }, { wch: 15 }, { wch: 15 }, { wch: 15 },
+                { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 20 }];
+                XLSX.writeFile(wb, 'العملاء_' + new Date().toISOString().split('T')[0] + '.xlsx');
+                showToast('✅ تم التصدير', 'تم تصدير ' + allClients.length + ' عميل بنجاح', 'success');
+            } catch (e) {
+                showToast('❌ خطأ', 'فشل تصدير البيانات', 'error');
+            }
+        }
+
+        // ============================================================
+        // DOWNLOAD TEMPLATE
+        // ============================================================
+        function downloadTemplate() {
+            var data = [
+                { 'كود العميل': 'C001', 'اسم العميل': 'محمد أحمد', 'الهاتف': '01001234567', 'العنوان': 'شارع النيل، القاهرة',
+                    'الرصيد الافتتاحي': 0, 'حد الائتمان': 10000, 'المندوب': 'أحمد علي', 'الحالة': 'نشط', 'حالة الائتمان': 'جيد',
+                    'كشف حساب مفتوح': '' },
+                { 'كود العميل': 'C002', 'اسم العميل': 'شركة النور للتجارة', 'الهاتف': '01007654321',
+                    'العنوان': 'مدينة نصر، القاهرة', 'الرصيد الافتتاحي': 5000, 'حد الائتمان': 20000, 'المندوب': 'خالد محمود',
+                    'الحالة': 'نشط', 'حالة الائتمان': 'جيد جداً', 'كشف حساب مفتوح': '' }
+            ];
+            var ws = XLSX.utils.json_to_sheet(data);
+            var wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'قالب العملاء');
+            ws['!cols'] = [{ wch: 15 }, { wch: 25 }, { wch: 15 }, { wch: 30 }, { wch: 15 }, { wch: 15 }, { wch: 15 },
+            { wch: 12 }, { wch: 15 }, { wch: 20 }];
+            XLSX.writeFile(wb, 'قالب_استيراد_العملاء.xlsx');
+            showToast('✅ تم التحميل', 'تم تحميل القالب بنجاح', 'success');
+        }
+
+        // ============================================================
+        // IMPORT MODAL
+        // ============================================================
+        function openImportModal() {
+            document.getElementById('importModal').classList.add('active');
+            document.getElementById('importFile').value = '';
+            document.getElementById('importProgress').style.display = 'none';
+            document.getElementById('progressBar').style.width = '0%';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImportModal() {
+            document.getElementById('importModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('importModal').addEventListener('click', function(e) {
+            if (e.target === this) closeImportModal();
+        });
+
+        // ============================================================
+        // CLIENT MODAL
+        // ============================================================
+        var currentEditingClientId = null;
+
+        function openClientModal(clientId) {
+            currentEditingClientId = clientId || null;
+            var form = document.getElementById('clientForm');
+            form.reset();
+
+            if (clientId) {
+                var client = (allClients || []).find(function(c) { return c.id === clientId; });
+                if (!client) {
+                    showToast('❌ خطأ', 'العميل غير موجود', 'error');
+                    return;
+                }
+                document.getElementById('clientModalTitle').textContent = 'تعديل بيانات العميل';
+                document.getElementById('clientId').value = client.id;
+                document.getElementById('clientCode').value = client.code || '';
+                document.getElementById('clientStatus').value = client.status || 'نشط';
+                document.getElementById('clientName').value = client.name || '';
+                document.getElementById('clientPhone').value = client.phone || '';
+                document.getElementById('clientSalesman').value = client.salesman || '';
+                document.getElementById('clientAddress').value = client.address || '';
+                document.getElementById('clientOpeningBalance').value = client.opening_balance || 0;
+                document.getElementById('clientCreditLimit').value = client.credit_limit || 0;
+            } else {
+                document.getElementById('clientModalTitle').textContent = 'عميل جديد';
+                document.getElementById('clientId').value = '';
+                document.getElementById('clientCode').value = '';
+                document.getElementById('clientStatus').value = 'نشط';
+            }
+
+            document.getElementById('clientModal').classList.add('active');
+        }
+
+        function openAddClientModal() { openClientModal(null); }
+
+        function closeClientModal() {
+            document.getElementById('clientModal').classList.remove('active');
+            currentEditingClientId = null;
+        }
+        document.getElementById('clientModal').addEventListener('click', function(e) {
+            if (e.target === this) closeClientModal();
+        });
+
+        function getNextClientCode() {
+            var maxCode = 0;
+            (allClients || []).forEach(function(c) {
+                var code = (c.code || '').toString().trim();
+                if (/^\d+$/.test(code)) {
+                    var num = parseInt(code, 10);
+                    if (num > maxCode) maxCode = num;
+                }
+            });
+            return String(maxCode + 1);
+        }
+
+        async function saveClient(event) {
+            event.preventDefault();
+
+            var name = document.getElementById('clientName').value.trim();
+            if (!name) {
+                showToast('⚠️ تنبيه', 'يرجى إدخال اسم العميل', 'warning');
+                return;
+            }
+
+            var code = document.getElementById('clientCode').value.trim() || getNextClientCode();
+            var payload = {
+                code: code,
+                name: name,
+                phone: document.getElementById('clientPhone').value.trim(),
+                address: document.getElementById('clientAddress').value.trim(),
+                salesman: document.getElementById('clientSalesman').value.trim(),
+                status: document.getElementById('clientStatus').value,
+                opening_balance: parseFloat(document.getElementById('clientOpeningBalance').value) || 0,
+                credit_limit: parseFloat(document.getElementById('clientCreditLimit').value) || 0
+            };
+
+            var btn = document.getElementById('clientSubmitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
+
+            try {
+                if (currentEditingClientId) {
+                    await patchRow('clients', currentEditingClientId, payload);
+                    showToast('✅ تم التحديث', 'تم تحديث بيانات العميل بنجاح', 'success');
+                } else {
+                    await insertClient(payload);
+                    showToast('✅ تم الإضافة', 'تم إضافة العميل بنجاح', 'success');
+                }
+                closeClientModal();
+                loadData();
+            } catch (err) {
+                showToast('❌ خطأ', err.message || 'فشل حفظ بيانات العميل', 'error');
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save"></i> حفظ العميل';
+        }
+
+        async function deleteClientConfirm(clientId) {
+            var client = (allClients || []).find(function(c) { return c.id === clientId; });
+            var clientName = client ? client.name : 'هذا العميل';
+            if (!confirm('⚠️ هل أنت متأكد من حذف "' + clientName + '"؟\nهذا الإجراء لا يمكن التراجع عنه!')) {
+                return;
+            }
+            try {
+                await deleteRows('clients', 'id', clientId);
+                showToast('✅ تم الحذف', 'تم حذف العميل بنجاح', 'success');
+                loadData();
+            } catch (err) {
+                showToast('❌ خطأ', err.message || 'فشل حذف العميل', 'error');
+            }
+        }
+
+        // ============================================================
+        // IMPORT FROM EXCEL
+        // ============================================================
+        async function importFromExcel(event) {
+            event.preventDefault();
+
+            var file = document.getElementById('importFile').files[0];
+            if (!file) {
+                showToast('⚠️ تنبيه', 'يرجى اختيار ملف Excel', 'error');
+                return;
+            }
+
+            var btn = document.getElementById('importSubmitBtn');
+            var progressDiv = document.getElementById('importProgress');
+            var progressBar = document.getElementById('progressBar');
+            var progressText = document.getElementById('progressText');
+            var progressPercent = document.getElementById('progressPercent');
+            var progressCount = document.getElementById('progressCount');
+            var progressTotal = document.getElementById('progressTotal');
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الاستيراد...';
+            progressDiv.style.display = 'block';
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+            progressCount.textContent = '0';
+            progressText.textContent = 'جاري تحليل الملف...';
+
+            try {
+                var data = await file.arrayBuffer();
+                var workbook = XLSX.read(data, { type: 'array' });
+                var sheet = workbook.Sheets[workbook.SheetNames[0]];
+                var json = XLSX.utils.sheet_to_json(sheet);
+
+                if (!json || json.length === 0) {
+                    throw new Error('الملف فارغ أو غير صحيح');
+                }
+
+                progressTotal.textContent = json.length;
+                progressText.textContent = 'جاري استيراد البيانات...';
+
+                var success = 0;
+                var errors = 0;
+                var errMsgs = [];
+
+                for (var i = 0; i < json.length; i++) {
+                    var percent = Math.round(((i + 1) / json.length) * 100);
+                    progressBar.style.width = percent + '%';
+                    progressPercent.textContent = percent + '%';
+                    progressCount.textContent = i + 1;
+                    progressText.textContent = 'جاري استيراد السجل ' + (i + 1) + ' من ' + json.length;
+
+                    var row = json[i];
+                    var name = row['اسم العميل'] || row['name'] || '';
+                    if (!name) {
+                        errors++;
+                        errMsgs.push('صف ' + (i + 1) + ': اسم العميل مطلوب');
+                        continue;
+                    }
+
+                    try {
+                        await insertClient({
+                            code: row['كود العميل'] || row['code'] || 'C' + String(Date.now() + i).slice(-6),
+                            name: name.trim(),
+                            phone: row['الهاتف'] || row['phone'] || '',
+                            address: row['العنوان'] || row['address'] || '',
+                            opening_balance: parseFloat(row['الرصيد الافتتاحي'] || row['opening_balance'] || 0),
+                            credit_limit: parseFloat(row['حد الائتمان'] || row['credit_limit'] || 0),
+                            salesman: row['المندوب'] || row['salesman'] || '',
+                            status: row['الحالة'] || row['status'] || 'نشط',
+                            credit_status: row['حالة الائتمان'] || row['credit_status'] || 'جيد',
+                            open_statement: row['كشف حساب مفتوح'] || row['open_statement'] || ''
+                        });
+                        success++;
+                    } catch (e) {
+                        errors++;
+                        errMsgs.push('صف ' + (i + 1) + ': ' + e.message);
+                    }
+
+                    await new Promise(r => setTimeout(r, 20));
+                }
+
+                progressText.textContent = '✅ تم الانتهاء!';
+                progressBar.style.width = '100%';
+                progressPercent.textContent = '100%';
+
+                if (success > 0) {
+                    showToast(
+                        '✅ تم الاستيراد',
+                        'تم استيراد ' + success + ' عميل' +
+                        (errors > 0 ? '، وفشل ' + errors + ' عميل' : ''),
+                        'success'
+                    );
+                    setTimeout(function() {
+                        closeImportModal();
+                        loadData();
+                        progressDiv.style.display = 'none';
+                        progressBar.style.width = '0%';
+                    }, 1200);
+                } else {
+                    showToast('❌ فشل الاستيراد', 'لم يتم استيراد أي عميل. تحقق من البيانات', 'error');
+                    setTimeout(function() {
+                        progressDiv.style.display = 'none';
+                        progressBar.style.width = '0%';
+                    }, 2000);
+                }
+
+                if (errMsgs.length > 0) {
+                    console.log('❌ أخطاء الاستيراد:');
+                    errMsgs.forEach(function(err) { console.log('  - ' + err); });
+                }
+
+            } catch (e) {
+                console.error('❌ خطأ في الاستيراد:', e);
+                showToast('❌ خطأ', e.message || 'فشل استيراد البيانات', 'error');
+                setTimeout(function() {
+                    progressDiv.style.display = 'none';
+                    progressBar.style.width = '0%';
+                }, 2000);
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-upload"></i> استيراد';
+        }
+
+        // ============================================================
+        // الأرصدة من الحركات الفعلية (نفس ميزان العملاء) بدل الأعمدة المخزّنة في جدول clients
+        // ============================================================
+        async function applyLedger(clients) {
+            try {
+                var res = await RlxClientLedger.load(clients);
+                clients.forEach(function(c) {
+                    var L = res.byId[c.id];
+                    if (!L) return;
+                    c._ledger = L;
+                    c.total_sales = L.sales;                         // إجمالي المبيعات (+الناولون)
+                    c.collections = L.collections - L.refunds;       // صافي التحصيلات (بعد رد التحصيل)
+                    c.due_balance = L.balance;                       // الرصيد المستحق: موجب = عليه / سالب = له
+                });
+                if (res.unlinked) console.warn('⚠️ ' + res.unlinked + ' حركة تحصيل/رد في الخزينة غير مربوطة بعميل');
+            } catch (e) {
+                console.error('❌ تعذر حساب الأرصدة من الحركات:', e);
+                showToast('⚠️ تنبيه', 'تعذر حساب الأرصدة من الحركات، المعروض قد لا يكون دقيقًا', 'error');
+            }
+        }
+
+        // ============================================================
+        // LOAD DATA
+        // ============================================================
+        async function loadData() {
+            entriesBody.innerHTML = '<tr><td colspan="13"><div class="loading-state"><i class="fas fa-spinner"></i><p>جاري تحميل البيانات...</p></div></td></tr>';
+            try {
+                var clients = await getClients();
+                await applyLedger(clients);
+                allClients = clients;
+                displayClients(clients);
+                console.log('✅ تم تحميل ' + clients.length + ' عميل');
+            } catch (e) {
+                console.error('❌ خطأ في تحميل البيانات:', e);
+                entriesBody.innerHTML = '<tr><td colspan="13"><div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>حدث خطأ في تحميل البيانات</p></div></td></tr>';
+            }
+        }
+
+        // ============================================================
+        // EXPOSE
+        // ============================================================
+        window.applyFilters = applyFilters;
+        window.resetFilters = resetFilters;
+        window.loadData = loadData;
+        window.exportToExcel = exportToExcel;
+        window.downloadTemplate = downloadTemplate;
+        window.openImportModal = openImportModal;
+        window.closeImportModal = closeImportModal;
+        window.openAddClientModal = openAddClientModal;
+        window.importFromExcel = importFromExcel;
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        (async function init() {
+            console.log('👤 صفحة بيانات العملاء - QuickData ProSoft');
+
+            var token = getToken();
+            if (!token) {
+                entriesBody.innerHTML = '<tr><td colspan="13"><div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>يرجى تسجيل الدخول للوصول إلى هذه الصفحة</p></div></td></tr>';
+                setTimeout(function() { window.location.href = 'index.html'; }, 2000);
+                return;
+            }
+
+            try {
+                var isValid = await checkSessionAndRedirect();
+                if (!isValid) {
+                    redirectToLogin();
+                    return;
+                }
+            } catch (e) {
+                console.error('❌ خطأ في التحقق من التوكن:', e);
+            }
+
+            var allowed = await checkPageAccess('clients', 'view');
+            if (!allowed) {
+                console.warn('⛔ لا يوجد صلاحية وصول لموديول العملاء، تم إيقاف تحميل الصفحة');
+                return;
+            }
+
+            await loadData();
+        })();
+    </script>
+
+</body>
+</html>

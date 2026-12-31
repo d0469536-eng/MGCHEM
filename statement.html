@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+<script src="latin-digits.js"></script>
+<script src="rlx-toast.js"></script>
+<meta name="theme-color" content="#0e1c2e">
+
+
+<link rel="icon" href="favicon.ico">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MGCHEM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>كشف حساب العملاء - QuickData ProSoft</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- ===== إضافة الملف المركزي ===== -->
+    <script src="supabase-client.js"></script>
+        <link rel="stylesheet" href="theme.css">
+
+<style>
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font-display);
+            background: var(--paper);
+            color: var(--ink);
+            direction: rtl;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        a { text-decoration: none; color: inherit; }
+
+        .swatch-stripe { height: var(--stripe-height); flex-shrink: 0; display: flex; }
+        .swatch-stripe span { flex: 1; }
+        .swatch-stripe span:nth-child(1) { background: var(--accent); }
+        .swatch-stripe span:nth-child(2) { background: var(--teal); }
+        .swatch-stripe span:nth-child(3) { background: var(--rust); }
+        .swatch-stripe span:nth-child(4) { background: var(--blue); }
+
+        /* ============================================================
+           SIDEBAR OVERLAY
+           ============================================================ */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* ============================================================
+           SIDEBAR
+           ============================================================ */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: calc(-1 * var(--sidebar-width));
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--surface);
+            border-left: 1px solid var(--line);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow);
+            overflow-y: auto;
+        }
+
+        .sidebar.open {
+            right: 0;
+        }
+
+        .sidebar .brand {
+            padding: 20px 18px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .sidebar .brand .mark {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .sidebar .brand .text {
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: var(--ink);
+            line-height: 1.2;
+        }
+
+        .sidebar .brand .text span {
+            display: block;
+            font-size: 0.55rem;
+            font-weight: 600;
+            color: var(--ink-mute);
+        }
+
+        .sidebar .close-btn {
+            margin-right: auto;
+            background: none;
+            border: none;
+            color: var(--ink-mute);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: 0.2s;
+        }
+
+        .sidebar .close-btn:hover {
+            background: var(--surface-muted);
+            color: var(--ink);
+        }
+
+        .sidebar .menu {
+            flex: 1;
+            padding: 12px 14px;
+            overflow-y: auto;
+        }
+
+        .sidebar .menu .label {
+            font-size: 0.55rem;
+            color: var(--ink-mute);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 10px 6px;
+            font-weight: 700;
+        }
+
+        .sidebar .menu .label:first-child {
+            padding-top: 4px;
+        }
+
+        .sidebar .menu .item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            color: var(--ink-soft);
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            border-right: 3px solid transparent;
+        }
+
+        .sidebar .menu .item:hover {
+            background: var(--surface-muted);
+            color: var(--ink);
+        }
+
+        .sidebar .menu .item.active {
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+            border-right-color: var(--accent);
+        }
+
+        .sidebar .menu .item i {
+            width: 18px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--ink-mute);
+        }
+
+        .sidebar .menu .item.active i {
+            color: var(--accent);
+        }
+
+        .sidebar .footer {
+            padding: 12px 16px 16px;
+            border-top: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .sidebar .footer .user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar .footer .user .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--ink-mute);
+        }
+
+        .sidebar .footer .user .info .name {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .sidebar .footer .user .info .role {
+            font-size: 0.55rem;
+            color: var(--ink-mute);
+        }
+
+        .sidebar .footer .logout-btn {
+            margin-right: auto;
+            background: none;
+            border: none;
+            color: var(--ink-mute);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: 0.2s;
+        }
+
+        .sidebar .footer .logout-btn:hover {
+            background: var(--surface-muted);
+            color: var(--rust);
+        }
+
+        /* ============================================================
+           HEADER
+           ============================================================ */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 0 20px;
+            background: rgba(255,255,255,0.97);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--line);
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        header .header-content { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+        .logo { display: flex; align-items: center; gap: 11px; }
+        .logo-mark {
+            width: 36px; height: 36px; border-radius: 10px; background: var(--ink);
+            display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+            gap: 3px; padding: 6px; flex-shrink: 0;
+        }
+        .logo-mark span { border-radius: 2px; }
+        .logo-mark span:nth-child(1) { background: var(--accent); }
+        .logo-mark span:nth-child(2) { background: var(--teal); }
+        .logo-mark span:nth-child(3) { background: var(--rust); }
+        .logo-mark span:nth-child(4) { background: var(--blue); }
+        .logo-text h1 { font-size: 0.95rem; font-weight: 800; color: var(--ink); line-height: 1.25; letter-spacing: -0.2px; }
+        .logo-text span { font-size: 0.62rem; color: var(--ink-mute); display: block; font-weight: 600; }
+
+        nav { display: flex; align-items: center; gap: 22px; }
+        nav a {
+            color: var(--ink-mute); font-weight: 700; font-size: 0.76rem;
+            transition: 0.2s; position: relative; padding: 5px 0;
+        }
+        nav a::after {
+            content: ''; position: absolute; bottom: -2px; right: 0;
+            width: 0; height: 2px; background: var(--accent);
+            transition: 0.25s; border-radius: 10px;
+        }
+        nav a:hover { color: var(--ink); }
+        nav a:hover::after { width: 100%; }
+        nav a.active { color: var(--ink); }
+        nav a.active::after { width: 100%; }
+
+        .header-actions { display: flex; align-items: center; gap: 6px; }
+        .header-actions button {
+            width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line);
+            background: var(--surface); color: var(--ink-mute); cursor: pointer;
+            transition: 0.2s; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+        }
+        .header-actions button:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+        .hamburger {
+            display: none; font-size: 1.05rem; color: var(--ink); cursor: pointer;
+            padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
+        }
+
+        /* ============================================================
+           MAIN CONTENT
+           ============================================================ */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .page-header h1 i { color: var(--accent); }
+        .page-header .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .btn-action {
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink-mute);
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-display);
+        }
+        .btn-action:hover {
+            background: var(--surface-muted);
+            border-color: var(--line-strong);
+        }
+        .btn-action.primary {
+            background: var(--accent);
+            color: var(--accent-ink);
+            border-color: var(--accent);
+        }
+        .btn-action.primary:hover {
+            background: var(--accent-ink);
+            color: #fff;
+            border-color: var(--accent-ink);
+        }
+        .btn-action.success {
+            background: var(--teal);
+            color: #fff;
+            border-color: var(--teal);
+        }
+        .btn-action.success:hover {
+            background: #156b5d;
+            border-color: #156b5d;
+        }
+        .btn-action.danger {
+            background: var(--rust-soft);
+            color: var(--rust);
+            border-color: var(--rust-soft);
+        }
+        .btn-action.danger:hover {
+            background: var(--rust);
+            color: #fff;
+        }
+
+        /* ===== FILTERS ===== */
+        .filters-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .filters-section .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 150px;
+        }
+        .filters-section .filter-group label {
+            font-size: 0.7rem;
+            color: var(--ink-mute);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .filters-section .filter-group input,
+        .filters-section .filter-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface-muted);
+            color: var(--ink);
+            font-size: 0.8rem;
+            font-family: inherit;
+            transition: 0.2s;
+            outline: none;
+        }
+        .filters-section .filter-group input:focus,
+        .filters-section .filter-group select:focus {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(221,159,46,0.12);
+        }
+
+        .btn-filter {
+            padding: 8px 20px;
+            border-radius: 50px;
+            background: var(--accent);
+            border: none;
+            color: var(--accent-ink);
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-display);
+        }
+        .btn-filter:hover {
+            background: var(--accent-ink);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        .btn-reset {
+            padding: 8px 16px;
+            border-radius: 50px;
+            background: var(--surface-muted);
+            border: 1px solid var(--line);
+            color: var(--ink-mute);
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-display);
+        }
+        .btn-reset:hover {
+            background: var(--line);
+            color: var(--ink);
+        }
+
+        /* ===== SUMMARY ===== */
+        .summary-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 12px 20px;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .summary-bar .total {
+            font-size: 0.85rem;
+            color: var(--ink-mute);
+        }
+        .summary-bar .total span {
+            color: var(--accent-ink);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .summary-bar .count {
+            font-size: 0.8rem;
+            color: var(--ink-mute);
+        }
+        .summary-bar .count span {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        /* ===== TABLE ===== */
+        .table-wrapper {
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+            min-width: 1000px;
+        }
+        th {
+            background: var(--surface-muted);
+            color: var(--ink-mute);
+            padding: 10px 12px;
+            text-align: right;
+            font-weight: 700;
+            white-space: nowrap;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 2px solid var(--line);
+        }
+        td {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink-soft);
+            font-size: 0.7rem;
+        }
+        tr:hover td { background: var(--surface-muted); }
+
+        .badge-status {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-size: 0.55rem;
+            font-weight: 600;
+        }
+        .badge-status.active { background: var(--teal-soft); color: var(--teal); }
+        .badge-status.inactive { background: var(--rust-soft); color: var(--rust); }
+        .badge-status.suspended { background: var(--accent-soft); color: var(--accent-ink); }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--ink-mute);
+        }
+        .empty-state i { font-size: 2.5rem; opacity: 0.3; display: block; margin-bottom: 12px; }
+        .stmt-summary .box b.sk {
+            display: block; height: 22px; border-radius: 6px; margin-top: 4px;
+            background: linear-gradient(90deg, #ececec 0%, #f7f7f7 50%, #ececec 100%); background-size: 200% 100%;
+            animation: stmtShimmer 1.1s linear infinite;
+        }
+        @keyframes stmtShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+        .stmt-toolbar button:disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
+        .loading-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--accent);
+        }
+        .loading-state i { animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: var(--surface);
+            border-radius: var(--radius);
+            max-width: 520px;
+            width: 100%;
+            padding: 28px;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            animation: modalIn 0.25s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        @keyframes modalIn {
+            from { transform: translateY(12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-box .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-box .modal-header h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .modal-box .modal-header h3 i { color: var(--accent); }
+        .modal-box .modal-header .close-modal {
+            background: none;
+            border: none;
+            color: var(--ink-mute);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: 0.2s;
+        }
+        .modal-box .modal-header .close-modal:hover {
+            background: var(--surface-muted);
+            color: var(--ink);
+        }
+
+        .modal-box .form-group { margin-bottom: 14px; }
+        .modal-box .form-group label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--ink-soft);
+            margin-bottom: 4px;
+        }
+        .modal-box .form-group label .required { color: var(--rust); }
+        .modal-box .form-group input,
+        .modal-box .form-group select,
+        .modal-box .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface-muted);
+            color: var(--ink);
+            font-size: 0.85rem;
+            font-family: var(--font-display);
+            outline: none;
+            transition: 0.2s;
+        }
+        .modal-box .form-group input:focus,
+        .modal-box .form-group select:focus,
+        .modal-box .form-group textarea:focus {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(221,159,46,0.12);
+        }
+        .modal-box .form-group textarea { min-height: 60px; resize: vertical; }
+
+        .modal-box .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .modal-box .form-actions .btn-save {
+            padding: 10px 28px;
+            background: var(--teal);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: var(--font-display);
+            flex: 1;
+        }
+        .modal-box .form-actions .btn-save:hover {
+            background: #156b5d;
+            transform: translateY(-1px);
+        }
+        .modal-box .form-actions .btn-save:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .modal-box .form-actions .btn-cancel {
+            padding: 10px 24px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink-mute);
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: var(--font-display);
+        }
+        .modal-box .form-actions .btn-cancel:hover {
+            background: var(--surface-muted);
+        }
+
+        /* ============================================================
+           TOAST
+           ============================================================ */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 99999;
+            max-width: 380px;
+            width: 90%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .toast {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(20px);
+            transition: all 0.4s ease;
+            opacity: 0;
+            pointer-events: auto;
+            box-shadow: var(--shadow);
+            border-right: 4px solid var(--ink);
+        }
+        .toast.show { transform: translateX(0); opacity: 1; }
+        .toast .toast-icon { font-size: 1rem; width: 30px; height: 30px; min-width: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .toast .toast-icon.success { color: var(--teal); background: var(--teal-soft); }
+        .toast .toast-icon.error { color: var(--rust); background: var(--rust-soft); }
+        .toast .toast-icon.warning { color: var(--accent-ink); background: var(--accent-soft); }
+        .toast .toast-title { font-size: 0.82rem; font-weight: 800; color: var(--ink); }
+        .toast .toast-message { font-size: 0.72rem; color: var(--ink-mute); margin-top: 1px; }
+        .toast .toast-close { background: none; border: none; color: var(--ink-mute); cursor: pointer; font-size: 0.85rem; padding: 4px; margin-right: auto; }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 768px) {
+            .page-header { flex-direction: column; align-items: flex-start; }
+            .filters-section { flex-direction: column; align-items: stretch; }
+            .filters-section .filter-group { min-width: unset; }
+            .btn-filter, .btn-reset { width: 100%; justify-content: center; }
+            .summary-bar { flex-direction: column; align-items: center; text-align: center; }
+            .main-content { padding: 12px; }
+            table { font-size: 0.6rem; min-width: 800px; }
+            th, td { padding: 6px 8px; }
+            .modal-box { padding: 20px; margin: 10px; }
+            .modal-box .form-actions { flex-direction: column; }
+            .modal-box .form-actions .btn-save { width: 100%; justify-content: center; }
+            .modal-box .form-actions .btn-cancel { width: 100%; justify-content: center; }
+            .toast-container { top: 70px; right: 10px; max-width: 300px; }
+            nav { display: none !important; }
+            .hamburger { display: flex !important; }
+            .sidebar {
+                width: 280px;
+                right: calc(-1 * 280px);
+            }
+            .sidebar.open { right: 0; }
+            .sidebar-overlay { display: block; }
+        }
+
+        @media (max-width: 480px) {
+            .toast-container { top: 60px; right: 8px; max-width: 260px; }
+            .toast { padding: 10px 12px; }
+            .toast .toast-title { font-size: 0.75rem; }
+            .toast .toast-message { font-size: 0.65rem; }
+            .page-header h1 { font-size: 1.2rem; }
+            table { font-size: 0.55rem; min-width: 700px; }
+            th, td { padding: 4px 6px; }
+        }
+
+        @media (min-width: 769px) {
+            .hamburger { display: none !important; }
+            nav { display: flex !important; }
+            .sidebar-overlay { display: none !important; }
+        }
+
+        .modal-box.wide { max-width: 920px; }
+        .modal-box .mini-table-wrapper { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); margin-top: 6px; }
+        .modal-box .mini-table-wrapper table { min-width: 640px; font-size: 0.7rem; }
+        /* ===== أزرار الطباعة والتصدير ===== */
+        .btn-print, .btn-export, .btn-pdf {
+            display: inline-flex; align-items: center; gap: 9px;
+            padding-block: 6px; padding-inline-start: 6px; padding-inline-end: 18px;
+            border: 0; border-radius: 999px; color: #fff; cursor: pointer;
+            font-family: var(--font-display); font-size: 0.78rem; font-weight: 800; letter-spacing: .1px;
+            transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+        }
+        .btn-print .ic, .btn-export .ic, .btn-pdf .ic {
+            width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+            background: rgba(255,255,255,0.20); font-size: 0.8rem;
+        }
+        .btn-print { background: linear-gradient(135deg, #1f4e6b 0%, #2f6f95 100%); box-shadow: 0 4px 12px rgba(31,78,107,0.30); }
+        .btn-export { background: linear-gradient(135deg, #1f7a52 0%, #2e9a6a 100%); box-shadow: 0 4px 12px rgba(31,122,82,0.28); }
+        .btn-pdf { background: linear-gradient(135deg, #b3261e 0%, #e0493e 100%); box-shadow: 0 4px 12px rgba(179,38,30,0.30); }
+        .btn-print:hover, .btn-export:hover, .btn-pdf:hover { transform: translateY(-1px); filter: brightness(1.07); }
+        .btn-print:hover { box-shadow: 0 7px 18px rgba(31,78,107,0.38); }
+        .btn-export:hover { box-shadow: 0 7px 18px rgba(31,122,82,0.36); }
+        .btn-pdf:hover { box-shadow: 0 7px 18px rgba(179,38,30,0.38); }
+        .btn-print:active, .btn-export:active, .btn-pdf:active { transform: translateY(0); box-shadow: none; }
+        .btn-print:focus-visible, .btn-export:focus-visible, .btn-pdf:focus-visible { outline: 3px solid rgba(47,111,149,0.35); outline-offset: 2px; }
+        .btn-pdf:focus-visible { outline-color: rgba(179,38,30,0.35); }
+        .btn-print[disabled], .btn-export[disabled], .btn-pdf[disabled] { opacity: .65; cursor: progress; transform: none; }
+        /* ===== شريط أدوات الكشف + الملخص ===== */
+        .stmt-toolbar { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; margin:0 0 12px; }
+        .stmt-toolbar label { display:flex; flex-direction:column; gap:3px; font-size:0.66rem; font-weight:700; color:var(--ink-mute); }
+        .stmt-toolbar input[type=date] { padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--surface-2); font-family:inherit; font-size:0.74rem; color:var(--ink); }
+        .stmt-toolbar .spacer { flex:1; }
+        .stmt-summary { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:0 0 12px; }
+        .stmt-summary .box { background:var(--surface-2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+        .stmt-summary .box small { display:block; font-size:0.62rem; font-weight:700; color:var(--ink-mute); margin-bottom:3px; }
+        .stmt-summary .box b { font-size:0.95rem; font-weight:800; color:var(--ink); }
+        .stmt-summary .box.debit b { color:var(--rust); }
+        .stmt-summary .box.credit b { color:var(--teal); }
+        @media (max-width:640px) { .stmt-summary { grid-template-columns:repeat(2,1fr); } }
+        .badge-low { background: var(--rust-soft); color: var(--rust); }
+        .badge-ok { background: var(--teal-soft); color: var(--teal); }
+    </style>
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
+</head>
+<body>
+
+    <div class="swatch-stripe"><span></span><span></span><span></span><span></span></div>
+
+    <!-- ============================================================
+    SIDEBAR OVERLAY
+    ============================================================ -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ============================================================
+    SIDEBAR - القائمة الجانبية
+    ============================================================ -->
+    <nav class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="mark">🏭</div>
+            <div class="text">
+                نظام المصنع
+                <span>MGCHEM</span>
+            </div>
+            <button class="close-btn" id="closeSidebar"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="menu">
+            <div class="label">القائمة الرئيسية</div>
+            <a href="index.html" class="item"><i class="fas fa-house"></i> الرئيسية</a>
+            <a href="treasury.html" class="item"><i class="fas fa-coins"></i> الخزينة</a>
+            <a href="entry.html" class="item"><i class="fas fa-pen"></i> إدخال حركة</a>
+
+            <div class="label">المبيعات والمشتريات</div>
+            <a href="sales.html" class="item"><i class="fas fa-chart-line"></i> المبيعات</a>
+            <a href="purchases.html" class="item"><i class="fas fa-shopping-cart"></i> المشتريات</a>
+
+            <div class="label">العملاء والموردين</div>
+            <a href="clients.html" class="item"><i class="fas fa-users"></i> العملاء</a>
+            <a href="suppliers.html" class="item"><i class="fas fa-truck"></i> الموردين</a>
+            <a href="statement.html" class="item active"><i class="fas fa-file-invoice-dollar"></i> كشف حساب العملاء</a>
+            <a href="supplier-statement.html" class="item"><i class="fas fa-file-invoice-dollar"></i> كشف حساب الموردين</a>
+
+            <div class="label">المخزون</div>
+            <a href="materials.html" class="item"><i class="fas fa-boxes"></i> الخامات</a>
+            <a href="products.html" class="item"><i class="fas fa-cubes"></i> المنتجات</a>
+            <a href="raw-material-stock.html" class="item"><i class="fas fa-warehouse"></i> مخزن المواد الخام</a>
+            <a href="finished-goods-stock.html" class="item"><i class="fas fa-warehouse"></i> مخزن المنتج التام</a>
+
+            <div class="label">الإنتاج</div>
+            <a href="formulations.html" class="item"><i class="fas fa-flask"></i> التركيبات</a>
+            <a href="production-orders.html" class="item"><i class="fas fa-industry"></i> أوامر الإنتاج</a>
+            <a href="costs.html" class="item"><i class="fas fa-calculator"></i> التكاليف</a>
+
+            <div class="label">التقارير</div>
+            <a href="reports.html" class="item"><i class="fas fa-file-lines"></i> التقارير</a>
+            <a href="general-tabs-reports.html" class="item"><i class="fas fa-chart-column"></i> تقارير التبويبات العامة</a>
+            <a href="daily-report.html" class="item"><i class="fas fa-clipboard-list"></i> التقرير اليومي للمصنع</a>
+            <a href="daily-reports.html" class="item"><i class="fas fa-table-list"></i> كل التقارير اليومية</a>
+            <a href="attendance.html" class="item"><i class="fas fa-user-clock"></i> حضور الموظفين</a>
+            <a href="invoices-summary.html" class="item"><i class="fas fa-file-invoice"></i> ملخص الفواتير</a>
+
+            <div class="label">الإعدادات</div>
+            <a href="tabs-settings.html" class="item"><i class="fas fa-tags"></i> التبويبات العامة</a>
+            <a href="settings.html" class="item"><i class="fas fa-gear"></i> الإعدادات</a>
+            <a href="help.html" class="item"><i class="fas fa-circle-question"></i> المساعدة</a>
+        </div>
+
+        <div class="footer">
+            <div class="user">
+                <div class="avatar">م</div>
+                <div class="info">
+                    <div class="name">محمد خلاف</div>
+                    <div class="role">مدير النظام</div>
+                </div>
+                <button class="logout-btn" onclick="logout()" title="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================================
+    HEADER
+    ============================================================ -->
+    <header id="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-mark"><span></span><span></span><span></span><span></span></div>
+                <div class="logo-text">
+                    <h1>كشف حساب العملاء</h1>
+                    <span>QuickData ProSoft</span>
+                </div>
+            </div>
+            <nav>
+                <a href="clients.html">العملاء</a>
+                <a href="sales.html">المبيعات</a>
+                <a href="#" class="active">كشف حساب العملاء</a>
+                <a href="reports.html">التقارير</a>
+            </nav>
+            <div class="header-actions">
+                <button onclick="loadData()" title="تحديث"><i class="fas fa-sync-alt"></i></button>
+                <button onclick="logout()" title="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></button>
+                <div class="hamburger" id="navToggle"><i class="fas fa-bars"></i></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================
+    TOAST
+    ============================================================ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================================
+    MAIN CONTENT
+    ============================================================ -->
+    <div class="main-content">
+
+        <!-- ===== PAGE HEADER ===== -->
+        <div class="page-header">
+            <h1><i class="fas fa-file-invoice-dollar"></i> كشف حساب العملاء</h1>
+            <div class="actions">
+                <button class="btn-action primary" onclick="openPaymentModal()">
+                    <i class="fas fa-hand-holding-dollar"></i> تسجيل تحصيل (من الخزينة)
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== FILTERS ===== -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label><i class="fas fa-user"></i> اسم / كود العميل</label>
+                <input type="text" id="filterClient" placeholder="ابحث بالاسم أو الكود..." />
+            </div>
+            <div class="filter-group" style="flex:0.6;min-width:150px;">
+                <label><i class="fas fa-circle"></i> حالة الرصيد</label>
+                <select id="filterBalanceStatus">
+                    <option value="all">الكل</option>
+                    <option value="due">عليه رصيد مستحق</option>
+                    <option value="clear">مسدد بالكامل</option>
+                </select>
+            </div>
+            <button class="btn-filter" onclick="applyFilters()"><i class="fas fa-filter"></i> تطبيق</button>
+            <button class="btn-reset" onclick="resetFilters()"><i class="fas fa-undo"></i> إلغاء</button>
+        </div>
+
+        <!-- ===== SUMMARY ===== -->
+        <div class="summary-bar">
+            <div class="total">عدد العملاء: <span id="totalCount">0</span></div>
+            <div class="count">عملاء عليهم رصيد: <span id="dueCount">0</span></div>
+            <div class="count">إجمالي المستحق: <span id="totalDue">0 ج.م</span></div>
+        </div>
+
+        <!-- ===== TABLE ===== -->
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>كود العميل</th>
+                        <th>اسم العميل</th>
+                        <th style="text-align:center;">إجمالي المبيعات</th>
+                        <th style="text-align:center;">إجمالي التحصيلات</th>
+                        <th style="text-align:center;">الرصيد المستحق</th>
+                        <th>الحالة</th>
+                        <th style="text-align:center;">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="entriesBody">
+                    <tr>
+                        <td colspan="8">
+                            <div class="loading-state">
+                                <i class="fas fa-spinner"></i>
+                                <p>جاري تحميل البيانات...</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+    PAYMENT MODAL (تحصيل جديد)
+    ============================================================ -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-hand-holding-dollar"></i> تحصيل جديد من عميل</h3>
+                <button class="close-modal" onclick="closePaymentModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="paymentForm" onsubmit="savePayment(event)">
+                <div class="form-group">
+                    <label>العميل <span class="required">*</span></label>
+                    <select id="paymentClient" required>
+                        <option value="">— اختر العميل —</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>المبلغ المحصل <span class="required">*</span></label>
+                    <input type="number" id="paymentAmount" placeholder="0.00" min="0.01" step="0.01" required />
+                </div>
+                <div class="form-group">
+                    <label>طريقة التحصيل</label>
+                    <select id="paymentMethod">
+                        <option value="نقدي">نقدي</option>
+                        <option value="تحويل بنكي">تحويل بنكي</option>
+                        <option value="شيك">شيك</option>
+                        <option value="أخرى">أخرى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ التحصيل</label>
+                    <input type="date" id="paymentDate" />
+                </div>
+                <div class="form-group">
+                    <label>مرجع / رقم إيصال</label>
+                    <input type="text" id="paymentReference" placeholder="اختياري" />
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات</label>
+                    <textarea id="paymentNotes" placeholder="ملاحظات إضافية..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-save" id="paymentSubmitBtn">
+                        <i class="fas fa-save"></i> حفظ التحصيل
+                    </button>
+                    <button type="button" class="btn-cancel" onclick="closePaymentModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    STATEMENT MODAL (كشف حساب تفصيلي)
+    ============================================================ -->
+    <div class="modal-overlay" id="statementModal">
+        <div class="modal-box wide">
+            <div class="modal-header">
+                <h3><i class="fas fa-clock-rotate-left"></i> <span id="statementTitle">كشف حساب العميل</span></h3>
+                <button class="close-modal" onclick="closeStatementModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="stmt-toolbar">
+                <label>من تاريخ <input type="date" id="stmtFrom" onchange="refreshStatement()"></label>
+                <label>إلى تاريخ <input type="date" id="stmtTo" onchange="refreshStatement()"></label>
+                <button class="btn-action" type="button" onclick="clearStatementRange()"><i class="fas fa-rotate-left"></i> كل الفترة</button>
+                <span class="spacer"></span>
+                <button class="btn-pdf" id="btnExportPdf" type="button" onclick="exportStatementPdf()"><span class="ic"><i class="fas fa-file-pdf"></i></span><span class="lbl">تصدير PDF</span></button>
+                <button class="btn-export" id="btnExportExcel" type="button" onclick="exportStatementExcel()"><span class="ic"><i class="fas fa-file-excel"></i></span><span class="lbl">تصدير Excel</span></button>
+                <button class="btn-print" id="btnPrintStmt" type="button" onclick="printStatement()"><span class="ic"><i class="fas fa-print"></i></span><span class="lbl">طباعة</span></button>
+            </div>
+            <div class="stmt-summary" id="statementSummary"></div>
+            <div class="mini-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>البيان</th>
+                            <th style="text-align:center;">مدين (عليه)</th>
+                            <th style="text-align:center;">دائن (له)</th>
+                            <th style="text-align:center;">الرصيد بعد الحركة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="statementBody">
+                        <tr><td colspan="5"><div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد حركات</p></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        // ============================================================
+        // SIDEBAR TOGGLE
+        // ============================================================
+        var sidebar = document.getElementById('sidebar');
+        var sidebarOverlay = document.getElementById('sidebarOverlay');
+        var closeSidebarBtn = document.getElementById('closeSidebar');
+        var navToggle = document.getElementById('navToggle');
+
+        function openSidebar() {
+            sidebar.classList.add('open');
+            sidebarOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        navToggle.addEventListener('click', openSidebar);
+        closeSidebarBtn.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeSidebar();
+                closePaymentModal();
+                closeStatementModal();
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768 && sidebar.classList.contains('open')) {
+                closeSidebar();
+            }
+        });
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        var entriesBody = document.getElementById('entriesBody');
+        var totalCount = document.getElementById('totalCount');
+        var dueCount = document.getElementById('dueCount');
+        var totalDue = document.getElementById('totalDue');
+
+        var filterClient = document.getElementById('filterClient');
+        var filterBalanceStatus = document.getElementById('filterBalanceStatus');
+
+        var allClients = [];
+        var allInvoices = [];
+        var allClientTx = [];
+        var allReturns = [];
+        var allTreasury = [];
+        var ledgerByClient = {};
+        var clientNameCount = {};
+
+        var CLIENT_TX_LABELS = {
+            bonus: 'بونص',
+            discount: 'خصم',
+            settlement: 'تسويه',
+            collection_return: 'رد تحصيل',
+            sales_return: 'مرتجع قيمة بيع'
+        };
+        var currentStatementClientId = null;
+
+        // ============================================================
+        // GET TABLES
+        // ============================================================
+        async function getTableData(tableName, orderBy) {
+            try {
+                var rows = await getTable(tableName, orderBy) || [];
+                // ✅ getTable مابيستبعدش الصفوف المحذوفة (deleted_at) فكانت بتدخل في الحسابات
+                return rows.filter(function(r) { return !(r && r.deleted_at); });
+            } catch (error) {
+                console.error('❌ خطأ في جلب ' + tableName + ':', error);
+                return [];
+            }
+        }
+
+        // ============================================================
+        // MATCHING HELPERS + CLIENT LEDGER
+        // ============================================================
+        var TAB_COLLECTIONS = 'تحصيلات_العملاء';
+        var TAB_REFUNDS = 'رد_تحصيل-عميل';
+
+        function normName(v) {
+            return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase();
+        }
+
+        function rebuildClientNameIndex() {
+            clientNameCount = {};
+            allClients.forEach(function(c) {
+                var k = normName(c.name);
+                if (k) clientNameCount[k] = (clientNameCount[k] || 0) + 1;
+            });
+        }
+
+        // نفس الرقم المعروض في صفحة المبيعات: الرقم الدفتري لو موجود وإلا رقم النظام
+        function displayInvoiceNo(inv) {
+            var book = String(inv.original_invoice_no == null ? '' : inv.original_invoice_no).trim();
+            return book || inv.invoice_no || '';
+        }
+
+        function invoiceGrandTotal(inv) {
+            // رصيد العميل بيزيد بـ (إجمالي الفاتورة + الناولون) وقت الحفظ
+            return (parseFloat(inv.total_amount) || 0) + (parseFloat(inv.delivery_fee) || 0);
+        }
+
+        function parseInvoiceSeq(no) {
+            var m = String(no == null ? '' : no).match(/(\d+)\s*$/);
+            return m ? parseInt(m[1], 10) : 0;
+        }
+
+        function dateKey(v) { return String(v == null ? '' : v).slice(0, 10); }
+        function moneyKey(v) { return (Math.abs(parseFloat(v) || 0)).toFixed(2); }
+
+        // ✅ مصدر التحصيلات وردودها هو الخزينة فقط (treasury_transactions).
+        // جدول client_payments وحركات collection_return في client_transactions
+        // مابقوش داخلين في الحساب، لأنهم نُسخ جانبية ممكن تختلف عن الخزينة
+        // (والتحصيلات المستوردة من إكسيل موجودة في الخزينة بس أصلًا).
+        function buildLedgers() {
+            ledgerByClient = {};
+            rebuildClientNameIndex();
+
+            var byName = {};
+            allClients.forEach(function(c) {
+                var k = normName(c.name);
+                if (k && clientNameCount[k] === 1) byName[k] = c.id;
+            });
+
+            allClients.forEach(function(c) {
+                ledgerByClient[c.id] = {
+                    client: c, rows: [],
+                    opening: parseFloat(c.opening_balance) || 0,
+                    salesTotal: 0, paymentsTotal: 0, balance: 0
+                };
+            });
+
+            var unlinked = [];
+
+            allInvoices.forEach(function(inv) {
+                var L = ledgerByClient[inv.client_id];
+                if (!L) return;
+                var fee = parseFloat(inv.delivery_fee) || 0;
+                L.rows.push({
+                    kind: 'invoice', date: inv.invoice_date, rank: 0, seq: parseInvoiceSeq(inv.invoice_no),
+                    text: ((parseFloat(inv.total_amount) || 0) === 0 && fee > 0 ? 'فاتورة ناولون' : 'فاتورة مبيعات') +
+                        ' رقم ' + (displayInvoiceNo(inv) || '-'),
+                    debit: invoiceGrandTotal(inv), credit: 0
+                });
+            });
+
+            allReturns.forEach(function(r) {
+                var L = ledgerByClient[r.client_id];
+                if (!L) return;
+                L.rows.push({
+                    kind: 'return', date: r.return_date, rank: 2, seq: parseInvoiceSeq(r.return_invoice_no),
+                    text: 'مرتجع رقم ' + (r.return_invoice_no || '-') + (r.original_invoice_no ? ' عن فاتورة ' + r.original_invoice_no : ''),
+                    debit: 0, credit: parseFloat(r.total_return_value) || 0
+                });
+            });
+
+            allClientTx.forEach(function(t) {
+                var L = ledgerByClient[t.client_id];
+                if (!L) return;
+                if (t.type === 'collection_return') return;   // رد التحصيل بييجي من الخزينة فقط
+                var eff = parseFloat(t.effect_amount) || 0;
+                L.rows.push({
+                    kind: 'tx', date: t.transaction_date, rank: 1, seq: 0,
+                    text: (CLIENT_TX_LABELS[t.type] || t.type || 'حركة مالية') + (t.transaction_no ? ' رقم ' + t.transaction_no : ''),
+                    debit: eff > 0 ? eff : 0, credit: eff < 0 ? -eff : 0
+                });
+            });
+
+            allTreasury.forEach(function(t) {
+                var isCol = t.general_tab === TAB_COLLECTIONS;
+                var isRef = t.general_tab === TAB_REFUNDS;
+                if (!isCol && !isRef) return;
+                var amt = parseFloat(t.amount) || 0;
+                if (!amt) return;
+                var cid = byName[normName(t.private_tab)];
+                var L = cid ? ledgerByClient[cid] : null;
+                if (!L) { unlinked.push({ src: 'treasury', tab: t.general_tab, name: t.private_tab, amount: t.amount, date: dateKey(t.date) }); return; }
+
+                if (isCol) {
+                    if (amt < 0) return;
+                    L.rows.push({
+                        kind: 'collection', date: t.date, rank: 3, seq: 0,
+                        text: ledgerText('تحصيل', t.description), debit: 0, credit: amt
+                    });
+                } else {
+                    L.rows.push({
+                        kind: 'refund', date: t.date, rank: 1, seq: 0,
+                        text: ledgerText('رد تحصيل', t.description), debit: Math.abs(amt), credit: 0
+                    });
+                }
+            });
+
+            Object.keys(ledgerByClient).forEach(function(id) {
+                var L = ledgerByClient[id];
+                L.rows.sort(function(a, b) {
+                    var da = new Date(dateKey(a.date)).getTime() || 0;
+                    var db = new Date(dateKey(b.date)).getTime() || 0;
+                    if (da !== db) return da - db;
+                    if (a.rank !== b.rank) return a.rank - b.rank;
+                    return a.seq - b.seq;
+                });
+                var running = L.opening;
+                L.rows.forEach(function(r) {
+                    running += r.debit - r.credit;
+                    r.running = running;
+                    if (r.kind === 'invoice') L.salesTotal += r.debit;
+                    if (r.kind === 'collection') L.paymentsTotal += r.credit;
+                });
+                L.balance = Math.abs(running) < 0.005 ? 0 : running;
+            });
+
+            if (unlinked.length) {
+                console.warn('⚠️ تحصيلات غير مربوطة بأي عميل (' + unlinked.length + ') — الاسم غير مطابق أو مكرر:', unlinked);
+            }
+        }
+
+        // نص البيان لحركات الخزينة: وصف الحركة زي ما اتكتب، ولو مفيهوش كلمة النوع نضيفها قبله
+        function ledgerText(kindLabel, description) {
+            var d = String(description == null ? '' : description).trim();
+            if (!d) return kindLabel;
+            return d.indexOf(kindLabel) !== -1 ? d : (kindLabel + ' - ' + d);
+        }
+
+        function getLedger(clientId) { return ledgerByClient[clientId]; }
+
+        // ============================================================
+        // DISPLAY CLIENTS TABLE
+        // ============================================================
+        function displayClients() {
+            var filtered = filterClients(allClients);
+
+            var due = 0;
+            var totalDueSum = 0;
+            filtered.forEach(function(c) {
+                var balance = (getLedger(c.id) || { balance: 0 }).balance;
+                if (balance > 0) { due++; totalDueSum += balance; }
+            });
+
+            totalCount.textContent = filtered.length;
+            dueCount.textContent = due;
+            totalDue.textContent = formatNumberWithCommas(totalDueSum) + ' ج.م';
+
+            if (filtered.length === 0) {
+                entriesBody.innerHTML =
+                    '<tr><td colspan="8"><div class="empty-state"><i class="fas fa-inbox"></i><p>لا يوجد عملاء</p></div></td></tr>';
+                return;
+            }
+
+            var html = '';
+            filtered.forEach(function(c, index) {
+                var L = getLedger(c.id) || { salesTotal: 0, paymentsTotal: 0, balance: 0 };
+                var salesTotal = L.salesTotal;
+                var paymentsTotal = L.paymentsTotal;
+                var balance = L.balance;
+                var isDue = balance > 0;
+
+                var badge = isDue ?
+                    '<span class="badge-status badge-low">عليه رصيد</span>' :
+                    (balance < 0 ? '<span class="badge-status badge-ok">له رصيد</span>' :
+                    '<span class="badge-status badge-ok">مسدد</span>');
+
+                html += '<tr>' +
+                    '<td>' + (index + 1) + '</td>' +
+                    '<td style="color:var(--accent-ink);font-weight:700;">' + (c.code || '-') + '</td>' +
+                    '<td style="font-weight:700;">' + (c.name || '-') + '</td>' +
+                    '<td style="text-align:center;">' + formatNumber(salesTotal) + '</td>' +
+                    '<td style="text-align:center;">' + formatNumber(paymentsTotal) + '</td>' +
+                    '<td style="text-align:center;font-weight:700;' + (isDue ? 'color:var(--rust);' : '') + '">' + formatNumber(balance) + '</td>' +
+                    '<td>' + badge + '</td>' +
+                    '<td style="text-align:center;">' +
+                    '<button class="btn-action" onclick="openPaymentModal(\'' + c.id + '\')" style="padding:4px 8px;font-size:0.6rem;background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent-soft);"><i class="fas fa-hand-holding-dollar"></i></button> ' +
+                    '<button class="btn-action" onclick="openStatementModal(\'' + c.id + '\')" style="padding:4px 8px;font-size:0.6rem;"><i class="fas fa-clock-rotate-left"></i></button>' +
+                    '</td>' +
+                    '</tr>';
+            });
+
+            entriesBody.innerHTML = html;
+        }
+
+        // ============================================================
+        // FILTER CLIENTS
+        // ============================================================
+        function filterClients(clients) {
+            var search = filterClient.value.trim().toLowerCase();
+            var status = filterBalanceStatus.value;
+
+            return clients.filter(function(c) {
+                if (search) {
+                    var name = (c.name || '').toLowerCase();
+                    var code = (c.code || '').toLowerCase();
+                    if (!name.includes(search) && !code.includes(search)) return false;
+                }
+
+                if (status !== 'all') {
+                    var isDue = ((getLedger(c.id) || { balance: 0 }).balance) > 0;
+                    if (status === 'due' && !isDue) return false;
+                    if (status === 'clear' && isDue) return false;
+                }
+
+                return true;
+            });
+        }
+
+        // ============================================================
+        // APPLY / RESET FILTERS
+        // ============================================================
+        function applyFilters() {
+            displayClients();
+        }
+
+        function resetFilters() {
+            filterClient.value = '';
+            filterBalanceStatus.value = 'all';
+            displayClients();
+        }
+
+        // ============================================================
+        // PAYMENT MODAL
+        // ============================================================
+        function openPaymentModal(clientId) {
+            // ✅ التحصيلات بتتسجل من الخزينة فقط، ومنها بتظهر في كشف الحساب
+            window.location.href = 'treasury.html';
+            return;
+            document.getElementById('paymentForm').reset();
+            document.getElementById('paymentDate').value = new Date().toISOString().split('T')[0];
+            populateClientSelect();
+            if (clientId) {
+                document.getElementById('paymentClient').value = clientId;
+            }
+            document.getElementById('paymentModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        async function savePayment(event) {
+            event.preventDefault();
+
+            var clientSelect = document.getElementById('paymentClient');
+            var clientId = clientSelect.value;
+            var clientName = clientId ? clientSelect.options[clientSelect.selectedIndex].textContent : '';
+            var amount = parseFloat(document.getElementById('paymentAmount').value);
+
+            if (!clientId) {
+                showToast('⚠️ تنبيه', 'يرجى اختيار العميل', 'error');
+                return;
+            }
+            if (!amount || amount <= 0) {
+                showToast('⚠️ تنبيه', 'يرجى إدخال مبلغ صحيح', 'error');
+                return;
+            }
+
+            var btn = document.getElementById('paymentSubmitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
+
+            try {
+                var isValid = await checkSessionAndRedirect();
+                if (!isValid) throw new Error('جلسة منتهية');
+
+                var companyId = await getCompanyId();
+                var user = await getCurrentUserProfile();
+
+                await insertRow('client_payments', {
+                    company_id: companyId,
+                    user_id: user.id,
+                    client_id: clientId,
+                    client_name: clientName,
+                    amount: amount,
+                    method: document.getElementById('paymentMethod').value,
+                    payment_date: document.getElementById('paymentDate').value || new Date().toISOString().split('T')[0],
+                    reference: document.getElementById('paymentReference').value.trim(),
+                    notes: document.getElementById('paymentNotes').value.trim()
+                });
+
+                var client = allClients.find(function(c) { return c.id == clientId; });
+                if (client) {
+                    await patchRow('clients', clientId, {
+                        due_balance: (parseFloat(client.due_balance) || 0) - amount
+                    });
+                }
+
+                showToast('✅ تم الحفظ', 'تم تسجيل التحصيل بنجاح', 'success');
+                closePaymentModal();
+                loadData();
+
+            } catch (error) {
+                showToast('❌ خطأ', error.message || 'فشل حفظ التحصيل', 'error');
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save"></i> حفظ التحصيل';
+        }
+
+        function populateClientSelect() {
+            var select = document.getElementById('paymentClient');
+            select.innerHTML = '<option value="">— اختر العميل —</option>';
+            allClients.forEach(function(c) {
+                var opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = (c.code ? c.code + ' — ' : '') + c.name;
+                select.appendChild(opt);
+            });
+        }
+
+        // ============================================================
+        // STATEMENT MODAL
+        // ============================================================
+        var statementOpenToken = 0;
+        var statementLoading = false;
+
+        // حالة التحميل: نمسح كشف العميل السابق فورًا ونعرض مؤشر تحميل، ونوقف أزرار التصدير لحد ما البيانات الجديدة توصل
+        function setStatementLoading(on) {
+            statementLoading = on;
+            ['btnExportPdf', 'btnExportExcel', 'btnPrintStmt'].forEach(function(id) {
+                var b = document.getElementById(id); if (b) b.disabled = on;
+            });
+            if (on) {
+                document.getElementById('statementSummary').innerHTML =
+                    ['رصيد أول الفترة', 'إجمالي المدين (عليه)', 'إجمالي الدائن (له)', 'الرصيد الحالي'].map(function(l) {
+                        return '<div class="box"><small>' + l + '</small><b class="sk">&nbsp;</b></div>';
+                    }).join('');
+                document.getElementById('statementBody').innerHTML =
+                    '<tr><td colspan="5"><div class="loading-state"><i class="fas fa-spinner"></i><p>جاري تحميل كشف الحساب...</p></div></td></tr>';
+            }
+        }
+
+        async function openStatementModal(clientId) {
+            var myToken = ++statementOpenToken;
+            currentStatementClientId = clientId;
+            var client = allClients.find(function(c) { return c.id == clientId; });
+            document.getElementById('statementTitle').textContent =
+                'كشف حساب: ' + (client ? client.name : '');
+            document.getElementById('stmtFrom').value = '';
+            document.getElementById('stmtTo').value = '';
+
+            setStatementLoading(true);   // ← قبل ما نعرض المودال: ما يظهرش كشف العميل اللي قبله
+            document.getElementById('statementModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            // ✅ نحدّث البيانات من القاعدة كل ما يتفتح كشف حساب، عشان أي فاتورة اتحذفت/اتضافت
+            // من صفحة المبيعات (أو أي صفحة تانية) تظهر/تختفي فورًا ومانشوفش نسخة قديمة.
+            try {
+                await fetchAllData();
+                displayClients();
+            } catch (e) {
+                console.warn('⚠️ تعذر تحديث بيانات الكشف:', e.message);
+            }
+            if (myToken !== statementOpenToken || currentStatementClientId !== clientId) return; // اتقفل أو اتفتح كشف تاني
+            setStatementLoading(false);
+            renderStatement(clientId);
+        }
+
+        function closeStatementModal() {
+            statementOpenToken++;
+            setStatementLoading(false);
+            document.getElementById('statementModal').classList.remove('active');
+            document.body.style.overflow = '';
+            currentStatementClientId = null;
+        }
+
+        function refreshStatement() {
+            if (statementLoading) return;
+            if (currentStatementClientId) renderStatement(currentStatementClientId);
+        }
+
+        function clearStatementRange() {
+            document.getElementById('stmtFrom').value = '';
+            document.getElementById('stmtTo').value = '';
+            refreshStatement();
+        }
+
+        function escHtml(v) {
+            return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+            });
+        }
+
+        // أقواس آمنة للعربي: كل قوس في عنصر LTR منفصل (الأول منطقيًا هو ")" لأنه بيقع يمين الكلمة في RTL).
+        // ده بيخلّي الأقواس تظهر صح حتى في تصدير PDF (html2canvas مابيعكسش الأقواس العربية).
+        function parenWrap(inner) {
+            return '<span dir="ltr">)</span>' + inner + '<span dir="ltr">(</span>';
+        }
+
+        function balanceText(v) {
+            if (Math.abs(v) < 0.005) return formatNumber(0);
+            return formatNumber(Math.abs(v)) + ' ' + parenWrap(v > 0 ? 'عليه' : 'له');
+        }
+
+        // نطاق زمني اختياري: الحركات قبل "من" بتتجمّع في الرصيد الافتتاحي للفترة
+        function getStatementView(clientId, from, to) {
+            var L = getLedger(clientId);
+            if (!L) return null;
+            var opening = L.opening, running, rows = [], totalDebit = 0, totalCredit = 0;
+
+            L.rows.forEach(function(r) {
+                var d = dateKey(r.date);
+                if (from && d && d < from) { opening += r.debit - r.credit; return; }
+                if (to && d && d > to) return;
+                rows.push(r);
+            });
+
+            running = opening;
+            rows = rows.map(function(r) {
+                running += r.debit - r.credit;
+                totalDebit += r.debit;
+                totalCredit += r.credit;
+                return Object.assign({}, r, { running: running });
+            });
+
+            return {
+                client: L.client, opening: opening, rows: rows,
+                totalDebit: totalDebit, totalCredit: totalCredit,
+                closing: Math.abs(running) < 0.005 ? 0 : running,
+                from: from, to: to
+            };
+        }
+
+        function currentRange() {
+            return { from: document.getElementById('stmtFrom').value, to: document.getElementById('stmtTo').value };
+        }
+
+        function renderStatement(clientId) {
+            var range = currentRange();
+            var V = getStatementView(clientId, range.from, range.to);
+            var statementBody = document.getElementById('statementBody');
+            var summary = document.getElementById('statementSummary');
+            if (!V) { statementBody.innerHTML = ''; summary.innerHTML = ''; return; }
+
+            summary.innerHTML =
+                '<div class="box"><small>رصيد أول الفترة</small><b>' + balanceText(V.opening) + '</b></div>' +
+                '<div class="box debit"><small>إجمالي المدين (عليه)</small><b>' + formatNumber(V.totalDebit) + '</b></div>' +
+                '<div class="box credit"><small>إجمالي الدائن (له)</small><b>' + formatNumber(V.totalCredit) + '</b></div>' +
+                '<div class="box"><small>الرصيد الحالي</small><b>' + balanceText(V.closing) + '</b></div>';
+
+            var html = '<tr style="background:var(--surface-2);font-weight:700;">' +
+                '<td>-</td><td>' + (range.from ? 'رصيد أول الفترة' : 'رصيد افتتاحي') + '</td><td style="text-align:center;">-</td><td style="text-align:center;">-</td>' +
+                '<td style="text-align:center;">' + formatNumber(V.opening) + '</td></tr>';
+
+            if (V.rows.length === 0 && V.opening === 0) {
+                statementBody.innerHTML =
+                    '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد حركات</p></div></td></tr>';
+                return;
+            }
+
+            V.rows.forEach(function(r) {
+                html += '<tr>' +
+                    '<td>' + formatDate(dateKey(r.date)) + '</td>' +
+                    '<td>' + escHtml(r.text) + '</td>' +
+                    '<td style="text-align:center;' + (r.debit ? 'color:var(--rust);font-weight:700;' : '') + '">' + (r.debit ? formatNumber(r.debit) : '-') + '</td>' +
+                    '<td style="text-align:center;' + (r.credit ? 'color:var(--teal);font-weight:700;' : '') + '">' + (r.credit ? formatNumber(r.credit) : '-') + '</td>' +
+                    '<td style="text-align:center;font-weight:700;">' + formatNumber(r.running) + '</td>' +
+                    '</tr>';
+            });
+
+            html += '<tr style="background:var(--surface-2);font-weight:800;">' +
+                '<td colspan="2">الإجمالي والرصيد الحالي</td>' +
+                '<td style="text-align:center;color:var(--rust);">' + formatNumber(V.totalDebit) + '</td>' +
+                '<td style="text-align:center;color:var(--teal);">' + formatNumber(V.totalCredit) + '</td>' +
+                '<td style="text-align:center;">' + balanceText(V.closing) + '</td></tr>';
+
+            statementBody.innerHTML = html;
+        }
+
+        // ============================================================
+        // PRINT STATEMENT (مستند A4 مستقل داخل iframe مخفي)
+        // ============================================================
+        var cachedCompanyName = null;
+
+        async function getCompanyNameForPrint() {
+            if (cachedCompanyName) return cachedCompanyName;
+            try {
+                var companyId = await getCompanyId();
+                var token = getToken();
+                var res = await fetch(SUPABASE_URL + '/rest/v1/companies?select=name&id=eq.' + encodeURIComponent(companyId) + '&limit=1', {
+                    headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token }
+                });
+                if (res.ok) {
+                    var rows = await res.json();
+                    if (rows && rows[0] && rows[0].name) cachedCompanyName = rows[0].name;
+                }
+            } catch (e) { console.warn('تعذر جلب اسم الشركة للطباعة:', e.message); }
+            return cachedCompanyName || 'QuickData ProSoft';
+        }
+
+        function buildPrintHtml(V, companyName) {
+            var c = V.client || {};
+            var now = new Date();
+            var printedAt = formatDate(now.toISOString()) + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            var period = (V.from || V.to)
+                ? ('من ' + (V.from ? formatDate(V.from) : 'البداية') + ' إلى ' + (V.to ? formatDate(V.to) : 'اليوم'))
+                : 'كل الفترة';
+
+            var rowsHtml = '<tr class="open"><td>-</td><td>' + (V.from ? 'رصيد أول الفترة' : 'رصيد افتتاحي') + '</td><td class="n">-</td><td class="n">-</td><td class="n b">' + formatNumber(V.opening) + '</td></tr>';
+            V.rows.forEach(function(r) {
+                rowsHtml += '<tr>' +
+                    '<td class="nw">' + formatDate(dateKey(r.date)) + '</td>' +
+                    '<td>' + escHtml(r.text) + '</td>' +
+                    '<td class="n' + (r.debit ? ' d' : '') + '">' + (r.debit ? formatNumber(r.debit) : '-') + '</td>' +
+                    '<td class="n' + (r.credit ? ' c' : '') + '">' + (r.credit ? formatNumber(r.credit) : '-') + '</td>' +
+                    '<td class="n b">' + formatNumber(r.running) + '</td></tr>';
+            });
+            rowsHtml += '<tr class="tot"><td colspan="2">الإجمالي</td><td class="n d">' + formatNumber(V.totalDebit) + '</td><td class="n c">' + formatNumber(V.totalCredit) + '</td><td class="n b">' + balanceText(V.closing) + '</td></tr>';
+
+            var info = [];
+            if (c.code) info.push('<div><span>كود العميل</span><b>' + escHtml(c.code) + '</b></div>');
+            if (c.phone) info.push('<div><span>الهاتف</span><b dir="ltr">' + escHtml(c.phone) + '</b></div>');
+            if (c.address) info.push('<div><span>العنوان</span><b>' + escHtml(c.address) + '</b></div>');
+            if (c.salesman) info.push('<div><span>المندوب</span><b>' + escHtml(c.salesman) + '</b></div>');
+
+            return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>كشف حساب - ' + escHtml(c.name) + '</title>' +
+'<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">' +
+'<style>' +
+'@page{size:A4 portrait;margin:14mm 11mm 16mm;@bottom-center{content:"صفحة " counter(page) " من " counter(pages);font:600 9pt Cairo,Tahoma,Arial,sans-serif;color:#777}}' +
+'*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+'body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;color:#1b1b1b;font-size:10pt;line-height:1.5}' +
+'.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #1b1b1b;padding-bottom:8px;margin-bottom:12px}' +
+'.head h1{margin:0;font-size:17pt;font-weight:800}.head .sub{font-size:10pt;color:#555;font-weight:600}' +
+'.head .meta{text-align:left;font-size:8.5pt;color:#555;line-height:1.7}.head .meta b{color:#1b1b1b}' +
+'.title{text-align:center;margin:0 0 10px}.title span{display:inline-block;font-size:13pt;font-weight:800;border:1.5px solid #1b1b1b;border-radius:6px;padding:2px 26px}' +
+'.client{border:1px solid #bbb;border-radius:8px;padding:9px 12px;margin-bottom:10px;background:#fafafa}' +
+'.client .name{font-size:13pt;font-weight:800;margin-bottom:4px}' +
+'.client .grid{display:flex;flex-wrap:wrap;gap:4px 26px;font-size:9pt}.client .grid span{color:#666;margin-left:5px}' +
+'.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}' +
+'.sum div{border:1px solid #bbb;border-radius:8px;padding:6px 10px;text-align:center}.sum small{display:block;font-size:8pt;color:#666;font-weight:600}.sum b{font-size:11.5pt;font-weight:800}' +
+'.sum .d b{color:#b3261e}.sum .c b{color:#1b7a4b}.sum .f{background:#1b1b1b;border-color:#1b1b1b}.sum .f small{color:#ccc}.sum .f b{color:#fff}' +
+'table{width:100%;border-collapse:collapse;font-size:9pt}' +
+'thead{display:table-header-group}tfoot{display:table-footer-group}' +
+'th{background:#1b1b1b;color:#fff;font-weight:700;padding:6px 7px;text-align:right;border:1px solid #1b1b1b}' +
+'th.n,td.n{text-align:center}td{padding:5px 7px;border:1px solid #d4d4d4;vertical-align:top}' +
+'tr{page-break-inside:avoid;break-inside:avoid}tbody tr:nth-child(even){background:#f6f6f6}' +
+'td.nw{white-space:nowrap}td.ref{font-size:8pt;color:#555;word-break:break-word;max-width:60mm}' +
+'td.n{font-variant-numeric:tabular-nums;white-space:nowrap}td.b{font-weight:800}td.d{color:#b3261e;font-weight:700}td.c{color:#1b7a4b;font-weight:700}' +
+'tr.open td{background:#ececec;font-weight:700}tr.tot td{background:#e4e4e4;font-weight:800;border-top:2px solid #1b1b1b}' +
+'.note{margin-top:8px;font-size:8pt;color:#666}' +
+'.sign{display:flex;justify-content:space-between;margin-top:26px;gap:30px;page-break-inside:avoid}.sign div{flex:1;text-align:center;font-size:9pt;font-weight:700}.sign div:before{content:"";display:block;border-top:1px solid #333;margin-bottom:5px;margin-top:34px}' +
+'</style></head><body>' +
+'<div class="head"><div><h1>' + escHtml(companyName) + '</h1><div class="sub">كشف حساب عميل</div></div>' +
+'<div class="meta">تاريخ الطباعة: <b>' + printedAt + '</b><br>الفترة: <b>' + period + '</b></div></div>' +
+'<div class="client"><div class="name">' + escHtml(c.name) + '</div><div class="grid">' + info.join('') + '</div></div>' +
+'<div class="sum">' +
+'<div><small>' + (V.from ? 'رصيد أول الفترة' : 'الرصيد الافتتاحي') + '</small><b>' + balanceText(V.opening) + '</b></div>' +
+'<div class="d"><small>إجمالي المدين ' + parenWrap('عليه') + '</small><b>' + formatNumber(V.totalDebit) + '</b></div>' +
+'<div class="c"><small>إجمالي الدائن ' + parenWrap('له') + '</small><b>' + formatNumber(V.totalCredit) + '</b></div>' +
+'<div class="f"><small>الرصيد الحالي</small><b>' + balanceText(V.closing) + '</b></div></div>' +
+'<table><thead><tr><th style="width:17mm">التاريخ</th><th>البيان</th><th class="n" style="width:24mm">مدين ' + parenWrap('عليه') + '</th><th class="n" style="width:24mm">دائن ' + parenWrap('له') + '</th><th class="n" style="width:27mm">الرصيد</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+'<div class="note">الرصيد الموجب = مستحق على العميل، والرصيد السالب ' + parenWrap('له') + ' = رصيد دائن للعميل.</div>' +
+'<div class="sign"><div>المحاسب</div><div>مراجعة</div><div>استلام العميل</div></div>' +
+'</body></html>';
+        }
+
+        async function printStatement() {
+            if (!currentStatementClientId) return;
+            var range = currentRange();
+            var V = getStatementView(currentStatementClientId, range.from, range.to);
+            if (!V) return;
+            var companyName = await getCompanyNameForPrint();
+            var html = buildPrintHtml(V, companyName);
+
+            var old = document.getElementById('printFrame');
+            if (old) old.remove();
+            var frame = document.createElement('iframe');
+            frame.id = 'printFrame';
+            frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+            document.body.appendChild(frame);
+
+            var doc = frame.contentWindow.document;
+            doc.open(); doc.write(html); doc.close();
+
+            var done = false;
+            function go() {
+                if (done) return; done = true;
+                try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+                catch (e) { console.error('فشل أمر الطباعة:', e); }
+            }
+
+            waitForFrameFonts(frame).then(go);
+        }
+
+        // ✅ لازم كايرو يتحمّل بالكامل قبل الطباعة/التصدير، وإلا بيطلع بخط بديل.
+        // (fonts.ready لوحده مش كفاية: بيخلص فورًا لو تحميل الخط لسه ماابتدَاش)
+        function waitForFrameFonts(frame) {
+            var fdoc = frame.contentWindow.document;
+            var link = fdoc.querySelector('link[rel="stylesheet"]');
+            var cssLoaded = new Promise(function(resolve) {
+                if (!link) return resolve();
+                if (link.sheet) return resolve();
+                link.addEventListener('load', resolve);
+                link.addEventListener('error', resolve);
+            });
+            var sample = 'ابتثجحخ كشف حساب 0123456789 ABC';
+            var fontsLoaded = cssLoaded.then(function() {
+                if (!fdoc.fonts || !fdoc.fonts.load) return;
+                return Promise.all(['400', '600', '700', '800'].map(function(w) {
+                    return fdoc.fonts.load(w + ' 10pt Cairo', sample).catch(function() {});
+                })).then(function() { return fdoc.fonts.ready; });
+            });
+            return Promise.race([fontsLoaded, new Promise(function(r) { setTimeout(r, 4000); })]);
+        }
+
+        // ============================================================
+        // EXPORT TO EXCEL (ExcelJS بيتحمّل عند أول تصدير بس)
+        // ============================================================
+        var EXCELJS_URLS = [
+            'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',
+            'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'
+        ];
+
+        function loadScriptOnce(src) {
+            return new Promise(function(resolve, reject) {
+                var el = document.createElement('script');
+                el.src = src;
+                el.onload = resolve;
+                el.onerror = function() { el.remove(); reject(new Error('تعذر تحميل ' + src)); };
+                document.head.appendChild(el);
+            });
+        }
+
+        async function ensureLib(getter, urls) {
+            if (getter()) return getter();
+            for (var i = 0; i < urls.length; i++) {
+                try { await loadScriptOnce(urls[i]); if (getter()) return getter(); }
+                catch (e) { console.warn(e.message); }
+            }
+            return null;
+        }
+
+        function ensureExcelJS() {
+            return ensureLib(function() { return window.ExcelJS; }, EXCELJS_URLS);
+        }
+
+        function toExcelDate(v) {
+            var m = dateKey(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            // UTC عشان إكسيل ماينقّصش يوم بسبب فرق التوقيت
+            return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
+        }
+
+        function statementPeriodText(V) {
+            return (V.from || V.to)
+                ? ('من ' + (V.from ? formatDate(V.from) : 'البداية') + ' إلى ' + (V.to ? formatDate(V.to) : 'اليوم'))
+                : 'كل الفترة';
+        }
+
+        function buildStatementWorkbook(ExcelJS, V, companyName) {
+            var c = V.client || {};
+            var HEADER_ROW = 12;
+            var NUM = '#,##0.00';
+            var thin = { style: 'thin', color: { argb: 'FFD4D4D4' } };
+            var box = { top: thin, left: thin, bottom: thin, right: thin };
+
+            var wb = new ExcelJS.Workbook();
+            wb.creator = companyName;
+            wb.created = new Date();
+
+            var ws = wb.addWorksheet('كشف حساب', {
+                views: [{ rightToLeft: true, state: 'frozen', ySplit: HEADER_ROW }],
+                pageSetup: {
+                    paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+                    margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.3, footer: 0.3 },
+                    printTitlesRow: HEADER_ROW + ':' + HEADER_ROW
+                }
+            });
+            ws.columns = [{ width: 13 }, { width: 62 }, { width: 16 }, { width: 16 }, { width: 19 }];
+
+            function mergedLine(row, text, font, fill) {
+                ws.mergeCells('A' + row + ':E' + row);
+                var cell = ws.getCell('A' + row);
+                cell.value = text;
+                cell.font = font;
+                cell.alignment = { horizontal: 'right', vertical: 'middle', readingOrder: 'rtl' };
+                if (fill) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fill } };
+            }
+
+            mergedLine(1, companyName, { name: 'Cairo', size: 16, bold: true });
+            mergedLine(2, 'كشف حساب عميل', { name: 'Cairo', size: 11, bold: true, color: { argb: 'FF555555' } });
+            ws.getRow(1).height = 26;
+
+            mergedLine(3, 'العميل: ' + (c.name || ''), { name: 'Cairo', size: 13, bold: true }, 'FFF3F1EB');
+            var info = [];
+            if (c.code) info.push('الكود: ' + c.code);
+            if (c.phone) info.push('الهاتف: ' + c.phone);
+            if (c.address) info.push('العنوان: ' + c.address);
+            if (c.salesman) info.push('المندوب: ' + c.salesman);
+            mergedLine(4, info.join('   |   ') || ' ', { name: 'Cairo', size: 10 }, 'FFF3F1EB');
+            mergedLine(5, 'الفترة: ' + statementPeriodText(V) + '   |   تاريخ التصدير: ' + formatDate(new Date().toISOString()),
+                { name: 'Cairo', size: 10, color: { argb: 'FF555555' } });
+
+            // ---- الجدول ----
+            var first = HEADER_ROW + 2;                 // أول حركة (بعد صف الرصيد الافتتاحي)
+            var last = first + V.rows.length - 1;       // آخر حركة
+            var totalRow = V.rows.length ? last + 1 : first;
+
+            var hdr = ws.getRow(HEADER_ROW);
+            hdr.values = ['التاريخ', 'البيان', 'مدين (عليه)', 'دائن (له)', 'الرصيد'];
+            hdr.height = 22;
+            hdr.eachCell(function(cell) {
+                cell.font = { name: 'Cairo', bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F4E6B' } };
+                cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                cell.border = box;
+            });
+
+            var open = ws.getRow(HEADER_ROW + 1);
+            open.values = ['-', V.from ? 'رصيد أول الفترة' : 'رصيد افتتاحي', null, null, V.opening];
+
+            V.rows.forEach(function(r, i) {
+                var n = first + i;
+                var row = ws.getRow(n);
+                row.getCell(1).value = toExcelDate(r.date) || '-';
+                row.getCell(2).value = String(r.text == null ? '' : r.text);
+                row.getCell(3).value = r.debit ? r.debit : null;
+                row.getCell(4).value = r.credit ? r.credit : null;
+                row.getCell(5).value = { formula: 'E' + (n - 1) + '+N(C' + n + ')-N(D' + n + ')', result: r.running };
+            });
+
+            var tot = ws.getRow(totalRow + (V.rows.length ? 0 : 1));
+            var totNum = tot.number;
+            ws.mergeCells('A' + totNum + ':B' + totNum);
+            tot.getCell(1).value = 'الإجمالي';
+            if (V.rows.length) {
+                tot.getCell(3).value = { formula: 'SUM(C' + first + ':C' + last + ')', result: V.totalDebit };
+                tot.getCell(4).value = { formula: 'SUM(D' + first + ':D' + last + ')', result: V.totalCredit };
+                tot.getCell(5).value = { formula: 'E' + last, result: V.closing };
+            } else {
+                tot.getCell(3).value = 0; tot.getCell(4).value = 0;
+                tot.getCell(5).value = { formula: 'E' + (HEADER_ROW + 1), result: V.closing };
+            }
+
+            // ---- الملخص (صفوف 7-10) ----
+            var sumRows = [
+                ['رصيد أول الفترة', V.opening, null],
+                ['إجمالي المدين (عليه)', { formula: 'C' + totNum, result: V.totalDebit }, 'FFB3261E'],
+                ['إجمالي الدائن (له)', { formula: 'D' + totNum, result: V.totalCredit }, 'FF1B7A4B'],
+                ['الرصيد الحالي  (موجب = عليه / سالب = له)', { formula: 'C7+C8-C9', result: V.closing }, null]
+            ];
+            sumRows.forEach(function(sr, i) {
+                var n = 7 + i;
+                ws.mergeCells('A' + n + ':B' + n);
+                var lab = ws.getCell('A' + n);
+                lab.value = sr[0];
+                lab.font = { name: 'Cairo', bold: true, size: 11 };
+                lab.alignment = { horizontal: 'right', vertical: 'middle', readingOrder: 'rtl' };
+                var val = ws.getCell('C' + n);
+                val.value = sr[1];
+                val.numFmt = NUM;
+                val.font = { name: 'Cairo', bold: true, size: 12, color: sr[2] ? { argb: sr[2] } : undefined };
+                val.alignment = { horizontal: 'center', vertical: 'middle' };
+                ['A', 'B', 'C'].forEach(function(col) { ws.getCell(col + n).border = box; });
+                var fillArgb = i === 3 ? 'FFE4EEF4' : 'FFFAF8F3';
+                ['A', 'B', 'C'].forEach(function(col) {
+                    ws.getCell(col + n).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
+                });
+            });
+
+            // ---- تنسيق صفوف الجدول ----
+            for (var rn = HEADER_ROW + 1; rn <= totNum; rn++) {
+                var row2 = ws.getRow(rn);
+                var isOpen = rn === HEADER_ROW + 1, isTot = rn === totNum;
+                for (var col = 1; col <= 5; col++) {
+                    var cell = row2.getCell(col);
+                    cell.border = box;
+                    cell.font = { name: 'Cairo', size: 10, bold: isOpen || isTot || col === 5 };
+                    cell.alignment = { vertical: 'middle', wrap: true, horizontal: (col === 2) ? 'right' : 'center', readingOrder: (col === 2) ? 'rtl' : undefined };
+                    if (isOpen) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFECECEC' } };
+                    else if (isTot) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE4E4E4' } };
+                    else if ((rn - first) % 2 === 1) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF6F6F6' } };
+                    if (col >= 3) cell.numFmt = NUM;
+                    if (col === 1 && !isOpen && !isTot) cell.numFmt = 'dd/mm/yyyy';
+                }
+                if (!isOpen && !isTot) {
+                    if (row2.getCell(3).value) row2.getCell(3).font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FFB3261E' } };
+                    if (row2.getCell(4).value) row2.getCell(4).font = { name: 'Cairo', size: 10, bold: true, color: { argb: 'FF1B7A4B' } };
+                }
+                if (isTot) row2.getCell(1).alignment = { horizontal: 'right', vertical: 'middle', readingOrder: 'rtl' };
+            }
+
+            if (V.rows.length) {
+                ws.autoFilter = { from: { row: HEADER_ROW, column: 1 }, to: { row: last, column: 5 } };
+            }
+            return wb;
+        }
+
+        function safeFileName(v) {
+            return String(v || 'عميل').replace(/[\\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80);
+        }
+
+        function downloadBlob(blob, fileName) {
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url; a.download = fileName;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function() { URL.revokeObjectURL(url); }, 4000);
+        }
+
+        // بديل لو مكتبة الإكسيل ماتحمّلتش (مفيش إنترنت): CSV بترميز يفتحه إكسيل عربي سليم
+        function exportStatementCsv(V, fileBase) {
+            function q(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+            var lines = [['التاريخ', 'البيان', 'مدين (عليه)', 'دائن (له)', 'الرصيد'].map(q).join(',')];
+            lines.push([q('-'), q(V.from ? 'رصيد أول الفترة' : 'رصيد افتتاحي'), '', '', V.opening].join(','));
+            V.rows.forEach(function(r) {
+                lines.push([q(formatDate(dateKey(r.date))), q(r.text), r.debit || '', r.credit || '', r.running].join(','));
+            });
+            lines.push([q('الإجمالي'), '', V.totalDebit, V.totalCredit, V.closing].join(','));
+            downloadBlob(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), fileBase + '.csv');
+        }
+
+        async function exportStatementExcel() {
+            if (!currentStatementClientId) return;
+            var btn = document.getElementById('btnExportExcel');
+            var lbl = btn.querySelector('.lbl');
+            var range = currentRange();
+            var V = getStatementView(currentStatementClientId, range.from, range.to);
+            if (!V) return;
+
+            btn.disabled = true; lbl.textContent = 'جاري التصدير...';
+            var fileBase = 'كشف-حساب-' + safeFileName(V.client && V.client.name) + '-' + new Date().toISOString().slice(0, 10);
+            try {
+                var ExcelJS = await ensureExcelJS();
+                if (!ExcelJS) {
+                    exportStatementCsv(V, fileBase);
+                    showToast('⚠️ تنبيه', 'تعذر تحميل مكتبة Excel (تأكد من الإنترنت) — تم التصدير بصيغة CSV', 'warning');
+                    return;
+                }
+                var companyName = await getCompanyNameForPrint();
+                var wb = buildStatementWorkbook(ExcelJS, V, companyName);
+                var buffer = await wb.xlsx.writeBuffer();
+                downloadBlob(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), fileBase + '.xlsx');
+                showToast('✅ تم التصدير', 'تم تصدير كشف الحساب إلى Excel', 'success');
+            } catch (e) {
+                console.error('فشل التصدير:', e);
+                showToast('❌ خطأ', 'فشل تصدير الملف: ' + (e.message || ''), 'error');
+            } finally {
+                btn.disabled = false; lbl.textContent = 'تصدير Excel';
+            }
+        }
+
+        // ============================================================
+        // EXPORT TO PDF (ملف PDF ينزل مباشرة — html2canvas + jsPDF بيتحمّلوا عند أول تصدير)
+        // ============================================================
+        var PDF_LIB_URLS = {
+            html2canvas: ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+                          'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'],
+            jspdf: ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+                    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']
+        };
+
+        // أبعاد A4 بالبكسل (96dpi) وهوامش الصفحة
+        var PDF_PAGE_W = 794, PDF_PAGE_H = 1123, PDF_MARGIN_X = 40, PDF_MARGIN_TOP = 36, PDF_MARGIN_BOTTOM = 54;
+        var PDF_SCALE = 2;
+
+        async function renderStatementPdf(V, companyName, libs) {
+            var contentW = PDF_PAGE_W - PDF_MARGIN_X * 2;
+            var contentH = PDF_PAGE_H - PDF_MARGIN_TOP - PDF_MARGIN_BOTTOM;
+
+            var frame = document.createElement('iframe');
+            frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + contentW + 'px;height:1400px;border:0;';
+            document.body.appendChild(frame);
+            try {
+                var fdoc = frame.contentWindow.document;
+                fdoc.open(); fdoc.write(buildPrintHtml(V, companyName)); fdoc.close();
+                await waitForFrameFonts(frame);
+
+                var body = fdoc.body;
+                var origin = body.getBoundingClientRect().top;
+                function relTop(el) { return el.getBoundingClientRect().top - origin; }
+                function relBottom(el) { return el.getBoundingClientRect().bottom - origin; }
+
+                var totalH = Math.ceil(body.scrollHeight);
+                var thead = body.querySelector('thead');
+                var theadTop = relTop(thead), theadH = thead.getBoundingClientRect().height;
+                var units = [].slice.call(body.querySelectorAll('tbody tr')).map(function(tr) {
+                    return { top: relTop(tr), bottom: relBottom(tr) };
+                });
+                var note = body.querySelector('.note');
+                units.push({ top: note ? relTop(note) : totalH, bottom: totalH });   // الملاحظة + التوقيعات كوحدة واحدة
+
+                // تقسيم الصفحات عند حدود الصفوف (الصف مايتقطعش) مع تكرار رأس الجدول
+                var pages = [], idx = 0, firstPage = true;
+                while (idx < units.length) {
+                    var startY = firstPage ? 0 : units[idx].top;
+                    var avail = firstPage ? contentH : contentH - theadH;
+                    var endIdx = idx;
+                    while (endIdx < units.length && units[endIdx].bottom - startY <= avail) endIdx++;
+                    if (endIdx === idx) endIdx = idx + 1;
+                    pages.push({ startY: startY, endY: units[endIdx - 1].bottom, withHead: !firstPage });
+                    idx = endIdx; firstPage = false;
+                }
+
+                function shot(y, h) {
+                    return libs.html2canvas(body, {
+                        scale: PDF_SCALE, backgroundColor: '#ffffff', useCORS: true, logging: false,
+                        x: 0, y: y, width: contentW, height: Math.ceil(h),
+                        windowWidth: contentW, windowHeight: totalH, scrollX: 0, scrollY: 0
+                    });
+                }
+
+                var headCanvas = await shot(theadTop, theadH);
+                try { await document.fonts.load('600 11px Cairo', 'صفحة 0123456789'); } catch (e) {}
+
+                var pdf = new libs.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+                for (var i = 0; i < pages.length; i++) {
+                    var pg = pages[i];
+                    var sliceCanvas = await shot(pg.startY, pg.endY - pg.startY);
+
+                    var pc = document.createElement('canvas');
+                    pc.width = PDF_PAGE_W * PDF_SCALE; pc.height = PDF_PAGE_H * PDF_SCALE;
+                    var ctx = pc.getContext('2d');
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, pc.width, pc.height);
+                    var y = PDF_MARGIN_TOP * PDF_SCALE;
+                    if (pg.withHead) { ctx.drawImage(headCanvas, PDF_MARGIN_X * PDF_SCALE, y); y += headCanvas.height; }
+                    ctx.drawImage(sliceCanvas, PDF_MARGIN_X * PDF_SCALE, y);
+
+                    ctx.fillStyle = '#777777';
+                    ctx.font = '600 ' + (11 * PDF_SCALE) + 'px Cairo, Tahoma, Arial, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.direction = 'rtl';
+                    ctx.fillText('صفحة ' + (i + 1) + ' من ' + pages.length, pc.width / 2, (PDF_PAGE_H - 26) * PDF_SCALE);
+
+                    if (i > 0) pdf.addPage('a4', 'portrait');
+                    pdf.addImage(pc.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+                }
+                return pdf.output('blob');
+            } finally {
+                frame.remove();
+            }
+        }
+
+        async function exportStatementPdf() {
+            if (!currentStatementClientId) return;
+            var btn = document.getElementById('btnExportPdf');
+            var lbl = btn.querySelector('.lbl');
+            var range = currentRange();
+            var V = getStatementView(currentStatementClientId, range.from, range.to);
+            if (!V) return;
+
+            btn.disabled = true; lbl.textContent = 'جاري إنشاء PDF...';
+            var fileBase = 'كشف-حساب-' + safeFileName(V.client && V.client.name) + '-' + new Date().toISOString().slice(0, 10);
+            try {
+                var loaded = await Promise.all([
+                    ensureLib(function() { return window.html2canvas; }, PDF_LIB_URLS.html2canvas),
+                    ensureLib(function() { return window.jspdf; }, PDF_LIB_URLS.jspdf)
+                ]);
+                if (!loaded[0] || !loaded[1]) {
+                    showToast('⚠️ تنبيه', 'تعذر تحميل مكتبة PDF (تأكد من الإنترنت) — هتفتح نافذة الطباعة، اختر منها "حفظ كـ PDF"', 'warning');
+                    printStatement();
+                    return;
+                }
+                var companyName = await getCompanyNameForPrint();
+                var blob = await renderStatementPdf(V, companyName, { html2canvas: loaded[0], jspdf: loaded[1] });
+                downloadBlob(blob, fileBase + '.pdf');
+                showToast('✅ تم التصدير', 'تم إنشاء ملف PDF', 'success');
+            } catch (e) {
+                console.error('فشل إنشاء PDF:', e);
+                showToast('❌ خطأ', 'فشل إنشاء PDF: ' + (e.message || ''), 'error');
+            } finally {
+                btn.disabled = false; lbl.textContent = 'تصدير PDF';
+            }
+        }
+
+        // Ctrl+P وهو فاتح كشف حساب = طباعة الكشف المنسّق بدل طباعة الصفحة كلها
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P') && currentStatementClientId) {
+                e.preventDefault();
+                printStatement();
+            }
+        });
+
+        // ============================================================
+        // LOAD DATA
+        // ============================================================
+        // جلب كل الجداول من القاعدة وإعادة بناء الدفاتر (بيتنادى عند فتح الصفحة وعند فتح أي كشف حساب)
+        async function fetchAllData() {
+            var results = await Promise.all([
+                getTableData('clients', 'name.asc'),
+                getTableData('sales_invoices'),
+                getTableData('client_transactions'),
+                getTableData('return_invoices'),
+                getTableData('treasury_transactions')
+            ]);
+
+            allClients = results[0];
+            allInvoices = results[1];
+            allClientTx = results[2];
+            allReturns = results[3];
+            allTreasury = results[4];
+
+            buildLedgers();
+        }
+
+        async function loadData() {
+            entriesBody.innerHTML =
+                '<tr><td colspan=\"8\"><div class=\"loading-state\"><i class=\"fas fa-spinner\"></i><p>جاري تحميل البيانات...</p></div></td></tr>';
+
+            await fetchAllData();
+            displayClients();
+        }
+
+        // ============================================================
+        // CLOSE MODAL ON OVERLAY CLICK
+        // ============================================================
+        document.getElementById('paymentModal').addEventListener('click', function(e) {
+            if (e.target === this) closePaymentModal();
+        });
+        document.getElementById('statementModal').addEventListener('click', function(e) {
+            if (e.target === this) closeStatementModal();
+        });
+
+        // ============================================================
+        // EXPOSE FUNCTIONS TO GLOBAL
+        // ============================================================
+        window.applyFilters = applyFilters;
+        window.resetFilters = resetFilters;
+        window.loadData = loadData;
+        window.openPaymentModal = openPaymentModal;
+        window.closePaymentModal = closePaymentModal;
+        window.savePayment = savePayment;
+        window.openStatementModal = openStatementModal;
+        window.closeStatementModal = closeStatementModal;
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        (async function init() {
+            console.log('🏭 صفحة كشف حساب العملاء - QuickData ProSoft');
+            console.log('🔗 Supabase URL:', SUPABASE_URL);
+
+            var token = getToken();
+            if (!token) {
+                entriesBody.innerHTML =
+                    '<tr><td colspan="8"><div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>يرجى تسجيل الدخول للوصول إلى هذه الصفحة</p></div></td></tr>';
+                setTimeout(function() {
+                    window.location.href = 'index.html';
+                }, 2000);
+                return;
+            }
+
+            // ✅ خطوة 5: فحص صلاحية الوصول لموديول "clients"
+            var allowed = await checkPageAccess('clients', 'view');
+            if (!allowed) {
+                console.warn('⛔ لا يوجد صلاحية وصول لموديول العملاء، تم إيقاف تحميل الصفحة');
+                return;
+            }
+
+            await loadData();
+
+            // فتح كشف عميل مباشرة من رابط: statement.html?client_id=...  (بيستخدمه «حسابات الشركاء»)
+            var deepId = new URLSearchParams(location.search).get('client_id');
+            if (deepId && allClients.some(function(c) { return c.id == deepId; })) openStatementModal(deepId);
+
+            setTimeout(function() {
+                startSessionMonitor();
+            }, 3000);
+        })();
+    </script>
+
+</body>
+</html>

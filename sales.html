@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+<script src="latin-digits.js"></script>
+<meta name="theme-color" content="#0e1c2e">
+
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MGCHEM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>المبيعات · نظام إدارة المصنع — MGCHEM</title>
+
+    <link rel="shortcut icon" href="#">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet" />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+
+        <link rel="stylesheet" href="theme.css">
+
+<style>
+        /* ========================================================== */
+        /* ROOT VARIABLES — مطابقة تامة للصفحة الرئيسية */
+        /* ========================================================== */
+        
+
+        /* ========================================================== */
+        /* RESET & BASE — مطابقة تامة للصفحة الرئيسية */
+        /* ========================================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; }
+        body { overflow: hidden; }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', system-ui, sans-serif;
+            background: var(--canvas);
+            color: var(--ink);
+            direction: rtl;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0; pointer-events: none; z-index: 2000;
+            opacity: 0.025; mix-blend-mode: multiply;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; }
+        a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+        /* ✅ شريط تمرير واضح: كان 6px بمقبض شبه شفاف (نفس لون الخلفية تقريبًا) فمكنش باين */
+        ::-webkit-scrollbar { width: 14px; height: 14px; }
+        ::-webkit-scrollbar-track { background: var(--surface-2); border-inline: 1px solid var(--line); }
+        ::-webkit-scrollbar-thumb {
+            background: #a7a08f; border-radius: 10px;
+            border: 3px solid var(--surface-2); min-height: 48px;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: #7d7666; }
+        ::-webkit-scrollbar-thumb:active { background: var(--accent-dark, #6b6455); }
+        /* فايرفوكس (وبس هو) — في كروم الحديث scrollbar-color بيلغي تنسيقات ::-webkit-scrollbar */
+        @supports not selector(::-webkit-scrollbar) {
+            html { scrollbar-width: auto; scrollbar-color: #a7a08f var(--surface-2); }
+        }
+
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+        /* ========================================================== */
+        /* SKELETON LOADING */
+        /* ========================================================== */
+        .skeleton {
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--r-sm);
+            min-height: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* ========================================================== */
+        /* SIDEBAR — مطابقة تامة للصفحة الرئيسية */
+        /* ========================================================== */
+        .sidebar-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(33,29,26,0.4);
+            z-index: 999; opacity: 0; transition: opacity .25s ease;
+            pointer-events: none;
+        }
+        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .sidebar {
+            position: fixed; top: 0; right: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--primary);
+            border-left: 1px solid rgba(255,255,255,0.05);
+            z-index: 1000;
+            display: flex; flex-direction: column; overflow-y: auto;
+            transition: right .35s var(--ease);
+        }
+        .sidebar.collapsed { right: calc(-1 * var(--sidebar-w)); }
+        .sidebar::-webkit-scrollbar { width: 3px; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 10px; }
+
+        .sidebar .brand {
+            padding: 24px 22px 20px;
+            display: flex; align-items: center; gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            background: linear-gradient(180deg, rgba(156,122,60,0.07), transparent 70%);
+        }
+        .sidebar .brand .mark {
+            width: 34px; height: 34px; border-radius: 9px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            background: var(--accent);
+            position: relative;
+        }
+        .sidebar .brand .mark svg { width: 17px; height: 17px; }
+        .sidebar .brand .mark::after {
+            content: ''; position: absolute; bottom: -3px; left: -3px;
+            width: 9px; height: 9px; border-radius: 50%;
+            background: var(--accent-light); border: 2px solid var(--primary);
+        }
+        .sidebar .brand .text { font-weight: 800; font-size: 0.88rem; color: var(--text-inverse); line-height: 1.3; }
+        .sidebar .brand .text span { display: block; font-size: 0.6rem; font-weight: 600; color: rgba(255,255,255,0.35); margin-top: 2px; }
+
+        .sidebar .menu { flex: 1; padding: 14px 12px; }
+        .sidebar .menu .label {
+            font-size: 0.6rem; color: rgba(255,255,255,0.22);
+            text-transform: uppercase; letter-spacing: 1px;
+            padding: 16px 10px 6px; font-weight: 700;
+        }
+        .sidebar .menu .label:first-child { padding-top: 4px; }
+
+        .sidebar .menu .item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px; border-radius: var(--r-sm);
+            color: rgba(255,255,255,0.55); font-weight: 600; font-size: 0.82rem;
+            transition: background .15s ease, color .15s ease;
+            cursor: pointer; margin-bottom: 2px; position: relative;
+            border-inline-end: 3px solid transparent;
+        }
+        .sidebar .menu .item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+        .sidebar .menu .item.active {
+            background: rgba(156,122,60,0.14);
+            color: var(--text-inverse);
+            box-shadow: none;
+            border-inline-end: 3px solid transparent;
+        }
+        .sidebar .menu .item i { width: 16px; text-align: center; font-size: 0.86rem; opacity: 0.85; }
+
+        .sidebar .footer {
+            padding: 14px 18px 20px;
+            border-top: 1px solid rgba(255,255,255,0.07);
+        }
+        .sidebar .footer .user {
+            display: flex; align-items: center; gap: 10px;
+        }
+        .sidebar .footer .user .avatar {
+            width: 33px; height: 33px; border-radius: var(--r-sm);
+            background: var(--accent); color: var(--primary-dark);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.8rem; flex-shrink: 0;
+        }
+        .sidebar .footer .user .info .name {
+            font-size: 0.8rem; font-weight: 700; color: var(--text-inverse);
+        }
+        .sidebar .footer .user .info .role {
+            font-size: 0.62rem; color: rgba(255,255,255,0.35);
+            margin-top: 1px;
+        }
+        .sidebar .footer .logout {
+            margin-right: auto; width: 28px; height: 28px;
+            border-radius: var(--r-sm); display: flex;
+            align-items: center; justify-content: center;
+            color: rgba(255,255,255,0.35);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: .15s; cursor: pointer;
+            background: transparent;
+        }
+        .sidebar .footer .logout:hover {
+            color: #e8a09a;
+            border-color: var(--oxide);
+            background: rgba(173,63,57,0.14);
+        }
+
+        /* ========================================================== */
+        /* MAIN LAYOUT — مطابقة تامة للصفحة الرئيسية */
+        /* ========================================================== */
+        .main {
+            margin-right: var(--sidebar-w);
+            transition: margin-right .35s var(--ease);
+            /* ✅ التمرير جوه حاوية المحتوى (مش الصفحة كلها) عشان الشريط يظهر
+               على اليسار بعيد عن القائمة الجانبية، في كل المتصفحات */
+            height: 100vh; height: 100dvh;
+            overflow-y: auto; overflow-x: hidden;
+            direction: rtl;
+            scroll-behavior: smooth;
+        }
+        .main.expanded { margin-right: 0; }
+
+        .header {
+            position: sticky; top: 0; z-index: 100;
+            height: var(--header-h); padding: 0 30px;
+            background: rgba(243,241,235,0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .header .left {
+            display: flex; align-items: center; gap: 16px;
+        }
+        .header .hamburger {
+            display: flex; width: 34px; height: 34px;
+            border-radius: var(--r-sm); align-items: center; justify-content: center;
+            border: 1px solid var(--line); background: var(--surface);
+            color: var(--ink-2); cursor: pointer; transition: .15s;
+        }
+        .header .hamburger:hover { border-color: var(--ink-3); color: var(--ink); }
+        .header .breadcrumb {
+            font-size: 0.79rem; color: var(--ink-3);
+        }
+        .header .breadcrumb b { color: var(--ink); font-weight: 700; }
+
+        .header .search {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--surface); border: 1px solid var(--line);
+            border-radius: 50px; padding: 8px 15px;
+            width: 260px; color: var(--ink-3);
+        }
+        .header .search:focus-within { border-color: var(--accent); }
+        .header .search i { font-size: 0.76rem; }
+        .header .search input {
+            background: none; border: none; outline: none;
+            color: var(--ink); font-family: inherit;
+            font-size: 0.79rem; width: 100%;
+        }
+        .header .search input::placeholder { color: var(--ink-3); }
+
+        .header .right {
+            display: flex; align-items: center; gap: 9px;
+        }
+        .header .right .notif {
+            position: relative; width: 36px; height: 36px;
+            border-radius: var(--r-sm); border: 1px solid var(--line);
+            background: var(--surface); color: var(--ink-2);
+            cursor: pointer; transition: .15s;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem;
+        }
+        .header .right .notif:hover { border-color: var(--ink-3); color: var(--ink); }
+        .header .right .notif .dot {
+            position: absolute; top: 6px; left: 6px;
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--oxide); border: 2px solid var(--surface);
+        }
+        .header .right .profile {
+            display: flex; align-items: center; gap: 8px;
+            padding: 3px 12px 3px 5px; border-radius: 50px;
+            border: 1px solid var(--line); cursor: pointer;
+            transition: .15s; background: var(--surface);
+        }
+        .header .right .profile:hover { border-color: var(--ink-3); }
+        .header .right .profile .avatar {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--primary); color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.7rem;
+        }
+        .header .right .profile .name {
+            font-size: 0.77rem; font-weight: 700;
+        }
+        .header .right .profile .name small {
+            display: block; font-size: 0.58rem; font-weight: 500;
+            color: var(--ink-3);
+        }
+        .header .right .profile i { font-size: 0.6rem; color: var(--ink-3); }
+
+        .dash {
+            padding: 26px 30px 44px;
+            max-width: 1500px;
+        }
+
+        /* ========================================================== */
+        /* PAGE HEADER */
+        /* ========================================================== */
+        .page-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+        }
+        .page-header h1 {
+            font-size: 1.5rem; font-weight: 900; color: var(--ink);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .page-header h1 i { color: var(--accent); }
+        .page-header .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .btn-action {
+            padding: 8px 16px; border-radius: var(--r-sm);
+            border: 1px solid var(--line); background: var(--surface);
+            color: var(--ink-2); font-size: 0.75rem; font-weight: 700;
+            cursor: pointer; transition: 0.2s;
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: inherit;
+        }
+        .btn-action:hover { background: var(--surface-2); border-color: var(--ink-3); }
+        .btn-action.primary {
+            background: var(--accent); color: var(--primary-dark);
+            border-color: var(--accent);
+        }
+        .btn-action.primary:hover { background: var(--accent-dark); color: #fff; border-color: var(--accent-dark); }
+        .btn-action.teal {
+            background: var(--prussian); color: #fff; border-color: var(--prussian);
+        }
+        .btn-action.teal:hover { background: #153a4d; border-color: #153a4d; }
+        .btn-action.danger { background: var(--oxide); color: #fff; border-color: var(--oxide); }
+        .btn-action.danger:hover { background: #8a2f27; border-color: #8a2f27; }
+        .btn-action.edit {
+            background: var(--prussian); color: #fff; border-color: var(--prussian);
+        }
+        .btn-action.edit:hover { background: #153a4d; border-color: #153a4d; }
+
+        /* ========================================================== */
+        /* FILTERS SECTION */
+        /* ========================================================== */
+        .filters-section {
+            display: flex; flex-wrap: wrap; gap: 12px;
+            background: var(--surface); border-radius: var(--r-lg);
+            padding: 16px 20px; border: 1px solid var(--line);
+            margin-bottom: 16px; align-items: center;
+        }
+        .filters-section .filter-group {
+            display: flex; align-items: center; gap: 8px;
+            flex: 1; min-width: 150px;
+        }
+        .filters-section .filter-group label {
+            font-size: 0.7rem; color: var(--ink-3); font-weight: 700;
+            white-space: nowrap;
+        }
+        .filters-section .filter-group input,
+        .filters-section .filter-group select {
+            width: 100%; padding: 8px 12px;
+            border-radius: var(--r-sm); border: 1px solid var(--line);
+            background: var(--surface-2); color: var(--ink);
+            font-size: 0.8rem; font-family: inherit;
+            transition: 0.2s; outline: none;
+        }
+        .filters-section .filter-group input:focus,
+        .filters-section .filter-group select:focus {
+            border-color: var(--accent); background: #fff;
+            box-shadow: 0 0 0 3px rgba(156,122,60,0.12);
+        }
+
+        .btn-filter {
+            padding: 8px 20px; border-radius: 50px;
+            background: var(--accent); border: none;
+            color: var(--primary-dark); font-weight: 700;
+            font-size: 0.8rem; cursor: pointer; transition: 0.2s;
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: inherit;
+        }
+        .btn-filter:hover { background: var(--accent-dark); color: #fff; transform: translateY(-1px); }
+        .btn-reset {
+            padding: 8px 16px; border-radius: 50px;
+            background: var(--surface-2); border: 1px solid var(--line);
+            color: var(--ink-3); font-weight: 600; font-size: 0.8rem;
+            cursor: pointer; transition: 0.2s;
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: inherit;
+        }
+        .btn-reset:hover { background: var(--line); color: var(--ink); }
+
+        /* ========================================================== */
+        /* SUMMARY BAR */
+        /* ========================================================== */
+        .summary-bar {
+            display: flex; flex-wrap: wrap; gap: 12px;
+            background: var(--surface); border-radius: var(--r-lg);
+            padding: 12px 20px; border: 1px solid var(--line);
+            margin-bottom: 16px; align-items: center;
+            justify-content: space-between;
+        }
+        .summary-bar .total { font-size: 0.85rem; color: var(--ink-3); }
+        .summary-bar .total span { color: var(--accent-dark); font-weight: 700; font-size: 1.1rem; }
+        .summary-bar .count { font-size: 0.8rem; color: var(--ink-3); }
+        .summary-bar .count span { color: var(--ink); font-weight: 700; }
+
+        /* ========================================================== */
+        /* TABLE — أعمدة مضغوطة لضمان ظهور جميع الأعمدة */
+        /* ========================================================== */
+        .table-wrapper {
+            background: var(--surface);
+            border-radius: var(--r-lg);
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            box-shadow: 0 4px 12px -6px rgba(14,28,46,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+            min-width: 600px;
+            table-layout: fixed;
+        }
+
+        /* تحديد عرض دقيق لكل عمود */
+        th:nth-child(1), td:nth-child(1) { width: 4%; }
+        th:nth-child(2), td:nth-child(2) { width: 12%; }
+        th:nth-child(3), td:nth-child(3) { width: 20%; }
+        th:nth-child(4), td:nth-child(4) { width: 12%; }
+        th:nth-child(5), td:nth-child(5) { width: 8%; }
+        th:nth-child(6), td:nth-child(6) { width: 14%; }
+        th:nth-child(7), td:nth-child(7) { width: 18%; }
+
+        th {
+            background: var(--surface-2);
+            color: var(--ink-3);
+            padding: 6px 6px;
+            text-align: right;
+            font-weight: 700;
+            white-space: nowrap;
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+            border-bottom: 2px solid var(--line);
+        }
+        td {
+            padding: 5px 6px;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink-2);
+            font-size: 0.68rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        td:nth-child(3) {
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        tr:hover td { background: var(--surface-2); }
+
+        .clickable-row { cursor: pointer; }
+        .clickable-row:hover td { background: var(--accent-tint); }
+
+        .action-btns {
+            display: flex;
+            gap: 3px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: nowrap;
+        }
+        .action-btns .btn-action {
+            padding: 2px 6px;
+            font-size: 0.5rem;
+            min-width: 0;
+            white-space: nowrap;
+            border-radius: 4px;
+        }
+        .action-btns .btn-action i {
+            font-size: 0.45rem;
+            margin-left: 1px;
+        }
+
+        .empty-state {
+            text-align: center; padding: 40px 20px; color: var(--ink-3);
+        }
+        .empty-state i { font-size: 2.5rem; opacity: 0.3; display: block; margin-bottom: 12px; }
+        .loading-state {
+            text-align: center; padding: 40px 20px; color: var(--accent);
+        }
+        .loading-state i { animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ========================================================== */
+        /* TOAST */
+        /* ========================================================== */
+        .toast-container {
+            position: fixed; top: 80px; right: 20px;
+            z-index: 99999; max-width: 380px; width: 90%;
+            pointer-events: none; display: flex; flex-direction: column;
+            gap: 8px;
+        }
+        .toast {
+            background: var(--surface); border: 1px solid var(--line);
+            border-radius: var(--r-md); padding: 12px 16px;
+            display: flex; align-items: center; gap: 10px;
+            transform: translateX(20px); transition: all 0.4s ease;
+            opacity: 0; pointer-events: auto;
+            box-shadow: 0 14px 34px -16px rgba(14,28,46,0.28);
+            border-right: 4px solid var(--ink);
+        }
+        .toast.show { transform: translateX(0); opacity: 1; }
+        .toast .toast-icon { font-size: 1rem; width: 30px; height: 30px; min-width: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .toast .toast-icon.success { color: var(--viridian); background: #e7f1ec; }
+        .toast .toast-icon.error { color: var(--oxide); background: #f5e4e1; }
+        .toast .toast-icon.warning { color: var(--accent-dark); background: var(--accent-tint); }
+        .toast .toast-title { font-size: 0.82rem; font-weight: 800; color: var(--ink); }
+        .toast .toast-message { font-size: 0.72rem; color: var(--ink-3); margin-top: 1px; }
+        .toast .toast-close { background: none; border: none; color: var(--ink-3); cursor: pointer; font-size: 0.85rem; padding: 4px; margin-right: auto; }
+
+        /* ========================================================== */
+        /* RESPONSIVE */
+        /* ========================================================== */
+        @media (max-width: 1400px) {
+            .dash { padding: 20px; }
+            table { min-width: 560px; }
+        }
+
+        @media (max-width: 1200px) {
+            table { min-width: 520px; }
+            th:nth-child(1), td:nth-child(1) { width: 4%; }
+            th:nth-child(2), td:nth-child(2) { width: 11%; }
+            th:nth-child(3), td:nth-child(3) { width: 18%; }
+            th:nth-child(4), td:nth-child(4) { width: 11%; }
+            th:nth-child(5), td:nth-child(5) { width: 8%; }
+            th:nth-child(6), td:nth-child(6) { width: 13%; }
+            th:nth-child(7), td:nth-child(7) { width: 18%; }
+        }
+
+        @media (max-width: 992px) {
+            .page-header { flex-direction: column; align-items: flex-start; }
+            .filters-section { flex-direction: column; align-items: stretch; }
+            .filters-section .filter-group { min-width: unset; }
+            .btn-filter, .btn-reset { width: 100%; justify-content: center; }
+            .summary-bar { flex-direction: column; align-items: center; text-align: center; }
+            .dash { padding: 16px; }
+            table { font-size: 0.6rem; min-width: 480px; }
+            th, td { padding: 4px 5px; }
+            th:nth-child(1), td:nth-child(1) { width: 4%; }
+            th:nth-child(2), td:nth-child(2) { width: 10%; }
+            th:nth-child(3), td:nth-child(3) { width: 17%; }
+            th:nth-child(4), td:nth-child(4) { width: 10%; }
+            th:nth-child(5), td:nth-child(5) { width: 8%; }
+            th:nth-child(6), td:nth-child(6) { width: 12%; }
+            th:nth-child(7), td:nth-child(7) { width: 20%; }
+            .action-btns .btn-action { font-size: 0.45rem; padding: 2px 5px; }
+            .action-btns .btn-action i { font-size: 0.4rem; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { right: calc(-1 * var(--sidebar-w)); }
+            .sidebar.open { right: 0; }
+            .sidebar-overlay { display: block; }
+            .main { margin-right: 0 !important; }
+            .dash { padding: 12px; }
+            .header { padding: 0 16px; }
+            .header .right .profile .name { display: none; }
+            .header .hamburger { width: 42px; height: 42px; font-size: 1rem; }
+            .toast-container { top: 70px; right: 10px; max-width: 300px; }
+            table { font-size: 0.55rem; min-width: 420px; }
+            th, td { padding: 3px 4px; }
+            th { font-size: 0.48rem; }
+            th:nth-child(1), td:nth-child(1) { width: 4%; }
+            th:nth-child(2), td:nth-child(2) { width: 10%; }
+            th:nth-child(3), td:nth-child(3) { width: 16%; }
+            th:nth-child(4), td:nth-child(4) { width: 10%; }
+            th:nth-child(5), td:nth-child(5) { width: 8%; }
+            th:nth-child(6), td:nth-child(6) { width: 12%; }
+            th:nth-child(7), td:nth-child(7) { width: 22%; }
+            .header .breadcrumb { display: none; }
+        }
+
+        @media (max-width: 480px) {
+            .toast-container { top: 60px; right: 8px; max-width: 260px; }
+            .toast { padding: 10px 12px; }
+            .page-header h1 { font-size: 1.2rem; }
+            table { font-size: 0.5rem; min-width: 360px; }
+            th, td { padding: 2px 3px; }
+            th { font-size: 0.42rem; letter-spacing: 0; }
+            td:nth-child(3) { font-size: 0.45rem; }
+            .action-btns .btn-action { font-size: 0.4rem; padding: 1px 4px; }
+            .action-btns .btn-action i { font-size: 0.35rem; margin-left: 1px; }
+            th:nth-child(1), td:nth-child(1) { width: 5%; }
+            th:nth-child(2), td:nth-child(2) { width: 9%; }
+            th:nth-child(3), td:nth-child(3) { width: 15%; }
+            th:nth-child(4), td:nth-child(4) { width: 9%; }
+            th:nth-child(5), td:nth-child(5) { width: 7%; }
+            th:nth-child(6), td:nth-child(6) { width: 11%; }
+            th:nth-child(7), td:nth-child(7) { width: 24%; }
+        }
+    </style>
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ============================================================ -->
+    <!-- SIDEBAR — مطابقة تامة للصفحة الرئيسية مع العناصر الجديدة -->
+    <!-- ============================================================ -->
+    <nav class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="mark">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V9l8-5 8 5v10" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9 19v-6h6v6" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="text">
+                نظام المصنع
+                <span>MGCHEM</span>
+            </div>
+        </div>
+
+        <div class="menu">
+            <div class="label">القائمة الرئيسية</div>
+            <a href="index.html" class="item" style="--swatch:var(--ink)"><i class="fas fa-house"></i> الرئيسية</a>
+
+            <div class="label">المبيعات والمشتريات</div>
+            <a href="sales.html" class="item active" style="--swatch:var(--prussian)"><i class="fas fa-chart-line"></i> المبيعات</a>
+            <a href="purchases.html" class="item" style="--swatch:var(--prussian)"><i class="fas fa-shopping-cart"></i> المشتريات</a>
+            <a href="returns.html" class="item" style="--swatch:var(--oxide)"><i class="fas fa-undo-alt"></i> مرتجعات المبيعات</a>
+            <a href="returns-list.html" class="item" style="--swatch:var(--rust)"><i class="fas fa-list"></i> فواتير المرتجعات</a>
+
+            <div class="label">العملاء والموردين</div>
+            <a href="clients.html" class="item" style="--swatch:var(--viridian)"><i class="fas fa-users"></i> العملاء</a>
+            <a href="statement.html" class="item" style="--swatch:var(--viridian)"><i class="fas fa-file-invoice-dollar"></i> كشف حساب العملاء</a>
+            <a href="suppliers.html" class="item" style="--swatch:var(--viridian)"><i class="fas fa-truck"></i> الموردين</a>
+
+            <div class="label">المخازن والمخزون</div>
+            <a href="warehouses.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-warehouse"></i> إدارة المخازن</a>
+            <a href="warehouse-transfer.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-exchange-alt"></i> إذن صرف</a>
+            <a href="materials.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-boxes"></i> الخامات</a>
+            <a href="packaging-materials.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-box"></i> مواد التعبئة</a>
+            <a href="products.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-cubes"></i> المنتجات</a>
+            <a href="raw-material-stock.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-warehouse"></i> مخزن المواد الخام</a>
+            <a href="finished-goods-stock.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-warehouse"></i> مخزن المنتج التام</a>
+
+            <div class="label">الإنتاج والتركيبات</div>
+            <a href="semi-finished-products.html" class="item" style="--swatch:var(--terracotta)"><i class="fas fa-cube"></i> المنتجات شبه التامة</a>
+            <a href="production-orders.html" class="item" style="--swatch:var(--terracotta)"><i class="fas fa-industry"></i> أوامر الإنتاج</a>
+            <a href="filling-orders.html" class="item" style="--swatch:var(--terracotta)"><i class="fas fa-flask"></i> أوامر التعبئة</a>
+            <a href="formulations.html" class="item" style="--swatch:var(--terracotta)"><i class="fas fa-flask"></i> التركيبات</a>
+            <a href="costs.html" class="item" style="--swatch:var(--terracotta)"><i class="fas fa-calculator"></i> التكاليف</a>
+
+            <div class="label">الخزينة والمصاريف</div>
+            <a href="treasuries.html" class="item" style="--swatch:var(--prussian)"><i class="fas fa-coins"></i> الخزينة</a>
+            <a href="entry.html" class="item" style="--swatch:var(--prussian)"><i class="fas fa-pen"></i> إدخال حركة</a>
+            <a href="collections.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-hand-holding-dollar"></i> تحصيلات العملاء</a>
+            <a href="general-tab-report.html?name=حساب سيارة المصنع" class="item" style="--swatch:var(--prussian)"><i class="fas fa-truck"></i> سيارة المصنع</a>
+
+            <div class="label">التقارير</div>
+            <a href="invoices-summary.html" class="item"><i class="fas fa-file-lines"></i> ملخص الفواتير</a>
+            <a href="general-tabs-reports.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-chart-column"></i> تقارير التبويبات العامة</a>
+            <a href="daily-report.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-clipboard-list"></i> التقرير اليومي للمصنع</a>
+            <a href="daily-reports.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-table-list"></i> كل التقارير اليومية</a>
+            <a href="attendance.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-user-clock"></i> حضور الموظفين</a>
+            <a href="#" class="item"><i class="fas fa-file-invoice-dollar"></i> التقارير المالية</a>
+            <a href="#" class="item"><i class="fas fa-chart-pie"></i> تحليلات</a>
+
+            <div class="label">الإعدادات</div>
+            <a href="tabs-settings.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-tags"></i> التبويبات العامة</a>
+            <a href="settings.html" class="item"><i class="fas fa-gear"></i> الإعدادات</a>
+            <a href="users.html" class="item" style="--swatch:var(--navy)"><i class="fas fa-users"></i> المستخدمين</a>
+            <a href="#" class="item"><i class="fas fa-circle-question"></i> المساعدة</a>
+        </div>
+
+        <div class="footer">
+            <div class="user">
+                <div class="avatar" id="sidebarAvatar">م</div>
+                <div class="info">
+                    <div class="name" id="sidebarUserName">جاري التحميل...</div>
+                    <div class="role" id="sidebarUserRole">...</div>
+                </div>
+                <button class="logout" onclick="logout()" title="تسجيل الخروج">
+                    <i class="fas fa-arrow-right-from-bracket"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================================ -->
+    <!-- MAIN CONTENT -->
+    <!-- ============================================================ -->
+    <div class="main" id="main">
+
+        <header class="header">
+            <div class="left">
+                <button class="hamburger" id="hamburger" aria-label="فتح/إغلاق القائمة الجانبية"><i class="fas fa-bars"></i></button>
+                <div class="breadcrumb"><b>المبيعات</b> / كشف الفواتير</div>
+            </div>
+            <div class="search">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="text" placeholder="فاتورة، عميل، منتج">
+            </div>
+            <div class="right">
+                <button class="notif" id="notifBtn"><i class="fas fa-bell"></i><span class="dot"></span></button>
+                <div class="profile">
+                    <div class="avatar" id="headerAvatar">م</div>
+                    <div class="name" id="headerName">جاري التحميل...<small id="headerRole">...</small></div>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <button onclick="logout()" title="تسجيل الخروج" style="background:none;border:none;cursor:pointer;color:var(--ink-3);font-size:1rem;padding:4px 8px;"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </header>
+
+        <div class="dash">
+
+            <!-- ========================================================== -->
+            <!-- PAGE HEADER -->
+            <!-- ========================================================== -->
+            <div class="page-header">
+                <h1><i class="fas fa-chart-line"></i> المبيعات</h1>
+                <div class="actions">
+                    <button class="btn-action primary" onclick="window.location.href='index.html#newsale'">
+                        <i class="fas fa-plus"></i> فاتورة بيع جديدة
+                    </button>
+                    <button class="btn-action teal" onclick="window.location.href='sales-sheet.html'">
+                        <i class="fas fa-table"></i> كشف المبيعات
+                    </button>
+                    <button class="btn-action" id="btnExportExcel" style="background:var(--ochre);color:#fff;border-color:var(--ochre);">
+                        <i class="fas fa-file-excel"></i> تصدير إكسيل
+                    </button>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- FILTERS -->
+            <!-- ========================================================== -->
+            <div class="filters-section">
+                <div class="filter-group">
+                    <label><i class="fas fa-user"></i> العميل</label>
+                    <input type="text" id="filterClient" placeholder="اسم العميل..." />
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-hashtag"></i> رقم الفاتورة</label>
+                    <input type="text" id="filterInvoiceNo" placeholder="رقم الفاتورة..." />
+                </div>
+                <button class="btn-filter" onclick="applyFilters()"><i class="fas fa-filter"></i> تطبيق</button>
+                <button class="btn-reset" onclick="resetFilters()"><i class="fas fa-undo"></i> إلغاء</button>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- SUMMARY BAR -->
+            <!-- ========================================================== -->
+            <div class="summary-bar">
+                <div class="total">عدد الفواتير: <span id="totalCount">0</span></div>
+                <div class="count">إجمالي المبيعات: <span id="totalSalesSum">0 ج.م</span></div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- TABLE -->
+            <!-- ========================================================== -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th id="thInvoiceNo" onclick="toggleInvoiceSort()" style="cursor:pointer;user-select:none;" title="اضغط لعكس الترتيب">رقم الفاتورة <span id="invoiceSortArrow">▼</span></th>
+                            <th>العميل</th>
+                            <th>تاريخ الفاتورة</th>
+                            <th style="text-align:center;">عدد الأصناف</th>
+                            <th style="text-align:center;">الإجمالي</th>
+                            <th style="text-align:center;">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="entriesBody">
+                        <tr>
+                            <td colspan="7">
+                                <div class="loading-state">
+                                    <i class="fas fa-spinner"></i>
+                                    <p>جاري تحميل البيانات...</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TOAST CONTAINER -->
+    <!-- ============================================================ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================================ -->
+    <!-- SCRIPTS -->
+    <!-- ============================================================ -->
+    <script>
+        /* ============================================================ */
+        /* SIDEBAR TOGGLE — مطابق للصفحة الرئيسية */
+        /* ============================================================ */
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const hamburger = document.getElementById('hamburger');
+        const main = document.getElementById('main');
+        let mobileOpen = false;
+
+        function toggleSidebar() {
+            if (window.innerWidth <= 768) {
+                mobileOpen = !mobileOpen;
+                sidebar.classList.toggle('open', mobileOpen);
+                overlay.classList.toggle('active', mobileOpen);
+                document.body.style.overflow = mobileOpen ? 'hidden' : '';
+                hamburger.innerHTML = mobileOpen ? '<i class="fas fa-xmark"></i>' : '<i class="fas fa-bars"></i>';
+            } else {
+                const nowCollapsed = sidebar.classList.toggle('collapsed');
+                main.classList.toggle('expanded', nowCollapsed);
+            }
+        }
+        hamburger.addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', () => { if (window.innerWidth <= 768 && mobileOpen) toggleSidebar(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && window.innerWidth <= 768 && mobileOpen) toggleSidebar();
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+                mobileOpen = false;
+                hamburger.innerHTML = '<i class="fas fa-bars"></i>';
+            }
+        });
+
+        /* ============================================================ */
+        /* NOTIFICATIONS */
+        /* ============================================================ */
+        document.getElementById('notifBtn').addEventListener('click', function () {
+            alert('📬 لديك 3 إشعارات جديدة:\n\n1. فاتورة جديدة للعميل شركة النور\n2. تحصيل مبلغ 15,000 ج.م\n3. عميل جديد تم إضافته');
+        });
+
+        /* ============================================================ */
+        /* LOGOUT */
+        /* ============================================================ */
+        async function logout() {
+            console.log('🚪 جاري تسجيل الخروج...');
+            try {
+                const client = getSupabaseClient ? getSupabaseClient() : null;
+                if (client) await client.auth.signOut();
+                localStorage.removeItem('mgchem_session');
+                sessionStorage.removeItem('mgchem_session');
+                localStorage.removeItem('user');
+                console.log('✅ تم تسجيل الخروج بنجاح');
+            } catch (error) {
+                console.error('❌ خطأ في تسجيل الخروج:', error);
+            }
+            window.location.href = 'index.html';
+        }
+        window.logout = logout;
+
+        /* ============================================================ */
+        /* GET TOKEN */
+        /* ============================================================ */
+        function getToken() {
+            try {
+                const session = localStorage.getItem('mgchem_session');
+                if (!session) return null;
+                const parsed = JSON.parse(session);
+                return parsed.access_token || null;
+            } catch { return null; }
+        }
+
+        /* ============================================================ */
+        /* GET SUPABASE CLIENT */
+        /* ============================================================ */
+        function getSupabaseClient() {
+            if (typeof window.supabaseClient !== 'undefined') return window.supabaseClient;
+            if (typeof supabaseClient !== 'undefined') return supabaseClient;
+            if (typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined') {
+                const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                window.supabaseClient = client;
+                return client;
+            }
+            return null;
+        }
+
+        /* ============================================================ */
+        /* GET VALID TOKEN */
+        /* ============================================================ */
+        async function getValidToken() {
+            try {
+                const client = getSupabaseClient();
+                if (client) {
+                    const { data: { session }, error } = await client.auth.getSession();
+                    if (!error && session && session.access_token) {
+                        localStorage.setItem('mgchem_session', JSON.stringify({
+                            access_token: session.access_token,
+                            refresh_token: session.refresh_token,
+                            expires_at: session.expires_at
+                        }));
+                        return session.access_token;
+                    }
+                }
+
+                const stored = localStorage.getItem('mgchem_session');
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    if (parsed && parsed.access_token) {
+                        const response = await fetch(SUPABASE_URL + '/auth/v1/user', {
+                            headers: {
+                                'apikey': SUPABASE_ANON_KEY,
+                                'Authorization': 'Bearer ' + parsed.access_token
+                            }
+                        });
+                        if (response.ok) return parsed.access_token;
+                    }
+                }
+                return null;
+            } catch (error) {
+                console.error('❌ خطأ في getValidToken:', error);
+                return null;
+            }
+        }
+
+        /* ============================================================ */
+        /* FETCH TABLE */
+        /* ============================================================ */
+        async function fetchTable(tableName, selectColumns, orderBy) {return await getTable(tableName);
+            try {
+                const token = await getValidToken();
+                if (!token) {
+                    console.warn('⚠️ لا يوجد توكن صالح');
+                    return [];
+                }
+
+                // ✅ سوبا بيز بيقطع أي طلب عند 1000 صف كحد أقصى، فكنا بنشوف أول 1000
+                // فاتورة/بند بس. بنجيب البيانات على صفحات لحد آخر صفحة (ترتيب ثابت
+                // بالـ id كمان عشان مفيش صف يتكرر أو يتفوّت بين صفحة وصفحة).
+                const PAGE_SIZE = 1000;
+                const allRows = [];
+                let offset = 0;
+
+                while (true) {
+                    const params = new URLSearchParams();
+                    if (selectColumns) params.append('select', selectColumns);
+                    if (orderBy) params.append('order', orderBy);
+                    params.append('limit', PAGE_SIZE);
+                    params.append('offset', offset);
+
+                    const response = await fetch(SUPABASE_URL + '/rest/v1/' + tableName + '?' + params.toString(), {
+                        headers: {
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Authorization': 'Bearer ' + token,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        console.error('❌ فشل في جلب ' + tableName + ':', response.status);
+                        return [];
+                    }
+
+                    const page = await response.json();
+                    if (!Array.isArray(page)) return allRows;
+                    for (let i = 0; i < page.length; i++) allRows.push(page[i]);
+
+                    if (page.length < PAGE_SIZE) break;
+                    offset += PAGE_SIZE;
+                }
+
+                return allRows;
+            } catch (error) {
+                console.error('❌ خطأ في fetchTable:', error);
+                return [];
+            }
+        }
+
+        /* ============================================================ */
+        /* FORMAT FUNCTIONS */
+        /* ============================================================ */
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            try {
+                const d = new Date(dateStr);
+                if (isNaN(d.getTime())) return dateStr;
+                return d.toLocaleDateString('ar-EG-u-nu-latn');
+            } catch { return dateStr; }
+        }
+
+        function formatNumber(val) {
+            const num = parseFloat(val);
+            if (isNaN(num)) return '0.00';
+            return num.toFixed(2);
+        }
+
+        /* ============================================================ */
+        /* TOAST SYSTEM */
+        /* ============================================================ */
+        function showToast(title, message, type) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+
+            const iconMap = {
+                'success': 'fa-check-circle',
+                'error': 'fa-times-circle',
+                'warning': 'fa-exclamation-triangle'
+            };
+            const iconClass = type || 'warning';
+
+            toast.innerHTML = `
+                <div class="toast-icon ${iconClass}"><i class="fas ${iconMap[iconClass] || 'fa-info-circle'}"></i></div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close"><i class="fas fa-times"></i></button>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.add('show'));
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => { if (toast.parentElement) toast.remove(); }, 300);
+            }, 5000);
+
+            toast.querySelector('.toast-close').addEventListener('click', () => {
+                toast.classList.remove('show');
+                setTimeout(() => { if (toast.parentElement) toast.remove(); }, 300);
+            });
+        }
+
+        /* ============================================================ */
+        /* DOM REFS */
+        /* ============================================================ */
+        const entriesBody = document.getElementById('entriesBody');
+        const totalCount = document.getElementById('totalCount');
+        const totalSalesSum = document.getElementById('totalSalesSum');
+        const filterClient = document.getElementById('filterClient');
+        const filterInvoiceNo = document.getElementById('filterInvoiceNo');
+
+        let allInvoices = [];
+        let allInvoiceItems = [];
+        let lastVisibleInvoices = [];
+
+        /* ============================================================ */
+        /* LOAD DATA */
+        /* ============================================================ */
+        async function loadData() {
+            console.log('🚀 بدء تحميل بيانات المبيعات...');
+            entriesBody.innerHTML =
+                '<tr><td colspan="7"><div class="loading-state"><i class="fas fa-spinner"></i><p>جاري تحميل البيانات...</p></div></td></tr>';
+
+            try {
+                const invoicesData = await fetchTable('sales_invoices', '*', 'created_at.desc,id.desc');
+                allInvoices = invoicesData || [];
+                console.log('📄 عدد الفواتير:', allInvoices.length);
+
+                const itemsData = await fetchTable('sales_invoice_items', '*', 'created_at.desc,id.desc');
+                allInvoiceItems = itemsData || [];
+                console.log('📦 عدد البنود:', allInvoiceItems.length);
+
+                displayInvoices();
+                console.log('✅ تم تحميل البيانات بنجاح!');
+
+            } catch (error) {
+                console.error('❌ خطأ في تحميل البيانات:', error);
+                entriesBody.innerHTML =
+                    '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>حدث خطأ في تحميل البيانات</p></div></td></tr>';
+            }
+        }
+        window.loadData = loadData;
+
+        /* ============================================================ */
+        /* EDIT INVOICE */
+        /* ============================================================ */
+        function editInvoice(id) {alert('تعديل الفاتورة غير متاح: ألغها وسجلها من جديد');return;
+            window.location.href = 'index.html#newsale' + id;
+        }
+        window.editInvoice = editInvoice;
+
+        /* ============================================================ */
+        /* DELETE INVOICE */
+        /* ============================================================ */
+        function deleteInvoiceConfirm(id) {
+            if (!confirm('⚠️ هل أنت متأكد من حذف الفاتورة؟\nسيتم حذف بنودها وإرجاع الكميات للمخزون وعكس أثرها على حساب العميل.')) return;
+            showToast('⏳ جاري الحذف', 'جاري حذف الفاتورة...', 'warning');
+
+            deleteInvoice(id)
+                .then(() => {
+                    showToast('✅ تم الحذف', 'تم حذف الفاتورة بنجاح', 'success');
+                    loadData();
+                })
+                .catch((error) => {
+                    showToast('❌ خطأ', error.message || 'فشل الحذف', 'error');
+                });
+        }
+        window.deleteInvoiceConfirm = deleteInvoiceConfirm;
+
+        async function deleteInvoice(id) {try{mgDone(await getSupabaseClient().rpc('cancel_sale',{p_id:id}));location.reload()}catch(e){alert('لم يتم الإلغاء: '+e.message)}return;
+            const token = await getValidToken();
+            if (!token) throw new Error('جلسة منتهية');
+            const H = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + token };
+            const HJ = Object.assign({ 'Content-Type': 'application/json' }, H);
+
+            // 1) نقرأ بيانات الفاتورة وحركات المخزون المرتبطة قبل الحذف (الحذف بيمسح البنود بالـcascade)
+            const invRes = await fetch(SUPABASE_URL + '/rest/v1/sales_invoices?id=eq.' + id +
+                '&select=invoice_no,client_id,total_amount,delivery_fee', { headers: H });
+            const invRows = invRes.ok ? await invRes.json() : [];
+            if (!invRows.length) throw new Error('الفاتورة غير موجودة');
+            const inv = invRows[0];
+            const grand = (parseFloat(inv.total_amount) || 0) + (parseFloat(inv.delivery_fee) || 0);
+
+            const itRes = await fetch(SUPABASE_URL + '/rest/v1/sales_invoice_items?invoice_id=eq.' + id +
+                '&select=finished_movement_id', { headers: H });
+            const itRows = itRes.ok ? await itRes.json() : [];
+            const movementIds = itRows.map(r => r.finished_movement_id).filter(Boolean);
+
+            // 2) حذف الفاتورة والتأكد أنه اتحذف فعلًا (لو مفيش صلاحية القاعدة ترجع 0 صف بدون خطأ)
+            const delRes = await fetch(SUPABASE_URL + '/rest/v1/sales_invoices?id=eq.' + id, {
+                method: 'DELETE', headers: Object.assign({ 'Prefer': 'return=representation' }, H)
+            });
+            if (!delRes.ok) throw new Error('فشل حذف الفاتورة');
+            const deleted = await delRes.json().catch(() => []);
+            if (!Array.isArray(deleted) || deleted.length === 0) throw new Error('لا تملك صلاحية حذف هذه الفاتورة');
+
+            // 3) إرجاع الكميات للمخزون: حذف حركات المنصرف الخاصة بالفاتورة
+            if (movementIds.length) {
+                await fetch(SUPABASE_URL + '/rest/v1/finished_goods_movements?id=in.(' + movementIds.join(',') + ')',
+                    { method: 'DELETE', headers: H });
+            }
+            if (inv.invoice_no) {
+                await fetch(SUPABASE_URL + '/rest/v1/finished_goods_movements?reference=eq.' +
+                    encodeURIComponent(inv.invoice_no) + '&type=eq.' + encodeURIComponent('منصرف'),
+                    { method: 'DELETE', headers: H });
+            }
+
+            // 4) عكس أثر الفاتورة على حساب العميل
+            if (inv.client_id && grand) {
+                const cRes = await fetch(SUPABASE_URL + '/rest/v1/clients?id=eq.' + inv.client_id +
+                    '&select=total_sales,due_balance', { headers: H });
+                const cRows = cRes.ok ? await cRes.json() : [];
+                if (cRows.length) {
+                    await fetch(SUPABASE_URL + '/rest/v1/clients?id=eq.' + inv.client_id, {
+                        method: 'PATCH',
+                        headers: Object.assign({ 'Prefer': 'return=minimal' }, HJ),
+                        body: JSON.stringify({
+                            total_sales: (parseFloat(cRows[0].total_sales) || 0) - grand,
+                            due_balance: (parseFloat(cRows[0].due_balance) || 0) - grand
+                        })
+                    });
+                }
+            }
+        }
+
+        /* ============================================================ */
+        /* INVOICE NUMBER SORTING */
+        /* ============================================================ */
+        // رقم الفاتورة بالشكل INV-20260929-00012 — الجزء اللي بيحدد الترتيب الفعلي
+        // هو الرقم التسلسلي في الآخر (00012)، لأنه بيزيد مع كل فاتورة جديدة.
+        function parseInvoiceSeq(no) {
+            const m = String(no == null ? '' : no).match(/(\d+)\s*$/);
+            return m ? parseInt(m[1], 10) : null;
+        }
+
+        // الرقم المعروض = الرقم الدفتري لو موجود، وإلا رقم النظام
+        function displayInvoiceNo(inv) {
+            const book = String(inv.original_invoice_no == null ? '' : inv.original_invoice_no).trim();
+            return book || inv.invoice_no || '';
+        }
+
+        // مفتاح الترتيب مبني على الرقم المعروض في الجدول (الدفتري لو موجود وإلا رقم النظام):
+        //   1) سلسلة الفواتير الأساسية: أي رقم يبدأ بأرقام (1928، 1772مكرر، 1686-A)
+        //      وكذلك ADJ-1026 (تسوية) تُرتَّب جنب فاتورتها الأصلية 1026.
+        //   2) باقي السلاسل (م51، ORIG-م51، NOINV-..، ش) تُجمَّع تحت الأساسية.
+        function invoiceSortKey(inv) {
+            const disp = String(displayInvoiceNo(inv) || '').trim();
+            let m = disp.match(/^(\d+)(.*)$/);
+            if (m) return { group: 0, num: parseInt(m[1], 10), rank: 0, rest: m[2] };
+            m = disp.match(/^ADJ-(\d+)(.*)$/i);
+            if (m) return { group: 0, num: parseInt(m[1], 10), rank: 1, rest: m[2] };
+            m = disp.match(/(\d+)(?!.*\d)/);
+            return { group: 1, num: m ? parseInt(m[1], 10) : -1, rank: 0, rest: disp };
+        }
+
+        let invoiceSortDir = 'desc'; // desc = الأكبر رقمًا أولًا (الأحدث)
+
+        function compareInvoicesByNo(a, b) {
+            const ka = invoiceSortKey(a);
+            const kb = invoiceSortKey(b);
+            const dir = invoiceSortDir === 'asc' ? 1 : -1;
+
+            // السلسلة الأساسية دايمًا فوق، بغض النظر عن اتجاه الترتيب
+            if (ka.group !== kb.group) return ka.group - kb.group;
+            if (ka.num !== kb.num) return (ka.num - kb.num) * dir;
+            if (ka.rank !== kb.rank) return (ka.rank - kb.rank) * dir;
+
+            const byText = ka.rest.localeCompare(kb.rest, undefined, { numeric: true });
+            if (byText !== 0) return byText * dir;
+
+            const da = new Date(a.invoice_date).getTime() || 0;
+            const db = new Date(b.invoice_date).getTime() || 0;
+            if (da !== db) return (da - db) * dir;
+
+            return String(a.id).localeCompare(String(b.id)) * dir;
+        }
+
+        function toggleInvoiceSort() {
+            invoiceSortDir = invoiceSortDir === 'desc' ? 'asc' : 'desc';
+            const arrow = document.getElementById('invoiceSortArrow');
+            if (arrow) arrow.textContent = invoiceSortDir === 'desc' ? '▼' : '▲';
+            displayInvoices();
+        }
+        window.toggleInvoiceSort = toggleInvoiceSort;
+
+        /* ============================================================ */
+        /* DISPLAY INVOICES */
+        /* ============================================================ */
+        function displayInvoices() {
+            const filtered = filterInvoices(allInvoices);
+
+            totalCount.textContent = filtered.length;
+            const totalAll = filtered.reduce((sum, inv) => {
+                return sum + (parseFloat(inv.total_amount) || 0) + (parseFloat(inv.delivery_fee) || 0);
+            }, 0);
+            totalSalesSum.textContent = formatNumber(totalAll) + ' ج.م';
+
+            if (filtered.length === 0) {
+                entriesBody.innerHTML =
+                    '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد فواتير</p></div></td></tr>';
+                return;
+            }
+
+            // ✅ الترتيب بحسب رقم الفاتورة المعروض (الافتراضي: الأكبر رقمًا أولًا، ويُعكس بالضغط على عنوان العمود)
+            const sorted = filtered.slice().sort(compareInvoicesByNo);
+
+            let html = '';
+            sorted.forEach((inv, index) => {
+                const itemsCount = allInvoiceItems.filter(it => it.invoice_id == inv.id).length;
+                const deliveryFeeVal = parseFloat(inv.delivery_fee) || 0;
+                const grandTotal = (parseFloat(inv.total_amount) || 0) + deliveryFeeVal;
+                const discountVal = parseFloat(inv.discount) || 0;
+                const discountBadge = discountVal > 0 ?
+                    ' <span title="بعد خصم ' + formatNumber(discountVal) + ' ج.م" style="font-size:0.5rem;background:#fdecea;color:var(--rust);padding:1px 5px;border-radius:10px;font-weight:700;">خصم</span>' : '';
+                const deliveryBadge = deliveryFeeVal > 0 ?
+                    ' <span title="يشمل ناولون ' + formatNumber(deliveryFeeVal) + ' ج.م" style="font-size:0.5rem;background:#e8f4fd;color:var(--prussian);padding:1px 5px;border-radius:10px;font-weight:700;">🚚</span>' : '';
+
+                html += '<tr class="clickable-row" onclick="editInvoice(\'' + inv.id + '\')">' +
+                    '<td style="text-align:center;">' + (index + 1) + '</td>' +
+                    '<td style="color:var(--accent-dark);font-weight:700;font-size:0.65rem;">' + (displayInvoiceNo(inv) || '-') + '</td>' +
+                    '<td style="font-weight:700;font-size:0.65rem;">' + (inv.client_name || '-') + '</td>' +
+                    '<td style="font-size:0.6rem;">' + formatDate(inv.invoice_date) + '</td>' +
+                    '<td style="text-align:center;font-size:0.6rem;">' + itemsCount + '</td>' +
+                    '<td style="text-align:center;font-weight:700;color:var(--viridian);font-size:0.65rem;">' + formatNumber(grandTotal) + deliveryBadge + discountBadge +
+                    '</td>' +
+                    '<td style="text-align:center;">' +
+                    '<div class="action-btns">' +
+                    '<button class="btn-action edit" onclick="event.stopPropagation();editInvoice(\'' + inv.id + '\')">' +
+                    '<i class="fas fa-edit"></i>' +
+                    '</button> ' +
+                    '<button class="btn-action danger" onclick="event.stopPropagation();deleteInvoiceConfirm(\'' + inv.id + '\')">' +
+                    '<i class="fas fa-trash"></i>' +
+                    '</button>' +
+                    '</div>' +
+                    '</td>' +
+                    '</tr>';
+            });
+
+            entriesBody.innerHTML = html;
+            lastVisibleInvoices = sorted;
+        }
+
+        /* ============================================================ */
+        /* FILTER INVOICES */
+        /* ============================================================ */
+        function filterInvoices(invoices) {
+            return invoices.filter(inv => {
+                const clientVal = filterClient.value.trim().toLowerCase();
+                if (clientVal && !(inv.client_name || '').toLowerCase().includes(clientVal)) return false;
+
+                const invoiceNoVal = filterInvoiceNo.value.trim().toLowerCase();
+                if (invoiceNoVal && !(displayInvoiceNo(inv) + ' ' + (inv.invoice_no || '')).toLowerCase().includes(invoiceNoVal)) return false;
+
+                return true;
+            });
+        }
+
+        function applyFilters() { displayInvoices(); }
+        function resetFilters() {
+            filterClient.value = '';
+            filterInvoiceNo.value = '';
+            displayInvoices();
+        }
+        window.applyFilters = applyFilters;
+        window.resetFilters = resetFilters;
+
+        /* ============================================================ */
+        /* EXPORT TO EXCEL */
+        /* ============================================================ */
+        function exportToExcel() {
+            const rows = lastVisibleInvoices.length ? lastVisibleInvoices : filterInvoices(allInvoices);
+
+            if (!rows.length) {
+                showToast('تصدير إكسيل', 'لا توجد بيانات للتصدير', 'warning');
+                return;
+            }
+
+            const data = rows.map((inv, index) => {
+                const itemsCount = allInvoiceItems.filter(it => it.invoice_id == inv.id).length;
+                const deliveryFeeVal = parseFloat(inv.delivery_fee) || 0;
+                const discountVal = parseFloat(inv.discount) || 0;
+                return {
+                    '#': index + 1,
+                    'رقم الفاتورة': displayInvoiceNo(inv) || '-',
+                    'العميل': inv.client_name || '-',
+                    'تاريخ الفاتورة': formatDate(inv.invoice_date),
+                    'عدد الأصناف': itemsCount,
+                    'إجمالي الأصناف': (parseFloat(inv.total_amount) || 0) + discountVal,
+                    'الخصم': discountVal,
+                    'الناولون': deliveryFeeVal,
+                    'الإجمالي الكلي': (parseFloat(inv.total_amount) || 0) + deliveryFeeVal
+                };
+            });
+
+            const ws = XLSX.utils.json_to_sheet(data);
+            ws['!cols'] = [{ wch: 5 }, { wch: 16 }, { wch: 28 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 14 }];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'المبيعات');
+
+            const fileName = 'كشف_المبيعات_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+            XLSX.writeFile(wb, fileName);
+
+            showToast('تم التصدير', 'تم تصدير الملف بنجاح', 'success');
+        }
+        window.exportToExcel = exportToExcel;
+
+        document.getElementById('btnExportExcel').addEventListener('click', exportToExcel);
+
+        /* ============================================================ */
+        /* UPDATE USER UI — مطابق للصفحة الرئيسية */
+        /* ============================================================ */
+        function updateUserUI(userData) {
+            if (!userData) return;
+            const displayName = userData.full_name || userData.email || 'مستخدم';
+            const role = userData.role || 'موظف';
+            const firstChar = displayName.charAt(0) || 'م';
+
+            document.getElementById('sidebarAvatar').textContent = firstChar;
+            document.getElementById('sidebarUserName').textContent = displayName;
+            document.getElementById('sidebarUserRole').textContent = role;
+
+            document.getElementById('headerAvatar').textContent = firstChar;
+            document.getElementById('headerName').innerHTML = displayName + '<small id="headerRole">' + role + '</small>';
+        }
+
+        /* ============================================================ */
+        /* LOAD CURRENT USER — مطابق للصفحة الرئيسية */
+        /* ============================================================ */
+        async function loadCurrentUser() {
+            const session = localStorage.getItem('mgchem_session');
+            if (!session) {
+                window.location.href = 'index.html';
+                return null;
+            }
+
+            try {
+                const parsed = JSON.parse(session);
+                const token = parsed.access_token;
+
+                if (!token) {
+                    window.location.href = 'index.html';
+                    return null;
+                }
+
+                const response = await fetch(SUPABASE_URL + '/auth/v1/user', {
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+
+                if (!response.ok) {
+                    localStorage.removeItem('mgchem_session');
+                    window.location.href = 'index.html';
+                    return null;
+                }
+
+                const userData = await response.json();
+
+                const profileResponse = await fetch(
+                    SUPABASE_URL + '/rest/v1/profiles?select=*&id=eq.' + userData.id, {
+                        headers: {
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Authorization': 'Bearer ' + token
+                        }
+                    }
+                );
+
+                let profile = null;
+                if (profileResponse.ok) {
+                    const profiles = await profileResponse.json();
+                    if (profiles && profiles.length > 0) profile = profiles[0];
+                }
+
+                const finalUserData = {
+                    id: userData.id,
+                    email: userData.email,
+                    full_name: profile ? profile.name : userData.email,
+                    role: profile ? profile.role : 'موظف',
+                    company_id: profile ? profile.company_id : null
+                };
+
+                parsed.user = finalUserData;
+                localStorage.setItem('mgchem_session', JSON.stringify(parsed));
+
+                updateUserUI(finalUserData);
+                return finalUserData;
+
+            } catch (error) {
+                console.error('❌ خطأ في جلب بيانات المستخدم:', error);
+                return null;
+            }
+        }
+
+        /* ============================================================ */
+        /* INIT */
+        /* ============================================================ */
+        (async function init() {
+            console.log('🏭 صفحة المبيعات - MGCHEM');
+
+            const localToken = getToken();
+            if (!localToken) {
+                entriesBody.innerHTML =
+                    '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>يرجى تسجيل الدخول للوصول إلى هذه الصفحة</p></div></td></tr>';
+                setTimeout(() => {
+                    window.location.href = 'index.html?return_to=' + encodeURIComponent(window.location.pathname);
+                }, 1500);
+                return;
+            }
+
+            const token = await getValidToken();
+            if (!token) {
+                entriesBody.innerHTML =
+                    '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>جلسة منتهية، يرجى تسجيل الدخول مرة أخرى</p></div></td></tr>';
+                setTimeout(() => {
+                    window.location.href = 'index.html?return_to=' + encodeURIComponent(window.location.pathname);
+                }, 1500);
+                return;
+            }
+
+            // ✅ خطوة 3: فحص صلاحية الوصول لموديول "sales"
+            const allowed = await checkPageAccess('sales', 'view');
+            if (!allowed) {
+                console.warn('⛔ لا يوجد صلاحية وصول لموديول المبيعات، تم إيقاف تحميل الصفحة');
+                return;
+            }
+
+            await loadCurrentUser();
+            await loadData();
+
+            // ✅ تقليل الـ Logs: فحص محلي (بدل /auth/v1/user + profiles كل دقيقة) وتجديد قبل الانتهاء فقط.
+            const runLocalSessionCheck = async () => {
+                if (document.hidden) return;
+                try {
+                    const ok = await ensureSessionFresh();
+                    if (!ok) window.location.href = 'index.html';
+                } catch (e) {
+                    console.warn('⚠️ تعذر التحقق من الجلسة:', e.message);
+                }
+            };
+            setInterval(runLocalSessionCheck, 60000);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) runLocalSessionCheck();
+            });
+        })();
+    </script>
+
+</body>
+</html>

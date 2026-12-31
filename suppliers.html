@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+<script src="latin-digits.js"></script>
+<script src="rlx-toast.js"></script>
+<meta name="theme-color" content="#0e1c2e">
+
+
+<link rel="icon" href="favicon.ico">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MGCHEM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>الموردين - QuickData ProSoft</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- ===== إضافة الملف المركزي ===== -->
+    <script src="supabase-client.js"></script>
+        <link rel="stylesheet" href="theme.css">
+
+<style>
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font-display);
+            background: var(--paper);
+            color: var(--ink);
+            direction: rtl;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        a { text-decoration: none; color: inherit; }
+
+        .swatch-stripe { height: var(--stripe-height); flex-shrink: 0; display: flex; }
+        .swatch-stripe span { flex: 1; }
+        .swatch-stripe span:nth-child(1) { background: var(--accent); }
+        .swatch-stripe span:nth-child(2) { background: var(--teal); }
+        .swatch-stripe span:nth-child(3) { background: var(--rust); }
+        .swatch-stripe span:nth-child(4) { background: var(--blue); }
+
+        /* ============================================================
+           SIDEBAR OVERLAY
+           ============================================================ */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* ============================================================
+           SIDEBAR
+           ============================================================ */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: calc(-1 * var(--sidebar-width));
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--surface);
+            border-left: 1px solid var(--line);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow);
+            overflow-y: auto;
+        }
+
+        .sidebar.open {
+            right: 0;
+        }
+
+        .sidebar .brand {
+            padding: 20px 18px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .sidebar .brand .mark {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .sidebar .brand .text {
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: var(--ink);
+            line-height: 1.2;
+        }
+
+        .sidebar .brand .text span {
+            display: block;
+            font-size: 0.55rem;
+            font-weight: 600;
+            color: var(--ink-mute);
+        }
+
+        .sidebar .close-btn {
+            margin-right: auto;
+            background: none;
+            border: none;
+            color: var(--ink-mute);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: 0.2s;
+        }
+
+        .sidebar .close-btn:hover {
+            background: var(--surface-muted);
+            color: var(--ink);
+        }
+
+        .sidebar .menu {
+            flex: 1;
+            padding: 12px 14px;
+            overflow-y: auto;
+        }
+
+        .sidebar .menu .label {
+            font-size: 0.55rem;
+            color: var(--ink-mute);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 10px 6px;
+            font-weight: 700;
+        }
+
+        .sidebar .menu .label:first-child {
+            padding-top: 4px;
+        }
+
+        .sidebar .menu .item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            color: var(--ink-soft);
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            border-right: 3px solid transparent;
+        }
+
+        .sidebar .menu .item:hover {
+            background: var(--surface-muted);
+            color: var(--ink);
+        }
+
+        .sidebar .menu .item.active {
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+            border-right-color: var(--accent);
+        }
+
+        .sidebar .menu .item i {
+            width: 18px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--ink-mute);
+        }
+
+        .sidebar .menu .item.active i {
+            color: var(--accent);
+        }
+
+        .sidebar .footer {
+            padding: 12px 16px 16px;
+            border-top: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .sidebar .footer .user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar .footer .user .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--ink-mute);
+        }
+
+        .sidebar .footer .user .info .name {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .sidebar .footer .user .info .role {
+            font-size: 0.55rem;
+            color: var(--ink-mute);
+        }
+
+        .sidebar .footer .logout-btn {
+            margin-right: auto;
+            background: none;
+            border: none;
+            color: var(--ink-mute);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: 0.2s;
+        }
+
+        .sidebar .footer .logout-btn:hover {
+            background: var(--surface-muted);
+            color: var(--rust);
+        }
+
+        /* ============================================================
+           HEADER
+           ============================================================ */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 0 20px;
+            background: rgba(255,255,255,0.97);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--line);
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        header .header-content { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+        .logo { display: flex; align-items: center; gap: 11px; }
+        .logo-mark {
+            width: 36px; height: 36px; border-radius: 10px; background: var(--ink);
+            display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+            gap: 3px; padding: 6px; flex-shrink: 0;
+        }
+        .logo-mark span { border-radius: 2px; }
+        .logo-mark span:nth-child(1) { background: var(--accent); }
+        .logo-mark span:nth-child(2) { background: var(--teal); }
+        .logo-mark span:nth-child(3) { background: var(--rust); }
+        .logo-mark span:nth-child(4) { background: var(--blue); }
+        .logo-text h1 { font-size: 0.95rem; font-weight: 800; color: var(--ink); line-height: 1.25; letter-spacing: -0.2px; }
+        .logo-text span { font-size: 0.62rem; color: var(--ink-mute); display: block; font-weight: 600; }
+
+        nav { display: flex; align-items: center; gap: 22px; }
+        nav a {
+            color: var(--ink-mute); font-weight: 700; font-size: 0.76rem;
+            transition: 0.2s; position: relative; padding: 5px 0;
+        }
+        nav a::after {
+            content: ''; position: absolute; bottom: -2px; right: 0;
+            width: 0; height: 2px; background: var(--accent);
+            transition: 0.25s; border-radius: 10px;
+        }
+        nav a:hover { color: var(--ink); }
+        nav a:hover::after { width: 100%; }
+        nav a.active { color: var(--ink); }
+        nav a.active::after { width: 100%; }
+
+        .header-actions { display: flex; align-items: center; gap: 6px; }
+        .header-actions button {
+            width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line);
+            background: var(--surface); color: var(--ink-mute); cursor: pointer;
+            transition: 0.2s; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+        }
+        .header-actions button:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+        .hamburger {
+            display: none; font-size: 1.05rem; color: var(--ink); cursor: pointer;
+            padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
+        }
+
+        /* ============================================================
+           MAIN CONTENT
+           ============================================================ */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .page-header h1 i { color: var(--accent); }
+        .page-header .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .btn-action {
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink-mute);
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-display);
+        }
+        .btn-action:hover {
+            background: var(--surface-muted);
+            border-color: var(--line-strong);
+        }
+        .btn-action.primary {
+            background: var(--accent);
+            color: var(--accent-ink);
+            border-color: var(--accent);
+        }
+        .btn-action.primary:hover {
+            background: var(--accent-ink);
+            color: #fff;
+            border-color: var(--accent-ink);
+        }
+        .btn-action.success {
+            background: var(--teal);
+            color: #fff;
+            border-color: var(--teal);
+        }
+        .btn-action.success:hover {
+            background: #156b5d;
+            border-color: #156b5d;
+        }
+        .btn-action.danger {
+            background: var(--rust-soft);
+            color: var(--rust);
+            border-color: var(--rust-soft);
+        }
+        .btn-action.danger:hover {
+            background: var(--rust);
+            color: #fff;
+        }
+
+        /* ===== FILTERS ===== */
+        .filters-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .filters-section .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 150px;
+        }
+        .filters-section .filter-group label {
+            font-size: 0.7rem;
+            color: var(--ink-mute);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .filters-section .filter-group input,
+        .filters-section .filter-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface-muted);
+            color: var(--ink);
+            font-size: 0.8rem;
+            font-family: inherit;
+            transition: 0.2s;
+            outline: none;
+        }
+        .filters-section .filter-group input:focus,
+        .filters-section .filter-group select:focus {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(221,159,46,0.12);
+        }
+
+        .btn-filter {
+            padding: 8px 20px;
+            border-radius: 50px;
+            background: var(--accent);
+            border: none;
+            color: var(--accent-ink);
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-display);
+        }
+        .btn-filter:hover {
+            background: var(--accent-ink);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        .btn-reset {
+            padding: 8px 16px;
+            border-radius: 50px;
+            background: var(--surface-muted);
+            border: 1px solid var(--line);
+            color: var(--ink-mute);
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-display);
+        }
+        .btn-reset:hover {
+            background: var(--line);
+            color: var(--ink);
+        }
+
+        /* ===== SUMMARY ===== */
+        .summary-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 12px 20px;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .summary-bar .total {
+            font-size: 0.85rem;
+            color: var(--ink-mute);
+        }
+        .summary-bar .total span {
+            color: var(--accent-ink);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .summary-bar .count {
+            font-size: 0.8rem;
+            color: var(--ink-mute);
+        }
+        .summary-bar .count span {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        /* ===== TABLE ===== */
+        .table-wrapper {
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+            min-width: 1000px;
+        }
+        th {
+            background: var(--surface-muted);
+            color: var(--ink-mute);
+            padding: 10px 12px;
+            text-align: right;
+            font-weight: 700;
+            white-space: nowrap;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 2px solid var(--line);
+        }
+        td {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink-soft);
+            font-size: 0.7rem;
+        }
+        tr:hover td { background: var(--surface-muted); }
+
+        .badge-status {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-size: 0.55rem;
+            font-weight: 600;
+        }
+        .badge-status.active { background: var(--teal-soft); color: var(--teal); }
+        .badge-status.inactive { background: var(--rust-soft); color: var(--rust); }
+        .badge-status.suspended { background: var(--accent-soft); color: var(--accent-ink); }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--ink-mute);
+        }
+        .empty-state i { font-size: 2.5rem; opacity: 0.3; display: block; margin-bottom: 12px; }
+        .loading-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--accent);
+        }
+        .loading-state i { animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: var(--surface);
+            border-radius: var(--radius);
+            max-width: 520px;
+            width: 100%;
+            padding: 28px;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            animation: modalIn 0.25s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        @keyframes modalIn {
+            from { transform: translateY(12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-box .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-box .modal-header h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .modal-box .modal-header h3 i { color: var(--accent); }
+        .modal-box .modal-header .close-modal {
+            background: none;
+            border: none;
+            color: var(--ink-mute);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: 0.2s;
+        }
+        .modal-box .modal-header .close-modal:hover {
+            background: var(--surface-muted);
+            color: var(--ink);
+        }
+
+        .modal-box .form-group { margin-bottom: 14px; }
+        .modal-box .form-group label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--ink-soft);
+            margin-bottom: 4px;
+        }
+        .modal-box .form-group label .required { color: var(--rust); }
+        .modal-box .form-group input,
+        .modal-box .form-group select,
+        .modal-box .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface-muted);
+            color: var(--ink);
+            font-size: 0.85rem;
+            font-family: var(--font-display);
+            outline: none;
+            transition: 0.2s;
+        }
+        .modal-box .form-group input:focus,
+        .modal-box .form-group select:focus,
+        .modal-box .form-group textarea:focus {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(221,159,46,0.12);
+        }
+        .modal-box .form-group textarea { min-height: 60px; resize: vertical; }
+
+        .modal-box .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .modal-box .form-actions .btn-save {
+            padding: 10px 28px;
+            background: var(--teal);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: var(--font-display);
+            flex: 1;
+        }
+        .modal-box .form-actions .btn-save:hover {
+            background: #156b5d;
+            transform: translateY(-1px);
+        }
+        .modal-box .form-actions .btn-save:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .modal-box .form-actions .btn-cancel {
+            padding: 10px 24px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink-mute);
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: var(--font-display);
+        }
+        .modal-box .form-actions .btn-cancel:hover {
+            background: var(--surface-muted);
+        }
+
+        /* ============================================================
+           TOAST
+           ============================================================ */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 99999;
+            max-width: 380px;
+            width: 90%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .toast {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(20px);
+            transition: all 0.4s ease;
+            opacity: 0;
+            pointer-events: auto;
+            box-shadow: var(--shadow);
+            border-right: 4px solid var(--ink);
+        }
+        .toast.show { transform: translateX(0); opacity: 1; }
+        .toast .toast-icon { font-size: 1rem; width: 30px; height: 30px; min-width: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .toast .toast-icon.success { color: var(--teal); background: var(--teal-soft); }
+        .toast .toast-icon.error { color: var(--rust); background: var(--rust-soft); }
+        .toast .toast-icon.warning { color: var(--accent-ink); background: var(--accent-soft); }
+        .toast .toast-title { font-size: 0.82rem; font-weight: 800; color: var(--ink); }
+        .toast .toast-message { font-size: 0.72rem; color: var(--ink-mute); margin-top: 1px; }
+        .toast .toast-close { background: none; border: none; color: var(--ink-mute); cursor: pointer; font-size: 0.85rem; padding: 4px; margin-right: auto; }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 768px) {
+            .page-header { flex-direction: column; align-items: flex-start; }
+            .filters-section { flex-direction: column; align-items: stretch; }
+            .filters-section .filter-group { min-width: unset; }
+            .btn-filter, .btn-reset { width: 100%; justify-content: center; }
+            .summary-bar { flex-direction: column; align-items: center; text-align: center; }
+            .main-content { padding: 12px; }
+            table { font-size: 0.6rem; min-width: 800px; }
+            th, td { padding: 6px 8px; }
+            .modal-box { padding: 20px; margin: 10px; }
+            .modal-box .form-actions { flex-direction: column; }
+            .modal-box .form-actions .btn-save { width: 100%; justify-content: center; }
+            .modal-box .form-actions .btn-cancel { width: 100%; justify-content: center; }
+            .toast-container { top: 70px; right: 10px; max-width: 300px; }
+            nav { display: none !important; }
+            .hamburger { display: flex !important; }
+            .sidebar {
+                width: 280px;
+                right: calc(-1 * 280px);
+            }
+            .sidebar.open { right: 0; }
+            .sidebar-overlay { display: block; }
+        }
+
+        @media (max-width: 480px) {
+            .toast-container { top: 60px; right: 8px; max-width: 260px; }
+            .toast { padding: 10px 12px; }
+            .toast .toast-title { font-size: 0.75rem; }
+            .toast .toast-message { font-size: 0.65rem; }
+            .page-header h1 { font-size: 1.2rem; }
+            table { font-size: 0.55rem; min-width: 700px; }
+            th, td { padding: 4px 6px; }
+        }
+
+        @media (min-width: 769px) {
+            .hamburger { display: none !important; }
+            nav { display: flex !important; }
+            .sidebar-overlay { display: none !important; }
+        }
+    </style>
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
+</head>
+<body>
+
+    <div class="swatch-stripe"><span></span><span></span><span></span><span></span></div>
+
+    <!-- ============================================================
+    SIDEBAR OVERLAY
+    ============================================================ -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ============================================================
+    SIDEBAR - القائمة الجانبية
+    ============================================================ -->
+    <nav class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="mark">🏭</div>
+            <div class="text">
+                نظام المصنع
+                <span>MGCHEM</span>
+            </div>
+            <button class="close-btn" id="closeSidebar"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="menu">
+            <div class="label">القائمة الرئيسية</div>
+            <a href="index.html" class="item"><i class="fas fa-house"></i> الرئيسية</a>
+            <a href="treasury.html" class="item"><i class="fas fa-coins"></i> الخزينة</a>
+            <a href="entry.html" class="item"><i class="fas fa-pen"></i> إدخال حركة</a>
+
+            <div class="label">المبيعات والمشتريات</div>
+            <a href="sales.html" class="item"><i class="fas fa-chart-line"></i> المبيعات</a>
+            <a href="purchases.html" class="item"><i class="fas fa-shopping-cart"></i> المشتريات</a>
+
+            <div class="label">العملاء والموردين</div>
+            <a href="clients.html" class="item"><i class="fas fa-users"></i> العملاء</a>
+            <a href="statement.html" class="item"><i class="fas fa-file-invoice-dollar"></i> كشف حساب العملاء</a>
+            <a href="suppliers.html" class="item active"><i class="fas fa-truck"></i> الموردين</a>
+
+            <div class="label">المخزون</div>
+            <a href="materials.html" class="item"><i class="fas fa-boxes"></i> الخامات</a>
+            <a href="products.html" class="item"><i class="fas fa-cubes"></i> المنتجات</a>
+            <a href="raw-material-stock.html" class="item"><i class="fas fa-warehouse"></i> مخزن المواد الخام</a>
+            <a href="finished-goods-stock.html" class="item"><i class="fas fa-warehouse"></i> مخزن المنتج التام</a>
+
+            <div class="label">الإنتاج</div>
+            <a href="formulations.html" class="item"><i class="fas fa-flask"></i> التركيبات</a>
+            <a href="production-orders.html" class="item"><i class="fas fa-industry"></i> أوامر الإنتاج</a>
+            <a href="costs.html" class="item"><i class="fas fa-calculator"></i> التكاليف</a>
+
+            <div class="label">التقارير</div>
+            <a href="reports.html" class="item"><i class="fas fa-file-lines"></i> التقارير</a>
+            <a href="general-tabs-reports.html" class="item"><i class="fas fa-chart-column"></i> تقارير التبويبات العامة</a>
+            <a href="daily-report.html" class="item"><i class="fas fa-clipboard-list"></i> التقرير اليومي للمصنع</a>
+            <a href="daily-reports.html" class="item"><i class="fas fa-table-list"></i> كل التقارير اليومية</a>
+            <a href="attendance.html" class="item"><i class="fas fa-user-clock"></i> حضور الموظفين</a>
+            <a href="invoices-summary.html" class="item"><i class="fas fa-file-invoice"></i> ملخص الفواتير</a>
+
+            <div class="label">الإعدادات</div>
+            <a href="tabs-settings.html" class="item"><i class="fas fa-tags"></i> التبويبات العامة</a>
+            <a href="settings.html" class="item"><i class="fas fa-gear"></i> الإعدادات</a>
+            <a href="help.html" class="item"><i class="fas fa-circle-question"></i> المساعدة</a>
+        </div>
+
+        <div class="footer">
+            <div class="user">
+                <div class="avatar">م</div>
+                <div class="info">
+                    <div class="name">محمد خلاف</div>
+                    <div class="role">مدير النظام</div>
+                </div>
+                <button class="logout-btn" onclick="logout()" title="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================================
+    HEADER
+    ============================================================ -->
+    <header id="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-mark"><span></span><span></span><span></span><span></span></div>
+                <div class="logo-text">
+                    <h1>الموردين</h1>
+                    <span>QuickData ProSoft</span>
+                </div>
+            </div>
+            <nav>
+                <a href="treasury.html">الخزينة</a>
+                <a href="clients.html">العملاء</a>
+                <a href="#" class="active">الموردين</a>
+                <a href="employees.html">الموظفين</a>
+                <a href="reports.html">التقارير</a>
+            </nav>
+            <div class="header-actions">
+                <button onclick="loadData()" title="تحديث"><i class="fas fa-sync-alt"></i></button>
+                <button onclick="logout()" title="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></button>
+                <div class="hamburger" id="navToggle"><i class="fas fa-bars"></i></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================
+    TOAST
+    ============================================================ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================================
+    MAIN CONTENT
+    ============================================================ -->
+    <div class="main-content">
+
+        <!-- ===== PAGE HEADER ===== -->
+        <div class="page-header">
+            <h1><i class="fas fa-truck"></i> الموردين</h1>
+            <div class="actions">
+                <button class="btn-action primary" onclick="openAddModal()">
+                    <i class="fas fa-plus"></i> مورد جديد
+                </button>
+                <button class="btn-action success" onclick="exportToExcel()">
+                    <i class="fas fa-file-excel"></i> تصدير Excel
+                </button>
+                <button class="btn-action" onclick="downloadTemplate()">
+                    <i class="fas fa-download"></i> تحميل القالب
+                </button>
+                <button class="btn-action" onclick="openImportModal()">
+                    <i class="fas fa-file-upload"></i> استيراد Excel
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== FILTERS ===== -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label><i class="fas fa-user"></i> اسم المورد</label>
+                <input type="text" id="filterSupplier" placeholder="اسم المورد..." />
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-phone"></i> الهاتف</label>
+                <input type="text" id="filterPhone" placeholder="رقم الهاتف..." />
+            </div>
+            <div class="filter-group" style="flex:0.5;min-width:120px;">
+                <label><i class="fas fa-circle"></i> الحالة</label>
+                <select id="filterStatus">
+                    <option value="all">الكل</option>
+                    <option value="نشط">نشط</option>
+                    <option value="غير نشط">غير نشط</option>
+                    <option value="موقوف">موقوف</option>
+                </select>
+            </div>
+            <button class="btn-filter" onclick="applyFilters()"><i class="fas fa-filter"></i> تطبيق</button>
+            <button class="btn-reset" onclick="resetFilters()"><i class="fas fa-undo"></i> إلغاء</button>
+        </div>
+
+        <!-- ===== SUMMARY ===== -->
+        <div class="summary-bar">
+            <div class="total">إجمالي الموردين: <span id="totalCount">0</span></div>
+            <div class="count">إجمالي الرصيد المستحق: <span id="totalBalance">0 ج.م</span></div>
+        </div>
+
+        <!-- ===== TABLE ===== -->
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>كود المورد</th>
+                        <th>اسم المورد</th>
+                        <th>الهاتف</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>نوع الخامة</th>
+                        <th>العنوان</th>
+                        <th>الحالة</th>
+                        <th style="text-align:center;">الرصيد المستحق</th>
+                        <th style="text-align:center;">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="entriesBody">
+                    <tr>
+                        <td colspan="10">
+                            <div class="loading-state">
+                                <i class="fas fa-spinner"></i>
+                                <p>جاري تحميل البيانات...</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+    ADD/EDIT MODAL
+    ============================================================ -->
+    <div class="modal-overlay" id="supplierModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-truck"></i> <span id="modalTitle">إضافة مورد جديد</span></h3>
+                <button class="close-modal" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="supplierForm" onsubmit="saveSupplier(event)">
+                <input type="hidden" id="editId" value="" />
+                <div class="form-group">
+                    <label>اسم المورد <span class="required">*</span></label>
+                    <input type="text" id="supplierName" placeholder="مثال: شركة الأسمنت المصرية" required />
+                </div>
+                <div class="form-group">
+                    <label>كود المورد</label>
+                    <input type="text" id="supplierCode" placeholder="مثال: SUP-001" />
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف</label>
+                    <input type="text" id="supplierPhone" placeholder="مثال: 01001234567" />
+                </div>
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="supplierEmail" placeholder="example@company.com" />
+                </div>
+                <div class="form-group">
+                    <label>نوع الخامة</label>
+                    <input type="text" id="supplierMaterialType" placeholder="مثال: أسمنت، كيماويات، خامات" />
+                </div>
+                <div class="form-group">
+                    <label>العنوان</label>
+                    <input type="text" id="supplierAddress" placeholder="العنوان بالكامل" />
+                </div>
+                <div class="form-group">
+                    <label>الرصيد الافتتاحي</label>
+                    <input type="number" id="supplierOpeningBalance" placeholder="0.00" min="0" step="0.01" value="0" />
+                </div>
+                <div class="form-group">
+                    <label>حد الائتمان</label>
+                    <input type="number" id="supplierCreditLimit" placeholder="0.00" min="0" step="0.01" value="0" />
+                </div>
+                <div class="form-group">
+                    <label>الحالة</label>
+                    <select id="supplierStatus">
+                        <option value="نشط">نشط</option>
+                        <option value="غير نشط">غير نشط</option>
+                        <option value="موقوف">موقوف</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات</label>
+                    <textarea id="supplierNotes" placeholder="ملاحظات إضافية..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-save" id="submitBtn">
+                        <i class="fas fa-save"></i> حفظ
+                    </button>
+                    <button type="button" class="btn-cancel" onclick="closeModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    IMPORT MODAL
+    ============================================================ -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-upload"></i> استيراد الموردين من Excel</h3>
+                <button class="close-modal" onclick="closeImportModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="importForm" onsubmit="importFromExcel(event)">
+                <div class="form-group">
+                    <label>تحميل قالب Excel</label>
+                    <button type="button" class="btn-action" onclick="downloadTemplate()" style="width:100%;justify-content:center;padding:10px;">
+                        <i class="fas fa-download"></i> تحميل القالب
+                    </button>
+                    <div class="helper-text">قم بتحميل القالب واملأ البيانات ثم ارفعه</div>
+                </div>
+                <div class="form-group">
+                    <label>ملف Excel <span style="color:var(--rust);">*</span></label>
+                    <input type="file" id="importFile" accept=".xlsx,.xls" required />
+                    <div class="helper-text">الصيغ المدعومة: .xlsx, .xls</div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-save" id="importSubmitBtn">
+                        <i class="fas fa-upload"></i> استيراد
+                    </button>
+                    <button type="button" class="btn-cancel" onclick="closeImportModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        // ============================================================
+        // SIDEBAR TOGGLE
+        // ============================================================
+        var sidebar = document.getElementById('sidebar');
+        var sidebarOverlay = document.getElementById('sidebarOverlay');
+        var closeSidebarBtn = document.getElementById('closeSidebar');
+        var navToggle = document.getElementById('navToggle');
+
+        function openSidebar() {
+            sidebar.classList.add('open');
+            sidebarOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        navToggle.addEventListener('click', openSidebar);
+        closeSidebarBtn.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeSidebar();
+                closeModal();
+                closeImportModal();
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768 && sidebar.classList.contains('open')) {
+                closeSidebar();
+            }
+        });
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        var entriesBody = document.getElementById('entriesBody');
+        var totalCount = document.getElementById('totalCount');
+        var totalBalance = document.getElementById('totalBalance');
+
+        var filterSupplier = document.getElementById('filterSupplier');
+        var filterPhone = document.getElementById('filterPhone');
+        var filterStatus = document.getElementById('filterStatus');
+
+        var allSuppliers = [];
+
+        // ============================================================
+        // GET SUPPLIERS
+        // ============================================================
+        async function getSuppliers() {
+            try {
+                var data = await getTable('suppliers', 'code.asc');
+                console.log('✅ تم جلب الموردين:', data ? data.length : 0);
+                return data || [];
+            } catch (error) {
+                console.error('❌ خطأ في جلب الموردين:', error);
+                return [];
+            }
+        }
+
+        // ============================================================
+        // INSERT SUPPLIER
+        // ============================================================
+        async function insertSupplier(data) {
+            var isValid = await checkSessionAndRedirect();
+            if (!isValid) throw new Error('جلسة منتهية');
+
+            var companyId = await getCompanyId();
+            if (!companyId) throw new Error('لم يتم العثور على الشركة');
+
+            var user = await getCurrentUserProfile();
+            if (!user) throw new Error('فشل جلب المستخدم');
+
+            var payload = {
+                company_id: companyId,
+                user_id: user.id,
+                name: data.name,
+                code: data.code || '',
+                phone: data.phone || '',
+                email: data.email || '',
+                address: data.address || '',
+                material_type: data.material_type || '',
+                opening_balance: parseFloat(data.opening_balance) || 0,
+                credit_limit: parseFloat(data.credit_limit) || 0,
+                status: data.status || 'نشط',
+                notes: data.notes || '',
+                total_purchases: 0,
+                paid_amount: 0,
+                due_balance: parseFloat(data.opening_balance) || 0
+            };
+
+            return await insertRow('suppliers', payload);
+        }
+
+        // ============================================================
+        // UPDATE SUPPLIER
+        // ============================================================
+        async function updateSupplier(id, data) {
+            var payload = {
+                name: data.name,
+                code: data.code || '',
+                phone: data.phone || '',
+                email: data.email || '',
+                address: data.address || '',
+                material_type: data.material_type || '',
+                opening_balance: parseFloat(data.opening_balance) || 0,
+                credit_limit: parseFloat(data.credit_limit) || 0,
+                status: data.status || 'نشط',
+                notes: data.notes || '',
+                due_balance: parseFloat(data.opening_balance) || 0
+            };
+
+            await patchRow('suppliers', id, payload);
+            return true;
+        }
+
+        // ============================================================
+        // DELETE SUPPLIER
+        // ============================================================
+        async function deleteSupplier(id) {
+            await deleteRows('suppliers', 'id', id);
+            return true;
+        }
+
+        // ============================================================
+        // DISPLAY SUPPLIERS
+        // ============================================================
+        function displaySuppliers(suppliers) {
+            var filtered = filterSuppliers(suppliers);
+
+            var total = filtered.length;
+            var totalBal = 0;
+            filtered.forEach(function(s) {
+                var balance = parseFloat(s.due_balance) || 0;
+                totalBal += balance;
+            });
+
+            totalCount.textContent = total;
+            totalBalance.textContent = formatNumberWithCommas(totalBal) + ' ج.م';
+
+            if (filtered.length === 0) {
+                entriesBody.innerHTML =
+                    '<tr><td colspan="10"><div class="empty-state"><i class="fas fa-inbox"></i><p>لا يوجد موردين</p></div></td></tr>';
+                return;
+            }
+
+            var html = '';
+            filtered.forEach(function(s, index) {
+                var statusDisplay = getStatusBadge(s.status || '');
+                html += '<tr>' +
+                    '<td>' + (index + 1) + '</td>' +
+                    '<td style="color:var(--accent-ink);font-weight:700;">' + (s.code || '-') + '</td>' +
+                    '<td style="font-weight:700;">' + (s.name || '-') + '</td>' +
+                    '<td>' + (s.phone || '-') + '</td>' +
+                    '<td>' + (s.email || '-') + '</td>' +
+                    '<td>' + (s.material_type || '-') + '</td>' +
+                    '<td style="font-size:0.6rem;">' + (s.address || '-') + '</td>' +
+                    '<td>' + statusDisplay + '</td>' +
+                    '<td style="text-align:center;color:var(--accent-ink);font-weight:700;">' + formatNumber(s.due_balance) + '</td>' +
+                    '<td style="text-align:center;">' +
+                    '<button class="btn-action" onclick="editSupplier(\'' + s.id + '\')" style="padding:4px 8px;font-size:0.6rem;background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent-soft);"><i class="fas fa-edit"></i></button> ' +
+                    '<button class="btn-action danger" onclick="deleteSupplierConfirm(\'' + s.id + '\')" style="padding:4px 8px;font-size:0.6rem;"><i class="fas fa-trash"></i></button>' +
+                    '</td>' +
+                    '</tr>';
+            });
+
+            entriesBody.innerHTML = html;
+        }
+
+        // ============================================================
+        // FILTER SUPPLIERS
+        // ============================================================
+        function filterSuppliers(suppliers) {
+            var name = filterSupplier.value.trim().toLowerCase();
+            var phone = filterPhone.value.trim().toLowerCase();
+            var status = filterStatus.value;
+
+            return suppliers.filter(function(s) {
+                if (name) {
+                    var supplierName = (s.name || '').toLowerCase();
+                    if (!supplierName.includes(name)) return false;
+                }
+                if (phone) {
+                    var supplierPhone = (s.phone || '').toLowerCase();
+                    if (!supplierPhone.includes(phone)) return false;
+                }
+                if (status !== 'all') {
+                    var supplierStatus = (s.status || '').toLowerCase();
+                    var statusMap = { 'نشط': 'نشط', 'غير نشط': 'غير نشط', 'موقوف': 'موقوف' };
+                    var statusKey = statusMap[status] || status;
+                    if (!supplierStatus.includes(statusKey)) return false;
+                }
+                return true;
+            });
+        }
+
+        // ============================================================
+        // APPLY / RESET FILTERS
+        // ============================================================
+        function applyFilters() {
+            displaySuppliers(allSuppliers);
+        }
+
+        function resetFilters() {
+            filterSupplier.value = '';
+            filterPhone.value = '';
+            filterStatus.value = 'all';
+            displaySuppliers(allSuppliers);
+        }
+
+        // ============================================================
+        // OPEN ADD MODAL
+        // ============================================================
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'إضافة مورد جديد';
+            document.getElementById('editId').value = '';
+            document.getElementById('supplierForm').reset();
+            document.getElementById('supplierOpeningBalance').value = '0';
+            document.getElementById('supplierCreditLimit').value = '0';
+            document.getElementById('supplierModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // ============================================================
+        // EDIT SUPPLIER
+        // ============================================================
+        function editSupplier(id) {
+            var supplier = allSuppliers.find(function(s) { return s.id == id; });
+            if (!supplier) {
+                showToast('❌ خطأ', 'المورد غير موجود', 'error');
+                return;
+            }
+
+            document.getElementById('modalTitle').textContent = 'تعديل المورد';
+            document.getElementById('editId').value = id;
+            document.getElementById('supplierName').value = supplier.name || '';
+            document.getElementById('supplierCode').value = supplier.code || '';
+            document.getElementById('supplierPhone').value = supplier.phone || '';
+            document.getElementById('supplierEmail').value = supplier.email || '';
+            document.getElementById('supplierMaterialType').value = supplier.material_type || '';
+            document.getElementById('supplierAddress').value = supplier.address || '';
+            document.getElementById('supplierOpeningBalance').value = supplier.opening_balance || 0;
+            document.getElementById('supplierCreditLimit').value = supplier.credit_limit || 0;
+            document.getElementById('supplierStatus').value = supplier.status || 'نشط';
+            document.getElementById('supplierNotes').value = supplier.notes || '';
+
+            document.getElementById('supplierModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // ============================================================
+        // CLOSE MODAL
+        // ============================================================
+        function closeModal() {
+            document.getElementById('supplierModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ============================================================
+        // SAVE SUPPLIER
+        // ============================================================
+        async function saveSupplier(event) {
+            event.preventDefault();
+
+            var id = document.getElementById('editId').value;
+            var data = {
+                name: document.getElementById('supplierName').value.trim(),
+                code: document.getElementById('supplierCode').value.trim(),
+                phone: document.getElementById('supplierPhone').value.trim(),
+                email: document.getElementById('supplierEmail').value.trim(),
+                address: document.getElementById('supplierAddress').value.trim(),
+                material_type: document.getElementById('supplierMaterialType').value.trim(),
+                opening_balance: parseFloat(document.getElementById('supplierOpeningBalance').value) || 0,
+                credit_limit: parseFloat(document.getElementById('supplierCreditLimit').value) || 0,
+                status: document.getElementById('supplierStatus').value,
+                notes: document.getElementById('supplierNotes').value.trim()
+            };
+
+            if (!data.name) {
+                showToast('⚠️ تنبيه', 'يرجى إدخال اسم المورد', 'error');
+                document.getElementById('supplierName').focus();
+                return;
+            }
+
+            var btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري...';
+
+            try {
+                if (id) {
+                    await updateSupplier(id, data);
+                    showToast('✅ تم التعديل', 'تم تحديث المورد بنجاح', 'success');
+                } else {
+                    await insertSupplier(data);
+                    showToast('✅ تم الإضافة', 'تم إضافة المورد بنجاح', 'success');
+                }
+                closeModal();
+                loadData();
+            } catch (error) {
+                showToast('❌ خطأ', error.message || 'فشل الحفظ', 'error');
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save"></i> حفظ';
+        }
+
+        // ============================================================
+        // DELETE SUPPLIER CONFIRM
+        // ============================================================
+        function deleteSupplierConfirm(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا المورد؟')) return;
+
+            deleteSupplier(id)
+                .then(function() {
+                    showToast('✅ تم الحذف', 'تم حذف المورد بنجاح', 'success');
+                    loadData();
+                })
+                .catch(function(error) {
+                    showToast('❌ خطأ', error.message || 'فشل الحذف', 'error');
+                });
+        }
+
+        // ============================================================
+        // EXPORT TO EXCEL
+        // ============================================================
+        function exportToExcel() {
+            if (!allSuppliers || allSuppliers.length === 0) {
+                showToast('⚠️ تنبيه', 'لا توجد بيانات لتصديرها', 'warning');
+                return;
+            }
+
+            try {
+                var excelData = allSuppliers.map(function(s) {
+                    return {
+                        'كود المورد': s.code || '',
+                        'اسم المورد': s.name || '',
+                        'الهاتف': s.phone || '',
+                        'البريد الإلكتروني': s.email || '',
+                        'العنوان': s.address || '',
+                        'نوع الخامة': s.material_type || '',
+                        'الرصيد الافتتاحي': s.opening_balance || 0,
+                        'حد الائتمان': s.credit_limit || 0,
+                        'الحالة': s.status || '',
+                        'ملاحظات': s.notes || ''
+                    };
+                });
+
+                var ws = XLSX.utils.json_to_sheet(excelData);
+                var wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'الموردين');
+
+                ws['!cols'] = [
+                    { wch: 15 }, { wch: 25 }, { wch: 15 }, { wch: 25 },
+                    { wch: 30 }, { wch: 20 }, { wch: 15 }, { wch: 15 },
+                    { wch: 12 }, { wch: 30 }
+                ];
+
+                var filename = 'الموردين_' + new Date().toISOString().split('T')[0] + '.xlsx';
+                XLSX.writeFile(wb, filename);
+
+                showToast('✅ تم التصدير', 'تم تصدير ' + allSuppliers.length + ' مورد بنجاح', 'success');
+
+            } catch (error) {
+                console.error('❌ خطأ في التصدير:', error);
+                showToast('❌ خطأ', 'فشل تصدير البيانات', 'error');
+            }
+        }
+
+        // ============================================================
+        // DOWNLOAD TEMPLATE
+        // ============================================================
+        function downloadTemplate() {
+            var templateData = [{
+                'كود المورد': 'SUP-001',
+                'اسم المورد': 'شركة الأسمنت المصرية',
+                'الهاتف': '01001234567',
+                'البريد الإلكتروني': 'info@cement.com',
+                'العنوان': 'القاهرة - مصر',
+                'نوع الخامة': 'أسمنت',
+                'الرصيد الافتتاحي': 0,
+                'حد الائتمان': 50000,
+                'الحالة': 'نشط',
+                'ملاحظات': ''
+            }, {
+                'كود المورد': 'SUP-002',
+                'اسم المورد': 'مصنع الكيماويات الحديث',
+                'الهاتف': '01007654321',
+                'البريد الإلكتروني': 'sales@chemicals.com',
+                'العنوان': 'الإسكندرية - مصر',
+                'نوع الخامة': 'كيماويات',
+                'الرصيد الافتتاحي': 10000,
+                'حد الائتمان': 30000,
+                'الحالة': 'نشط',
+                'ملاحظات': ''
+            }];
+
+            var ws = XLSX.utils.json_to_sheet(templateData);
+            var wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'قالب الموردين');
+
+            ws['!cols'] = [
+                { wch: 15 }, { wch: 25 }, { wch: 15 }, { wch: 25 },
+                { wch: 30 }, { wch: 20 }, { wch: 15 }, { wch: 15 },
+                { wch: 12 }, { wch: 30 }
+            ];
+
+            XLSX.writeFile(wb, 'قالب_استيراد_الموردين.xlsx');
+            showToast('✅ تم التحميل', 'تم تحميل القالب بنجاح', 'success');
+        }
+
+        // ============================================================
+        // IMPORT MODAL
+        // ============================================================
+        function openImportModal() {
+            document.getElementById('importModal').classList.add('active');
+            document.getElementById('importFile').value = '';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImportModal() {
+            document.getElementById('importModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ============================================================
+        // IMPORT FROM EXCEL
+        // ============================================================
+        async function importFromExcel(event) {
+            event.preventDefault();
+
+            var fileInput = document.getElementById('importFile');
+            var file = fileInput.files[0];
+
+            if (!file) {
+                showToast('⚠️ تنبيه', 'يرجى اختيار ملف Excel', 'error');
+                return;
+            }
+
+            var btn = document.getElementById('importSubmitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الاستيراد...';
+
+            try {
+                var data = await file.arrayBuffer();
+                var workbook = XLSX.read(data, { type: 'array' });
+                var firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                var jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+                if (!jsonData || jsonData.length === 0) {
+                    throw new Error('الملف فارغ أو غير صحيح');
+                }
+
+                var successCount = 0;
+                var errorCount = 0;
+                var errors = [];
+
+                for (var i = 0; i < jsonData.length; i++) {
+                    var row = jsonData[i];
+                    var name = row['اسم المورد'] || row['name'] || '';
+                    if (!name) {
+                        errorCount++;
+                        errors.push('صف ' + (i + 1) + ': اسم المورد مطلوب');
+                        continue;
+                    }
+
+                    try {
+                        await insertSupplier({
+                            name: name.trim(),
+                            code: row['كود المورد'] || row['code'] || 'SUP-' + String(Date.now() + i).slice(-6),
+                            phone: row['الهاتف'] || row['phone'] || '',
+                            email: row['البريد الإلكتروني'] || row['email'] || '',
+                            address: row['العنوان'] || row['address'] || '',
+                            material_type: row['نوع الخامة'] || row['material_type'] || '',
+                            opening_balance: parseFloat(row['الرصيد الافتتاحي'] || row['opening_balance'] || 0),
+                            credit_limit: parseFloat(row['حد الائتمان'] || row['credit_limit'] || 0),
+                            status: row['الحالة'] || row['status'] || 'نشط',
+                            notes: row['ملاحظات'] || row['notes'] || ''
+                        });
+                        successCount++;
+                    } catch (err) {
+                        errorCount++;
+                        errors.push('صف ' + (i + 1) + ': ' + err.message);
+                    }
+                }
+
+                if (successCount > 0) {
+                    showToast(
+                        '✅ تم الاستيراد',
+                        'تم استيراد ' + successCount + ' مورد' +
+                        (errorCount > 0 ? '، وفشل ' + errorCount + ' مورد' : ''),
+                        'success'
+                    );
+                    closeImportModal();
+                    loadData();
+                } else {
+                    showToast('❌ فشل الاستيراد', 'لم يتم استيراد أي مورد. تحقق من البيانات', 'error');
+                }
+
+                if (errors.length > 0) {
+                    console.log('❌ أخطاء الاستيراد:');
+                    errors.forEach(function(err) {
+                        console.log('  - ' + err);
+                    });
+                }
+
+            } catch (error) {
+                console.error('❌ خطأ في الاستيراد:', error);
+                showToast('❌ خطأ', error.message || 'فشل استيراد البيانات', 'error');
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-upload"></i> استيراد';
+        }
+
+        // ============================================================
+        // LOAD DATA
+        // ============================================================
+        async function loadData() {
+            entriesBody.innerHTML =
+                '<tr><td colspan="10"><div class="loading-state"><i class="fas fa-spinner"></i><p>جاري تحميل البيانات...</p></div></td></tr>';
+
+            var suppliers = await getSuppliers();
+            allSuppliers = suppliers;
+            displaySuppliers(suppliers);
+        }
+
+        // ============================================================
+        // CLOSE MODAL ON OVERLAY CLICK
+        // ============================================================
+        document.getElementById('supplierModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.getElementById('importModal').addEventListener('click', function(e) {
+            if (e.target === this) closeImportModal();
+        });
+
+        // ============================================================
+        // EXPOSE FUNCTIONS TO GLOBAL
+        // ============================================================
+        window.applyFilters = applyFilters;
+        window.resetFilters = resetFilters;
+        window.loadData = loadData;
+        window.openAddModal = openAddModal;
+        window.editSupplier = editSupplier;
+        window.closeModal = closeModal;
+        window.deleteSupplierConfirm = deleteSupplierConfirm;
+        window.exportToExcel = exportToExcel;
+        window.downloadTemplate = downloadTemplate;
+        window.openImportModal = openImportModal;
+        window.closeImportModal = closeImportModal;
+        window.importFromExcel = importFromExcel;
+        window.saveSupplier = saveSupplier;
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        (async function init() {
+            console.log('🏭 صفحة الموردين - QuickData ProSoft');
+            console.log('🔗 Supabase URL:', SUPABASE_URL);
+
+            var token = getToken();
+            if (!token) {
+                entriesBody.innerHTML =
+                    '<tr><td colspan="10"><div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>يرجى تسجيل الدخول للوصول إلى هذه الصفحة</p></div></td></tr>';
+                setTimeout(function() {
+                    window.location.href = 'index.html';
+                }, 2000);
+                return;
+            }
+
+            // ✅ خطوة 3: فحص صلاحية الوصول لموديول "suppliers"
+            var allowed = await checkPageAccess('suppliers', 'view');
+            if (!allowed) {
+                console.warn('⛔ لا يوجد صلاحية وصول لموديول الموردين، تم إيقاف تحميل الصفحة');
+                return;
+            }
+
+            await loadData();
+        })();
+    </script>
+</body>
+</html>
+

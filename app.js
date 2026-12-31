@@ -1,4 +1,4 @@
-const db=supabase.createClient('https://fomflzykequihcgypclf.supabase.co','sb_publishable_OSLseJNuyj9GwPhMQ-AY7Q_dTYYfVjn');
+const db=supabase.createClient('https://fomflzykequihcgypclf.supabase.co','sb_publishable_OSLseJNuyj9GwPhMQ-AY7Q_dTYYfVjn',{auth:{storageKey:'mgchem_session'}});
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -10,7 +10,7 @@ const PAGES={
  items:['الأصناف',[F('code','الكود'),F('name','الاسم'),F('item_type','النوع','sel',TYPE),F('unit','الوحدة'),F('brand','العلامة'),F('pack_qty','عبوات بالكرتونة','n'),F('pallet_qty','كراتين بالطبلية','n'),F('density','الكثافة كجم/لتر','n'),F('barcode','باركود العبوة EAN-13'),F('case_barcode','باركود الكرتونة ITF-14'),F('min_stock','حد الأمان','n'),F('regrind_max_pct','معاد طحنه: أقصى نسبة % (للمعاد طحنه فقط)','n'),F('sale_price','سعر البيع','n'),CUR]],
  suppliers:['الموردين',[F('code','الكود'),F('name','الاسم'),F('supplies','يورد'),F('phone','الهاتف'),F('tax_no','الرقم الضريبي'),F('payment_days','أيام السداد','n'),F('opening_balance','رصيد أول المدة (موجب = له)','n'),CUR]],
  clients:['العملاء',[F('code','الكود'),F('name','الاسم'),F('segment','الشريحة'),F('phone','الهاتف'),F('city','المدينة'),F('credit_limit','الحد الائتماني','n'),F('opening_balance','رصيد أول المدة (موجب = عليه)','n'),CUR]]};
-let page='home';
+let page=decodeURIComponent(location.hash.slice(1))||'home';
 const kpi=(icon,label,value,cls='')=>`<div class="kpi ${cls}"><i class="fa-solid ${icon}"></i><div><small>${label}</small><b>${value}</b></div></div>`;
 const bars=(list)=>{const max=Math.max(1,...list.map(x=>x[1]));return list.map(([l,v])=>`<div class="row"><span>${esc(l)}</span><div class="meter"><u style="width:${v/max*100}%"></u></div><span>${fmt(Math.round(v))}</span></div>`).join('')};
 function excel(){const wb=XLSX.utils.table_to_book($('main table'),{raw:true});XLSX.writeFile(wb,'MGCHEM.xlsx')}
@@ -145,16 +145,16 @@ const REG={maintenance:['أوامر الصيانة','',['التاريخ (تار�
 const WH=['خامات','حبيبات بلاستيك','تغليف','منتج تام','حجر صحي تحت الفحص','مرتجعات وتوالف'];
 const NAV=[['','',[['home','fa-house','الرئيسية']]],
  ['الشركة','fa-building',[['company','fa-building','بيانات الشركة']]],
- ['العملاء والمبيعات','fa-users',[['clients','fa-users','العملاء'],['pos','fa-cash-register','الكاشير'],['newsale','fa-file-circle-plus','فاتورة بيع جديدة'],['sales','fa-receipt','فواتير المبيعات'],['prices','fa-tags','قوائم الأسعار'],['r:salesmen','fa-user-tie','المندوبين'],['commission','fa-percent','عمولات المندوبين'],['r:export','fa-ship','شحنات التصدير'],['r:posm','fa-snowflake','الثلاجات والاستاندات']]],
+ ['العملاء والمبيعات','fa-users',[['clients','fa-users','العملاء'],['statement','fa-file-invoice-dollar','كشف حساب العميل'],['pos','fa-cash-register','الكاشير'],['newsale','fa-file-circle-plus','فاتورة بيع جديدة'],['sales','fa-receipt','فواتير المبيعات'],['saleslog','fa-chart-line','سجل المبيعات'],['prices','fa-tags','قوائم الأسعار'],['r:salesmen','fa-user-tie','المندوبين'],['commission','fa-percent','عمولات المندوبين'],['r:export','fa-ship','شحنات التصدير'],['r:posm','fa-snowflake','الثلاجات والاستاندات']]],
  ['الموردين والمشتريات','fa-truck',[['suppliers','fa-truck-field','الموردين'],['requests','fa-hand','طلبات الشراء'],['orders','fa-clipboard-list','أوامر الشراء'],['receipts','fa-dolly','أذون الاستلام'],['newpurchase','fa-cart-plus','فاتورة شراء جديدة'],['purchases','fa-cart-shopping','فواتير المشتريات']]],
- ['المخازن','fa-warehouse',[['items','fa-cubes','دليل الأصناف'],['stock','fa-layer-group','كل الأرصدة'],['transfer','fa-right-left','التحويل بين المخازن'],['count','fa-clipboard-check','جرد المخازن'],...WH.map(w=>['wh:'+w,'fa-warehouse',w])]],
+ ['المخازن','fa-warehouse',[['items','fa-cubes','دليل الأصناف'],['materials','fa-flask-vial','الخامات ومواد التغليف'],['products','fa-cubes','المنتجات'],['stock','fa-layer-group','كل الأرصدة'],['transfer','fa-right-left','التحويل بين المخازن'],['count','fa-clipboard-check','جرد المخازن'],...WH.map(w=>['wh:'+w,'fa-warehouse',w])]],
  ['الجودة','fa-vial-circle-check',[['quality','fa-vial','فحص الجودة'],['recall','fa-bullhorn','استدعاء الدفعة']]],
  ['الإنتاج','fa-industry',[['recipes','fa-flask','التركيبات'],['production','fa-industry','أوامر الإنتاج'],['variance','fa-scale-unbalanced','المعياري مقابل الفعلي'],['r:lines','fa-industry','الخطوط والخزانات'],['r:routes','fa-route','مسارات التصنيع'],['r:machines','fa-gears','الآلات والقوالب'],['r:maintenance','fa-screwdriver-wrench','أوامر الصيانة']]],
  ['المالية والأصول','fa-coins',[['treasury','fa-cash-register','الخزينة: تحصيل وسداد'],['journal','fa-book','قيود اليومية'],['trial','fa-scale-balanced','ميزان المراجعة'],['statements','fa-file-invoice-dollar','القوائم المالية'],['costing','fa-calculator','التكاليف والإهلاك'],['aging','fa-hourglass-half','أعمار الديون'],['profit','fa-chart-line','الربحية'],['r:cash','fa-vault','الصناديق والبنوك'],['r:cheques','fa-money-check','الشيكات والكمبيالات'],['r:liabilities','fa-scale-balanced','التزامات أخرى'],['r:assets','fa-truck-moving','الأصول والمركبات']]],
  ['الموظفين','fa-id-badge',[['r:employees','fa-id-badge','الموظفين'],['payroll','fa-money-bill-wave','الرواتب والحضور'],['r:access','fa-user-lock','الصلاحيات']]],
  ['الإعدادات','fa-gear',[['users','fa-user-gear','المستخدمين والصلاحيات'],['audit','fa-clipboard-list','سجل التدقيق'],['import','fa-file-import','استيراد البيانات']]]];
 async function logout(){await db.auth.signOut();location.reload()}
-function render(after){const link=([k,i,t])=>`<a data-p="${k}" class="item${k===page?' active':''}"><i class="fa-solid ${i}"></i> ${t}</a>`;
+function render(after){if(page==='r:employees'){location.href='employees.html';return}if(['clients','suppliers','statement','materials','products','saleslog'].includes(page)){location.href=(page==='saleslog'?'sales':page)+'.html';return}history.replaceState(null,'','#'+encodeURIComponent(page));const link=([k,i,t])=>`<a data-p="${k}" class="item${k===page?' active':''}"><i class="fa-solid ${i}"></i> ${t}</a>`;
  const groups=NAV.map(([g,i,all])=>[g,i,all.filter(x=>allowed(x[0]))]).filter(x=>x[2].length);
  $('#nav').classList.remove('open');
  $('#nav').innerHTML=`<div class="brand"><div class="mark"><i class="fa-solid fa-industry"></i></div><div class="text">نظام المصنع<span>MGCHEM</span></div></div><div class="menu"><div class="menu-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="ns" placeholder="ابحث في القائمة…"></div>`+
@@ -556,3 +556,4 @@ try{if(localStorage.getItem('mini'))$('#app').classList.add('mini')}catch(e){}
 start();
 
 document.addEventListener('click',e=>{if(e.target.closest('#tg')&&innerWidth<=768)$('#nav').classList.toggle('open')});
+addEventListener('hashchange',()=>{page=decodeURIComponent(location.hash.slice(1))||'home';if(me)render()});
