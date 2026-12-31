@@ -1,0 +1,57 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MGCHEM</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet"><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="theme.css"><style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 Cairo,Tahoma,sans-serif}
+button,input,select{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+button{cursor:pointer;font-weight:700}button.p{background:var(--p);border-color:var(--p);color:#fff}button.g{background:var(--a);border-color:var(--a);color:#fff}
+:focus-visible{outline:3px solid var(--a2)}[hidden]{display:none!important}
+main{flex:1;min-width:0;padding:0 26px 30px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.kpi.dark{background:var(--p);color:#fff}.kpi.dark small{color:var(--a2)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}.box h3{margin:0 0 10px;font-size:15px;color:var(--p)}
+.row{display:grid;grid-template-columns:150px 1fr 100px;gap:10px;align-items:center;margin:8px 0}.row span:last-child{text-align:left;font-weight:700}.meter{height:10px;background:var(--bg);border-radius:6px;overflow:hidden}.meter u{display:block;height:100%;background:var(--a)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.bar input{flex:1;min-width:180px}
+.wrap{overflow:auto;max-height:68vh;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{position:sticky;top:0;background:var(--p);color:#fff;font-size:13px}
+tr:nth-child(even) td{background:var(--s2)}tr:hover td{background:#f2ead8}tr.est td:first-child{box-shadow:inset -4px 0 #d99a00}td small{display:block;color:var(--mut);direction:ltr;text-align:right}td button{padding:3px 10px;font-size:13px}
+.legend{color:var(--mut);font-size:13px;margin:0 2px 8px}.legend i{display:inline-block;width:4px;height:12px;background:#d99a00;margin-left:6px}
+dialog{border:0;border-top:5px solid var(--a);border-radius:14px;padding:24px;width:min(560px,94vw)}dialog::backdrop{background:#0e1c2eaa}dialog label{display:block;margin-bottom:10px;font-weight:700}dialog input,dialog select{width:100%}
+.ln{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;border-bottom:1px solid var(--line);padding:8px 0}.ln *{min-width:0;width:100%}dialog{max-height:92vh}
+@media print{header,.bar,td button{display:none!important}.wrap{max-height:none}}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:14px}
+.bar{align-items:center}.bar label{font-weight:700;font-size:13px}.bar input{flex:0 1 280px}
+.count{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 18px;margin-bottom:14px}.count b{color:var(--a);font-size:17px}.pg{display:flex;gap:8px;align-items:center}.pg button,.pg select{padding:3px 10px}
+@media print{.top button,.acts,.count{display:none!important}}
+.inv{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:16px;align-items:start}.side{background:#e9f2ed;border:1px solid var(--line);border-radius:14px;padding:16px}.side h3{margin:6px 0 10px;font-size:14px;border-bottom:1px solid var(--line)}
+.side label{display:block;font-weight:700;font-size:13px;margin-bottom:8px}.side input,.side select,.side>button{width:100%}.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.inv th{background:#efe9da;color:var(--ink)}.tots{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:12px 0}.tots div{border:1px solid var(--line);padding:6px}.tots small{display:block}.tots div:last-child{grid-column:1/-1;background:#2f7a5a;color:#fff}
+#prn{display:none}@media print{body:has(#prn) #app,body:has(#prn) dialog{display:none!important}#prn{display:block;padding:20px}#prn th{background:#eee;color:#000}}
+@media(max-width:1000px){.inv{grid-template-columns:1fr}}
+@media print{#tg{display:none}}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}.quick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:14px}.quick i{width:42px;height:42px;border-radius:12px;background:var(--p);color:var(--a2);display:grid;place-items:center;font-size:17px}.quick button:hover{border-color:var(--a);background:var(--s2)}
+.two.wide{grid-template-columns:2fr 1fr}.cv{position:relative;height:280px}.box h3 select{float:left;font-size:12px;padding:2px 8px}.box .wrap{border:0}
+@media(max-width:1000px){.two.wide{grid-template-columns:1fr}}
+.hello{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}.hello>div:first-child{margin-left:auto}.hello h1{margin:0;font-size:23px}.hello p{margin:0;color:var(--mut)}.goal{width:180px;cursor:pointer}.goal small{display:flex;justify-content:space-between}
+.quick{display:flex;flex-wrap:wrap;margin-bottom:14px}.quick button{flex-direction:row;padding:6px 14px 6px 8px;border-radius:12px}.quick i{width:30px;height:30px;font-size:13px}
+.dash{display:grid;grid-template-columns:2fr 1.1fr 1.1fr;gap:12px;align-items:stretch}.dash>.box{margin:0;display:flex;flex-direction:column}.dash .cv{flex:1;min-height:340px}.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}.hd h3{margin:0}.hd small{color:var(--mut)}.hd a{cursor:pointer;color:var(--a);font-weight:700;font-size:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;padding:2px}.seg button{border:0;padding:2px 10px;font-size:12px;white-space:nowrap}.seg button.on{background:var(--p);color:#fff}
+.li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.li small{display:block;color:var(--mut)}.empty{color:var(--mut);text-align:center}
+@media(max-width:1200px){.dash{grid-template-columns:1fr 1fr}.dash>.box:first-child{grid-column:1/-1}}@media(max-width:700px){.dash{grid-template-columns:1fr}.tb #gs{width:100%}.tb{flex-wrap:wrap}}
+.acc{cursor:pointer}.acc:hover{border-color:var(--a)}
+#lg{position:fixed;left:14px;bottom:14px;z-index:30;box-shadow:0 2px 10px #0003}
+@media print{#lg{display:none}}
+#pg button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}#pg b{color:var(--a)}
+.jl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin:6px 0}
+
+html[dir=ltr] th,html[dir=ltr] td{text-align:left}
+.form{padding:34px;width:min(380px,92%);text-align:center}.form input,.form button{width:100%;margin-top:12px}.form h1{margin:0}.err{color:var(--danger)}#login{min-height:100vh;display:grid;place-items:center}
+#tg{position:fixed;bottom:16px;inset-inline-start:16px;z-index:1002;width:40px;height:40px;padding:0;border-radius:50%;background:var(--primary);color:#fff}</style>
+<link rel="stylesheet" href="sidebar.css"><link rel="stylesheet" href="bridge.css"></head><body>
+<div id="login" hidden><div class="form"><h1>MGCHEM</h1><p>نظام إدارة المصنع</p><input id="nn" type="text" placeholder="الاسم" hidden><input id="em" type="email" placeholder="البريد الإلكتروني" dir="ltr"><input id="pw" type="password" placeholder="كلمة المرور" dir="ltr"><button class="p" id="go">دخول</button><button type="button" id="sw">إنشاء حساب جديد</button><p class="err" id="le"></p></div></div>
+<div id="app" hidden><nav class="sidebar" id="nav"></nav><button id="tg" title="طي القائمة" aria-label="طي القائمة">&#8250;</button><main id="main" class="rlx-pushed"></main></div>
+<dialog id="dlg"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="parse.js"></script><script src="lang.js"></script><script src="app.js"></script></body></html>

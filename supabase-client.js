@@ -1188,3 +1188,41 @@ patchRow=async function(t,id,p){if(t!=='employees')return mgPatch(t,id,p);var db
   var cur=mgDone(await db('registers').select('data').eq('id',id).single());
   var u={data:mgEmpData(p,cur.data)};if(p.deleted_at)u.deleted_at=p.deleted_at;
   mgDone(await db('registers').update(u).eq('id',id).select().single());return true};
+
+// ===== لوحة تحكم ROLLEX على بيانات MGCHEM (المبالغ بالليرة حسب سعر كل فاتورة) =====
+function redirectToLogin(){clearSession();location.replace('login.html')}
+async function logout(){try{await getSupabaseClient().auth.signOut()}catch(e){}redirectToLogin()}
+var mgCache={};function mgC(t){return mgCache[t]||(mgCache[t]=mgAll(t))}
+function mgNames(l){var o={};l.forEach(function(x){o[x.id]=x.name});return o}
+async function mgDash(path){
+  var t=path.split('/rest/v1/')[1].split('?')[0],tl=function(v,n){return Number(n||0)*Number(v.rate||1)};
+  if(t==='clients'||t==='suppliers')return mgC(t);
+  if(t==='client_transactions')return[];
+  var a=await Promise.all(['sales','purchases','clients','suppliers'].map(mgC)),S=a[0],P=a[1],C=mgNames(a[2]),U=mgNames(a[3]);
+  if(t==='sales_invoices')return S.map(function(v){return{client_id:v.client_id,client_name:C[v.client_id],invoice_date:v.invoice_date,total_amount:tl(v,v.total),delivery_fee:0}});
+  if(t==='purchase_invoices')return P.map(function(v){return{supplier_id:v.supplier_id,invoice_date:v.invoice_date,total_amount:tl(v,v.total)}});
+  if(t==='return_invoices'){var R={};S.forEach(function(v){R[v.id]=v});return(await mgC('returns')).filter(function(r){return r.kind==='sales'}).map(function(r){return{client_id:r.party_id,client_name:C[r.party_id],return_date:r.return_date,total_return_value:tl(R[r.invoice_id]||{},r.total)}})}
+  if(t==='materials')return(await mgC('items')).filter(function(i){return i.item_type==='raw'||i.item_type==='packaging'});
+  if(t==='raw_material_movements')return(await mgC('stock_movements')).map(function(m){return{material_id:m.item_id,type:m.move_type==='out'?'منصرف':'وارد',quantity:m.quantity}});
+  if(t==='treasury_transactions'){
+    var row=function(date,amount,tab,name,note){return{date:date,amount:amount,general_tab:tab,private_tab:name,description:note}};
+    var out=(await mgC('cash_moves')).filter(function(m){return!m.sale_id&&!m.purchase_id&&!m.transfer_id}).map(function(m){
+      var v=tl(m,m.amount)*(m.direction==='in'?1:-1);
+      if(m.client_id)return row(m.move_date,v,v>0?'تحصيلات_العملاء':'رد_تحصيل-عميل',C[m.client_id],m.note);
+      if(m.supplier_id)return row(m.move_date,v,'مدفوعات_الموردين',U[m.supplier_id],m.note);
+      return row(m.move_date,v,(v<0?'مصاريف ':'إيراد ')+(m.category||''),'',m.note)});
+    S.forEach(function(v){if(v.paid>0)out.push(row(v.invoice_date,tl(v,v.paid),'تحصيلات_العملاء',C[v.client_id],'تحصيل فاتورة '+v.invoice_no))});
+    P.forEach(function(v){if(v.paid>0)out.push(row(v.invoice_date,-tl(v,v.paid),'مدفوعات_الموردين',U[v.supplier_id],'سداد فاتورة '+v.invoice_no))});
+    return out}
+  return[];
+}
+var mgRpc=callRpc;
+callRpc=async function(name,args){if(name!=='rlx_sales_mix')return mgRpc(name,args);
+  var S=await mgC('sales'),I=mgNames(await mgC('items')),C=mgNames(await mgC('clients')),from=new Date();from.setMonth(from.getMonth()-((args&&args.p_months)||1)+1,1);
+  var f=from.toLocaleDateString('en-CA'),P={},K={};
+  S.filter(function(v){return v.invoice_date>=f}).forEach(function(v){var r=Number(v.rate||1);K[C[v.client_id]]=(K[C[v.client_id]]||0)+v.total*r;(v.lines||[]).forEach(function(l){P[I[l.item_id]]=(P[I[l.item_id]]||0)+l.quantity*l.price*r})});
+  var g=function(o){var l=Object.keys(o).map(function(n){return{name:n,value:o[n]}}).sort(function(x,y){return y.value-x.value});return{total:l.reduce(function(s,x){return s+x.value},0),items:l.slice(0,(args&&args.p_top)||5)}};
+  return{products:g(P),clients:g(K)}};
+// روابط صفحات لم تُنقل بعد تفتح شاشة MGCHEM المقابلة
+var MG_LINK={'add-invoice':'newsale',returns:'sales','returns-list':'sales','purchases':'purchases','purchase-returns':'purchases',treasuries:'treasury','production-orders':'production',attendance:'payroll'};
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var m=/^([\w-]+)\.html/.exec(a.getAttribute('href'));if(m&&MG_LINK[m[1]]){e.preventDefault();location.href='app.html#'+MG_LINK[m[1]]}},true);

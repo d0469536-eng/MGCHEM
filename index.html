@@ -1,57 +1,2496 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MGCHEM</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet"><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-<link rel="stylesheet" href="theme.css"><style>
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 Cairo,Tahoma,sans-serif}
-button,input,select{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
-button{cursor:pointer;font-weight:700}button.p{background:var(--p);border-color:var(--p);color:#fff}button.g{background:var(--a);border-color:var(--a);color:#fff}
-:focus-visible{outline:3px solid var(--a2)}[hidden]{display:none!important}
-main{flex:1;min-width:0;padding:0 26px 30px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
-.kpi.dark{background:var(--p);color:#fff}.kpi.dark small{color:var(--a2)}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}.box h3{margin:0 0 10px;font-size:15px;color:var(--p)}
-.row{display:grid;grid-template-columns:150px 1fr 100px;gap:10px;align-items:center;margin:8px 0}.row span:last-child{text-align:left;font-weight:700}.meter{height:10px;background:var(--bg);border-radius:6px;overflow:hidden}.meter u{display:block;height:100%;background:var(--a)}
-.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.bar input{flex:1;min-width:180px}
-.wrap{overflow:auto;max-height:68vh;background:var(--card);border:1px solid var(--line);border-radius:14px}
-table{width:100%;border-collapse:collapse}th,td{padding:9px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{position:sticky;top:0;background:var(--p);color:#fff;font-size:13px}
-tr:nth-child(even) td{background:var(--s2)}tr:hover td{background:#f2ead8}tr.est td:first-child{box-shadow:inset -4px 0 #d99a00}td small{display:block;color:var(--mut);direction:ltr;text-align:right}td button{padding:3px 10px;font-size:13px}
-.legend{color:var(--mut);font-size:13px;margin:0 2px 8px}.legend i{display:inline-block;width:4px;height:12px;background:#d99a00;margin-left:6px}
-dialog{border:0;border-top:5px solid var(--a);border-radius:14px;padding:24px;width:min(560px,94vw)}dialog::backdrop{background:#0e1c2eaa}dialog label{display:block;margin-bottom:10px;font-weight:700}dialog input,dialog select{width:100%}
-.ln{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;border-bottom:1px solid var(--line);padding:8px 0}.ln *{min-width:0;width:100%}dialog{max-height:92vh}
-@media print{header,.bar,td button{display:none!important}.wrap{max-height:none}}
-.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:14px}
-.bar{align-items:center}.bar label{font-weight:700;font-size:13px}.bar input{flex:0 1 280px}
-.count{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 18px;margin-bottom:14px}.count b{color:var(--a);font-size:17px}.pg{display:flex;gap:8px;align-items:center}.pg button,.pg select{padding:3px 10px}
-@media print{.top button,.acts,.count{display:none!important}}
-.inv{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:16px;align-items:start}.side{background:#e9f2ed;border:1px solid var(--line);border-radius:14px;padding:16px}.side h3{margin:6px 0 10px;font-size:14px;border-bottom:1px solid var(--line)}
-.side label{display:block;font-weight:700;font-size:13px;margin-bottom:8px}.side input,.side select,.side>button{width:100%}.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-.inv th{background:#efe9da;color:var(--ink)}.tots{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:12px 0}.tots div{border:1px solid var(--line);padding:6px}.tots small{display:block}.tots div:last-child{grid-column:1/-1;background:#2f7a5a;color:#fff}
-#prn{display:none}@media print{body:has(#prn) #app,body:has(#prn) dialog{display:none!important}#prn{display:block;padding:20px}#prn th{background:#eee;color:#000}}
-@media(max-width:1000px){.inv{grid-template-columns:1fr}}
-@media print{#tg{display:none}}
-.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}.quick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:14px}.quick i{width:42px;height:42px;border-radius:12px;background:var(--p);color:var(--a2);display:grid;place-items:center;font-size:17px}.quick button:hover{border-color:var(--a);background:var(--s2)}
-.two.wide{grid-template-columns:2fr 1fr}.cv{position:relative;height:280px}.box h3 select{float:left;font-size:12px;padding:2px 8px}.box .wrap{border:0}
-@media(max-width:1000px){.two.wide{grid-template-columns:1fr}}
-.hello{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}.hello>div:first-child{margin-left:auto}.hello h1{margin:0;font-size:23px}.hello p{margin:0;color:var(--mut)}.goal{width:180px;cursor:pointer}.goal small{display:flex;justify-content:space-between}
-.quick{display:flex;flex-wrap:wrap;margin-bottom:14px}.quick button{flex-direction:row;padding:6px 14px 6px 8px;border-radius:12px}.quick i{width:30px;height:30px;font-size:13px}
-.dash{display:grid;grid-template-columns:2fr 1.1fr 1.1fr;gap:12px;align-items:stretch}.dash>.box{margin:0;display:flex;flex-direction:column}.dash .cv{flex:1;min-height:340px}.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}.hd h3{margin:0}.hd small{color:var(--mut)}.hd a{cursor:pointer;color:var(--a);font-weight:700;font-size:12px}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;padding:2px}.seg button{border:0;padding:2px 10px;font-size:12px;white-space:nowrap}.seg button.on{background:var(--p);color:#fff}
-.li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.li small{display:block;color:var(--mut)}.empty{color:var(--mut);text-align:center}
-@media(max-width:1200px){.dash{grid-template-columns:1fr 1fr}.dash>.box:first-child{grid-column:1/-1}}@media(max-width:700px){.dash{grid-template-columns:1fr}.tb #gs{width:100%}.tb{flex-wrap:wrap}}
-.acc{cursor:pointer}.acc:hover{border-color:var(--a)}
-#lg{position:fixed;left:14px;bottom:14px;z-index:30;box-shadow:0 2px 10px #0003}
-@media print{#lg{display:none}}
-#pg button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}#pg b{color:var(--a)}
-.jl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin:6px 0}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script>if(/(^#|&)type=recovery(&|$)/.test(location.hash))location.replace('reset-password.html'+location.hash);</script>
+    <meta charset="utf-8">
+<script src="latin-digits.js"></script>
+<meta name="theme-color" content="#0e1c2e">
 
-html[dir=ltr] th,html[dir=ltr] td{text-align:left}
-.form{padding:34px;width:min(380px,92%);text-align:center}.form input,.form button{width:100%;margin-top:12px}.form h1{margin:0}.err{color:var(--danger)}#login{min-height:100vh;display:grid;place-items:center}
-#tg{position:fixed;bottom:16px;inset-inline-start:16px;z-index:1002;width:40px;height:40px;padding:0;border-radius:50%;background:var(--primary);color:#fff}</style>
-<link rel="stylesheet" href="sidebar.css"><link rel="stylesheet" href="bridge.css"></head><body>
-<div id="login" hidden><div class="form"><h1>MGCHEM</h1><p>نظام إدارة المصنع</p><input id="nn" type="text" placeholder="الاسم" hidden><input id="em" type="email" placeholder="البريد الإلكتروني" dir="ltr"><input id="pw" type="password" placeholder="كلمة المرور" dir="ltr"><button class="p" id="go">دخول</button><button type="button" id="sw">إنشاء حساب جديد</button><p class="err" id="le"></p></div></div>
-<div id="app" hidden><nav class="sidebar" id="nav"></nav><button id="tg" title="طي القائمة" aria-label="طي القائمة">&#8250;</button><main id="main" class="rlx-pushed"></main></div>
-<dialog id="dlg"></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="parse.js"></script><script src="lang.js"></script><script src="app.js"></script></body></html>
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MGCHEM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>الرئيسية · نظام إدارة المصنع — MGCHEM</title>
+
+    <!-- ==========================================================
+         ✅ حارس دخول فوري (Auth Guard) — أول سطر في <head>
+         ==========================================================
+         بيفحص وجود جلسة محليًا (بدون أي طلب شبكة) قبل ما المتصفح
+         يبدأ حتى في رسم جسم الصفحة. لو مفيش توكن، تحويل فوري
+         لصفحة الدخول من غير ما يظهر أي جزء من الداشبورد أبدًا
+         (كان بيحصل قبل كده "ومضة" من محتوى الصفحة الرئيسية قبل
+         الطرد، وده تسريب بصري لمحتوى محمي). -->
+    <script>
+        (function () {
+            try {
+                var raw = localStorage.getItem('mgchem_session') || sessionStorage.getItem('mgchem_session');
+                var hasToken = false;
+                if (raw) {
+                    var parsed = JSON.parse(raw);
+                    hasToken = !!(parsed && parsed.access_token);
+                }
+                if (!hasToken) {
+                    window.location.replace('login.html');
+                }
+            } catch (e) {
+                window.location.replace('login.html');
+            }
+        })();
+    </script>
+
+    <link rel="shortcut icon" href="#">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+
+        <link rel="stylesheet" href="theme.css">
+
+<style>
+        /* ========================================================== */
+        /* ROOT VARIABLES */
+        /* ========================================================== */
+        
+
+        /* ========================================================== */
+        /* RESET & BASE */
+        /* ========================================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', system-ui, sans-serif;
+            background: var(--canvas);
+            color: var(--ink);
+            direction: rtl;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0; pointer-events: none; z-index: 2000;
+            opacity: 0.025; mix-blend-mode: multiply;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; }
+        a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--ink-4); border-radius: 10px; }
+
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+            .stroke-draw { stroke-dashoffset: 0 !important; }
+        }
+
+        /* ========================================================== */
+        /* SKELETON LOADING */
+        /* ========================================================== */
+        .skeleton {
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--r-sm);
+            min-height: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skeleton-text {
+            height: 14px;
+            margin-bottom: 6px;
+            border-radius: 4px;
+        }
+
+        .skeleton-title {
+            height: 24px;
+            width: 60%;
+            margin-bottom: 10px;
+            border-radius: 6px;
+        }
+
+        .skeleton-number {
+            height: 32px;
+            width: 70%;
+            border-radius: 6px;
+            margin-top: 4px;
+        }
+
+        .skeleton-bar {
+            height: 8px;
+            width: 100%;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+
+        .skeleton-spark {
+            height: 40px;
+            width: 100%;
+            border-radius: 6px;
+            margin-top: 8px;
+        }
+
+        .skeleton-chip {
+            height: 16px;
+            width: 40px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .skeleton-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .skeleton-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+        }
+
+        .skeleton-row .skeleton-text {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .skeleton-row .skeleton-text-small {
+            width: 60px;
+            height: 12px;
+            border-radius: 4px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* ========================================================== */
+        /* SIDEBAR */
+        /* ========================================================== */
+        .sidebar-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(33,29,26,0.4);
+            z-index: 999; opacity: 0; transition: opacity .25s ease;
+            pointer-events: none;
+        }
+        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .sidebar {
+            position: fixed; top: 0; right: 0;
+            width: var(--sidebar-w); height: 100vh;
+            background: var(--primary);
+            border-left: 1px solid rgba(255,255,255,0.05);
+            z-index: 1000;
+            display: flex; flex-direction: column; overflow-y: auto;
+            transition: right .35s var(--ease);
+        }
+        .sidebar.collapsed { right: calc(-1 * var(--sidebar-w)); }
+        .sidebar::-webkit-scrollbar { width: 3px; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 10px; }
+
+        .sidebar .brand {
+            padding: 24px 22px 20px;
+            display: flex; align-items: center; gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            background: linear-gradient(180deg, rgba(156,122,60,0.07), transparent 70%);
+        }
+        .sidebar .brand .mark {
+            width: 34px; height: 34px; border-radius: 9px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            background: var(--accent);
+            position: relative;
+        }
+        .sidebar .brand .mark svg { width: 17px; height: 17px; }
+        .sidebar .brand .mark::after {
+            content: ''; position: absolute; bottom: -3px; left: -3px;
+            width: 9px; height: 9px; border-radius: 50%;
+            background: var(--accent-light); border: 2px solid var(--primary);
+        }
+        .sidebar .brand .text { font-weight: 800; font-size: 0.88rem; color: var(--text-inverse); line-height: 1.3; }
+        .sidebar .brand .text span { display: block; font-size: 0.6rem; font-weight: 600; color: rgba(255,255,255,0.35); margin-top: 2px; }
+
+        .sidebar .menu { flex: 1; padding: 14px 12px; }
+        .sidebar .menu .label {
+            font-size: 0.6rem; color: rgba(255,255,255,0.22);
+            text-transform: uppercase; letter-spacing: 1px;
+            padding: 16px 10px 6px; font-weight: 700;
+        }
+        .sidebar .menu .label:first-child { padding-top: 4px; }
+
+        .sidebar .menu .item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px; border-radius: var(--r-sm);
+            color: rgba(255,255,255,0.55); font-weight: 600; font-size: 0.82rem;
+            transition: background .15s ease, color .15s ease;
+            cursor: pointer; margin-bottom: 2px; position: relative;
+            border-inline-end: 3px solid transparent;
+        }
+        .sidebar .menu .item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+        .sidebar .menu .item.active {
+            background: rgba(156,122,60,0.14); color: var(--text-inverse);
+            box-shadow: none;
+            border-inline-end: 3px solid var(--swatch, var(--accent));
+        }
+        .sidebar .menu .item i { width: 16px; text-align: center; font-size: 0.86rem; opacity: 0.85; }
+        .sidebar .menu .item .chip {
+            width: 7px; height: 7px; border-radius: 2px; flex-shrink: 0; background: var(--swatch, rgba(255,255,255,0.3));
+        }
+        .sidebar .menu .item .badge {
+            margin-right: auto; font-size: 0.58rem; font-weight: 700;
+            padding: 1px 8px; border-radius: 4px;
+            background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.55);
+        }
+        .sidebar .menu .item.active .badge { background: var(--swatch, var(--accent)); color: #fff; }
+
+        .sidebar .footer {
+            padding: 14px 18px 20px;
+            border-top: 1px solid rgba(255,255,255,0.07);
+        }
+        .sidebar .footer .user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar .footer .user .avatar {
+            width: 33px;
+            height: 33px;
+            border-radius: var(--r-sm);
+            background: var(--accent);
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        .sidebar .footer .user .info .name {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-inverse);
+        }
+        .sidebar .footer .user .info .role {
+            font-size: 0.62rem;
+            color: rgba(255,255,255,0.35);
+            margin-top: 1px;
+        }
+        .sidebar .footer .logout {
+            margin-right: auto;
+            width: 28px;
+            height: 28px;
+            border-radius: var(--r-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255,255,255,0.35);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: .15s;
+            cursor: pointer;
+            background: transparent;
+        }
+        .sidebar .footer .logout:hover {
+            color: #e8a09a;
+            border-color: var(--oxide);
+            background: rgba(173,63,57,0.14);
+        }
+
+        /* ========================================================== */
+        /* MAIN LAYOUT */
+        /* ========================================================== */
+        .main {
+            margin-right: var(--sidebar-w);
+            min-height: 100vh;
+            transition: margin-right .35s var(--ease);
+        }
+        .main.expanded { margin-right: 0; }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: var(--header-h);
+            padding: 0 30px;
+            background: rgba(243,241,235,0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header .left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .header .hamburger {
+            display: flex;
+            width: 34px;
+            height: 34px;
+            border-radius: var(--r-sm);
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink-2);
+            cursor: pointer;
+            transition: .15s;
+        }
+        .header .hamburger:hover {
+            border-color: var(--ink-3);
+            color: var(--ink);
+        }
+        .header .breadcrumb {
+            font-size: 0.79rem;
+            color: var(--ink-3);
+        }
+        .header .breadcrumb b {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .header .search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 50px;
+            padding: 8px 15px;
+            width: 260px;
+            color: var(--ink-3);
+        }
+        .header .search:focus-within { border-color: var(--accent); }
+        .header .search i { font-size: 0.76rem; }
+        .header .search input {
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 0.79rem;
+            width: 100%;
+        }
+        .header .search input::placeholder { color: var(--ink-3); }
+
+        .header .right {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .header .right .notif {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink-2);
+            cursor: pointer;
+            transition: .15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+        .header .right .notif:hover {
+            border-color: var(--ink-3);
+            color: var(--ink);
+        }
+        .header .right .notif .dot {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--oxide);
+            border: 2px solid var(--surface);
+        }
+        .header .right .profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 3px 12px 3px 5px;
+            border-radius: 50px;
+            border: 1px solid var(--line);
+            cursor: pointer;
+            transition: .15s;
+            background: var(--surface);
+        }
+        .header .right .profile:hover { border-color: var(--ink-3); }
+        .header .right .profile .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.7rem;
+        }
+        .header .right .profile .name {
+            font-size: 0.77rem;
+            font-weight: 700;
+        }
+        .header .right .profile .name small {
+            display: block;
+            font-size: 0.58rem;
+            font-weight: 500;
+            color: var(--ink-3);
+        }
+        .header .right .profile i {
+            font-size: 0.6rem;
+            color: var(--ink-3);
+        }
+
+        .dash {
+            padding: 26px 30px 44px;
+            max-width: 1500px;
+        }
+
+        /* ========================================================== */
+        /* HERO SECTION */
+        /* ========================================================== */
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+            padding: 8px 6px 26px;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+        }
+        .hero .copy { flex: 1; min-width: 260px; }
+        .hero .eyebrow {
+            font-size: 0.68rem;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--accent-dark);
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .hero .copy h1 {
+            font-weight: 900;
+            font-size: 1.85rem;
+            color: var(--ink);
+            letter-spacing: -0.2px;
+            line-height: 1.2;
+            position: relative;
+            display: inline-block;
+        }
+        .hero .copy p {
+            color: var(--ink-2);
+            font-size: 0.87rem;
+            margin-top: 10px;
+            max-width: 38ch;
+        }
+
+        .hero .goal-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+        .hero .cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 24px;
+            border-radius: 50px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.82rem;
+            transition: transform .2s var(--ease), background .2s ease;
+        }
+        .hero .cta:hover {
+            transform: translateY(-2px);
+            background: var(--primary-light);
+        }
+        .hero .goal { min-width: 200px; }
+        .hero .goal .g-top {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--ink-3);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .hero .goal .g-top b {
+            color: var(--ink);
+            font-family: var(--display);
+            font-weight: 700;
+        }
+        .hero .goal .g-bar {
+            position: relative;
+            height: 8px;
+            border-radius: 5px;
+            background: var(--ink-4);
+            width: 220px;
+            overflow: visible;
+        }
+        .hero .goal .g-bar .fill {
+            position: absolute;
+            inset: 0;
+            width: 0%;
+            border-radius: 5px;
+            background: var(--accent);
+            transition: width 1.3s var(--ease) .3s;
+        }
+        .hero .goal .g-bar .drip {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            border-radius: 50% 50% 50% 4px;
+            background: var(--accent);
+            transform: translateY(-50%) rotate(45deg);
+            right: 0;
+            transition: right 1.3s var(--ease) .3s;
+        }
+        .hero .goal .goal-details {
+            font-size: 0.6rem;
+            color: var(--ink-3);
+            margin-top: 4px;
+            text-align: center;
+        }
+
+        .swatch-fan {
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-end;
+            padding-inline-end: 18px;
+            flex-shrink: 0;
+        }
+        .swatch-fan .chip {
+            width: 108px;
+            height: 168px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 13px 13px 7px 7px;
+            box-shadow: 0 12px 26px -10px rgba(33,29,26,0.22);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+            position: relative;
+            cursor: default;
+        }
+        .swatch-fan .chip:not(:first-child) { margin-inline-start: -34px; }
+        .swatch-fan .chip .sw { flex: 1; }
+        .swatch-fan .chip .lbl {
+            padding: 8px 8px 10px;
+            text-align: center;
+            background: var(--surface);
+        }
+        .swatch-fan .chip .lbl .pct {
+            display: block;
+            font-family: var(--display);
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+        .swatch-fan .chip .lbl .nm {
+            display: block;
+            font-size: 0.58rem;
+            color: var(--ink-2);
+            margin-top: 2px;
+            font-weight: 600;
+        }
+        .swatch-fan .chip:hover {
+            transform: translateY(-14px) scale(1.05) rotate(0deg) !important;
+            box-shadow: 0 20px 36px -10px rgba(33,29,26,0.3);
+            z-index: 20 !important;
+        }
+
+        .swatch-fan .chip.c1 { transform: rotate(-19deg) translateY(18px); z-index: 1; }
+        .swatch-fan .chip.c2 { transform: rotate(-7deg) translateY(6px); z-index: 2; }
+        .swatch-fan .chip.c3 { transform: rotate(11deg) translateY(10px); z-index: 3; }
+        .swatch-fan .chip.c4 {
+            transform: rotate(1deg) translateY(-10px);
+            z-index: 4;
+            width: 116px;
+            height: 184px;
+            box-shadow: 0 18px 34px -10px rgba(33,29,26,0.28);
+        }
+
+        /* ========================================================== */
+        /* STAT CARDS - 7 بطاقات */
+        /* ========================================================== */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--r-md);
+            padding: 0;
+            overflow: hidden;
+            transition: transform .2s var(--ease), box-shadow .2s ease;
+            min-height: 120px;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px -10px rgba(33,29,26,0.2);
+        }
+        .stat-card .bar {
+            height: 3px;
+            background: var(--swatch, var(--ink));
+        }
+        .stat-card .body { padding: 17px 18px 15px; }
+        .stat-card .label {
+            font-size: 0.71rem;
+            color: var(--ink-3);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .stat-card .label i {
+            font-size: 0.72rem;
+            color: var(--swatch, var(--ink-3));
+            width: 13px;
+            text-align: center;
+        }
+        .stat-card .number {
+            font-family: var(--display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 9px;
+            letter-spacing: -0.2px;
+            color: var(--ink);
+            transition: opacity 0.3s ease;
+        }
+        .stat-card .number.loading {
+            opacity: 0;
+        }
+        .stat-card .spark-wrap {
+            width: 100%;
+            height: 40px;
+            margin-top: 12px;
+            position: relative;
+        }
+        .stat-card .foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--line-soft);
+        }
+        .stat-card .change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+        .stat-card .change.up   { color: var(--viridian); }
+        .stat-card .change.down { color: var(--oxide); }
+        .stat-card .foot .period {
+            font-size: 0.64rem;
+            color: var(--ink-3);
+            font-weight: 500;
+        }
+
+        /* Skeleton داخل بطاقات الإحصائيات */
+        .stat-card .skeleton-number {
+            height: 32px;
+            width: 70%;
+            border-radius: 6px;
+            margin-top: 4px;
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        .stat-card .skeleton-spark {
+            height: 40px;
+            width: 100%;
+            border-radius: 6px;
+            margin-top: 8px;
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        /* ========================================================== */
+        /* PANEL & CHART */
+        /* ========================================================== */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--r-lg);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .panel .p-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .panel .p-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--ink);
+        }
+        .panel .p-sub {
+            font-size: 0.73rem;
+            color: var(--ink-3);
+            margin-top: 3px;
+        }
+        .panel .tabs {
+            display: flex;
+            gap: 2px;
+            background: var(--surface-2);
+            padding: 2px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+        }
+        .panel .tabs button {
+            border: none;
+            background: none;
+            color: var(--ink-3);
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 5px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: .15s;
+        }
+        .panel .tabs button.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        .chart-canvas-wrap {
+            position: relative;
+            height: 250px;
+            min-height: 200px;
+        }
+
+        /* Skeleton للرسم البياني */
+        .chart-skeleton {
+            width: 100%;
+            height: 100%;
+            min-height: 200px;
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--r-sm);
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 20px 10px 30px;
+            position: relative;
+        }
+
+        .chart-skeleton .bar {
+            width: 6%;
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px 4px 0 0;
+            min-height: 20px;
+            transition: height 0.5s ease;
+        }
+
+        .chart-skeleton .bar:nth-child(1) { height: 40%; }
+        .chart-skeleton .bar:nth-child(2) { height: 65%; }
+        .chart-skeleton .bar:nth-child(3) { height: 35%; }
+        .chart-skeleton .bar:nth-child(4) { height: 80%; }
+        .chart-skeleton .bar:nth-child(5) { height: 55%; }
+        .chart-skeleton .bar:nth-child(6) { height: 70%; }
+        .chart-skeleton .bar:nth-child(7) { height: 45%; }
+        .chart-skeleton .bar:nth-child(8) { height: 90%; }
+        .chart-skeleton .bar:nth-child(9) { height: 60%; }
+        .chart-skeleton .bar:nth-child(10) { height: 75%; }
+        .chart-skeleton .bar:nth-child(11) { height: 50%; }
+        .chart-skeleton .bar:nth-child(12) { height: 85%; }
+
+        /* Skeleton للأسطورة */
+        .legend-skeleton {
+            display: flex;
+            gap: 22px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line-soft);
+        }
+        .legend-skeleton .li {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .legend-skeleton .li .sw {
+            width: 9px;
+            height: 9px;
+            border-radius: 2px;
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        .legend-skeleton .li .text {
+            width: 50px;
+            height: 12px;
+            border-radius: 4px;
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        .legend-row {
+            display: flex;
+            gap: 22px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line-soft);
+        }
+        .legend-row .li {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.74rem;
+            color: var(--ink-2);
+            font-weight: 600;
+        }
+        .legend-row .li .sw {
+            width: 9px;
+            height: 9px;
+            border-radius: 2px;
+        }
+
+        /* ========================================================== */
+        /* LOWER GRID */
+        /* ========================================================== */
+        .lower-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 16px;
+        }
+
+        .activity .head, .toplist .head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .activity .head h3, .toplist .head h3 {
+            font-size: 0.87rem;
+            font-weight: 800;
+            color: var(--ink);
+        }
+        .activity .head a, .toplist .head a {
+            font-size: 0.72rem;
+            color: var(--ink-3);
+            font-weight: 700;
+            transition: .15s;
+        }
+        .activity .head a:hover, .toplist .head a:hover {
+            color: var(--accent-dark);
+        }
+
+        .activity .list {
+            display: flex;
+            flex-direction: column;
+            min-height: 200px;
+        }
+        .activity .list .item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 11px 2px;
+            border-bottom: 1px solid var(--line-soft);
+        }
+        .activity .list .item:last-child { border-bottom: none; }
+        .activity .list .item .dot-ind {
+            width: 7px;
+            height: 7px;
+            border-radius: 2px;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+        .activity .list .item .content { flex: 1; min-width: 0; }
+        .activity .list .item .content .text {
+            font-size: 0.8rem;
+            color: var(--ink-2);
+            line-height: 1.55;
+        }
+        .activity .list .item .content .text strong {
+            color: var(--ink);
+            font-weight: 700;
+        }
+        .activity .list .item .content .time {
+            font-size: 0.66rem;
+            color: var(--ink-3);
+            margin-top: 2px;
+        }
+
+        /* Skeleton للنشاطات */
+        .activity-skeleton .item-skeleton {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 11px 2px;
+            border-bottom: 1px solid var(--line-soft);
+        }
+        .activity-skeleton .item-skeleton:last-child { border-bottom: none; }
+        .activity-skeleton .item-skeleton .dot-skeleton {
+            width: 7px;
+            height: 7px;
+            border-radius: 2px;
+            margin-top: 6px;
+            flex-shrink: 0;
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        .activity-skeleton .item-skeleton .content-skeleton {
+            flex: 1;
+        }
+        .activity-skeleton .item-skeleton .content-skeleton .text-skeleton {
+            height: 14px;
+            width: 70%;
+            border-radius: 4px;
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            margin-bottom: 4px;
+        }
+        .activity-skeleton .item-skeleton .content-skeleton .time-skeleton {
+            height: 10px;
+            width: 40%;
+            border-radius: 4px;
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        .toplist .row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 2px;
+            border-bottom: 1px solid var(--line-soft);
+        }
+        .toplist .row:last-child { border-bottom: none; }
+        .toplist .row .rank {
+            width: 20px;
+            font-family: var(--display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--ink-3);
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .toplist .row:nth-child(1) .rank { color: var(--accent-dark); }
+        .toplist .row .info { flex: 1; min-width: 0; }
+        .toplist .row .info .n {
+            font-size: 0.79rem;
+            font-weight: 700;
+            color: var(--ink);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .toplist .row .info .bar-track {
+            height: 4px;
+            border-radius: 3px;
+            background: var(--line-soft);
+            margin-top: 6px;
+            overflow: hidden;
+        }
+        .toplist .row .info .bar-track span {
+            display: block;
+            height: 100%;
+            border-radius: 3px;
+            background: var(--accent);
+        }
+        .toplist .row .amt {
+            font-family: var(--display);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--ink);
+            flex-shrink: 0;
+        }
+
+        /* Skeleton لأفضل العملاء */
+        .toplist-skeleton .row-skeleton {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 2px;
+            border-bottom: 1px solid var(--line-soft);
+        }
+        .toplist-skeleton .row-skeleton:last-child { border-bottom: none; }
+        .toplist-skeleton .row-skeleton .rank-skeleton {
+            width: 20px;
+            height: 14px;
+            border-radius: 4px;
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        .toplist-skeleton .row-skeleton .info-skeleton {
+            flex: 1;
+        }
+        .toplist-skeleton .row-skeleton .info-skeleton .name-skeleton {
+            height: 14px;
+            width: 60%;
+            border-radius: 4px;
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            margin-bottom: 4px;
+        }
+        .toplist-skeleton .row-skeleton .info-skeleton .bar-skeleton {
+            height: 4px;
+            border-radius: 3px;
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        .toplist-skeleton .row-skeleton .amt-skeleton {
+            width: 50px;
+            height: 14px;
+            border-radius: 4px;
+            background: var(--skeleton-gradient);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        /* ========================================================== */
+        /* EMPTY STATE */
+        /* ========================================================== */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--ink-3);
+            font-size: 0.85rem;
+        }
+        .empty-state i {
+            font-size: 2rem;
+            color: var(--ink-4);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* ========================================================== */
+        /* ANIMATIONS */
+        /* ========================================================== */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(8px);
+            animation: fadeUp .55s var(--ease) forwards;
+        }
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .spark-wrap canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* ========================================================== */
+        /* RESPONSIVE */
+        /* ========================================================== */
+        @media (max-width: 1400px) {
+            .stats { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        @media (max-width: 1180px) {
+            .stats { grid-template-columns: repeat(3, 1fr); }
+            .header .search { display: none; }
+        }
+
+        @media (max-width: 992px) {
+            .lower-grid { grid-template-columns: 1fr; }
+            .hero { flex-direction: column; align-items: stretch; }
+            .swatch-fan { justify-content: center; padding-top: 10px; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { right: calc(-1 * var(--sidebar-w)); }
+            .sidebar.open { right: 0; }
+            .sidebar-overlay { display: block; }
+            .main { margin-right: 0 !important; }
+            .stats { grid-template-columns: 1fr 1fr; }
+            .dash { padding: 18px 16px 34px; }
+            .header { padding: 0 16px; }
+            .header .right .profile .name { display: none; }
+            .header .hamburger { width: 42px; height: 42px; font-size: 1rem; }
+            .hero .copy h1 { font-size: 1.5rem; }
+            .swatch-fan .chip { width: 84px; height: 130px; }
+            .swatch-fan .chip.c4 { width: 90px; height: 142px; }
+        }
+
+        @media (max-width: 480px) {
+            .stats { grid-template-columns: 1fr; }
+            .header .breadcrumb { display: none; }
+        }
+    
+        /* ============================================================
+           v3.51 — تظبيط تصميم الداشبورد (خطوط أكبر، تباين أعلى، شبكة منظمة، رسم دائري)
+           ============================================================ */
+        .stats { grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+        .stat-card.wide { grid-column: span 2; }
+        .stat-card { min-height: 150px; border: 1px solid #cfc9b8; }
+        .stat-card .body { padding: 18px 20px 16px; display: flex; flex-direction: column; height: 100%; }
+        .stat-card .label { font-size: 0.95rem; color: #3a362b; font-weight: 800; }
+        .stat-card .label i { font-size: 1rem; width: 18px; }
+        .stat-card .number { font-size: 2rem; font-weight: 900; color: #181712; margin-top: 8px; white-space: nowrap; letter-spacing: 0; }
+        .stat-card .number .unit { font-size: 1rem; font-weight: 700; color: #4a463c; margin-inline-start: 6px; }
+        .stat-card .spark-wrap { height: 46px; margin-top: 10px; }
+        .stat-card .foot { margin-top: auto; padding-top: 11px; border-top: 1px solid #e2dccb; }
+        .stat-card .foot .ctx { font-size: 0.88rem; color: #3a362b; font-weight: 700; }
+        @media (max-width: 1180px) { .stats { grid-template-columns: repeat(3, 1fr); } .stat-card.wide { grid-column: span 3; } }
+        @media (max-width: 760px)  { .stats { grid-template-columns: repeat(2, 1fr); } .stat-card.wide { grid-column: span 2; } .stat-card .number { font-size: 1.6rem; } }
+        @media (max-width: 440px)  { .stats { grid-template-columns: 1fr; } .stat-card.wide { grid-column: span 1; } }
+
+        .charts-row { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 16px; margin-bottom: 22px; align-items: stretch; }
+        .charts-row > .panel { margin-bottom: 0; }
+        .chart-panel { display: flex; flex-direction: column; }
+        .chart-panel .chart-canvas-wrap { flex: 1 1 auto; height: auto; min-height: 340px; }
+        @media (max-width: 1100px) { .charts-row { grid-template-columns: 1fr; } }
+
+        .panel .p-title { font-size: 1.2rem; font-weight: 900; color: #181712; }
+        .panel .p-sub { font-size: 0.9rem; color: #4a463c; font-weight: 600; margin-top: 2px; }
+        .panel .tabs button { font-size: 0.88rem; color: #3a362b; padding: 7px 16px; font-weight: 800; }
+        .panel .tabs button.active { color: #fff; }
+        .legend-row, .legend-row .li { font-size: 0.9rem; color: #181712; font-weight: 700; }
+
+        .donut-body { display: flex; flex-direction: column; align-items: center; gap: 18px; padding-top: 8px; }
+        .donut-wrap { position: relative; width: min(250px, 100%); aspect-ratio: 1 / 1; }
+        .donut-wrap canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+        .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+        .donut-center b { font-size: 1.5rem; font-weight: 900; color: #181712; line-height: 1.15; }
+        .donut-center small { font-size: 0.9rem; color: #4a463c; font-weight: 700; }
+        .mix-legend { list-style: none; width: 100%; display: flex; flex-direction: column; gap: 9px; margin: 0; padding: 0; }
+        .mix-legend li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 0.95rem; color: #181712; }
+        .mix-legend i { width: 14px; height: 14px; border-radius: 4px; display: block; }
+        .mix-legend .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
+        .mix-legend .pc { font-weight: 900; }
+        .mix-legend .vals { display: inline-flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+        .mix-legend .vals .pc { min-width: 40px; text-align: left; }
+        .mix-legend em { font-style: normal; color: #4a463c; font-weight: 600; font-size: 0.85rem; }
+        .mix-empty { padding: 56px 10px; text-align: center; color: #4a463c; font-weight: 800; font-size: 1rem; }
+
+        .lower-grid .panel .head h3 { font-size: 1.15rem; font-weight: 900; color: #181712; }
+        .lower-grid .panel .head a { font-size: 0.9rem; font-weight: 800; color: #6b4609; }
+        .toplist .row .n { font-size: 1rem; font-weight: 800; color: #181712; }
+        .toplist .row .amt { font-size: 1rem; font-weight: 900; color: #181712; }
+        .toplist .row .rank { font-size: 1rem; font-weight: 900; color: #6b4609; }
+        .activity .list * { color: #181712; }
+        .activity .list .time, .activity .list small { color: #4a463c; font-size: 0.85rem; }
+
+        .hero .eyebrow { font-size: 0.9rem; font-weight: 800; }
+        .hero p { font-size: 1.05rem; color: #3a362b; font-weight: 600; }
+        .goal .g-top { font-size: 0.95rem; font-weight: 800; color: #181712; }
+        .goal .goal-details { font-size: 0.88rem; font-weight: 700; color: #3a362b; }
+        .chip .lbl .pct { font-size: 1.15rem; font-weight: 900; }
+        .chip .lbl .nm { font-size: 0.72rem; color: #3a362b; font-weight: 700; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline: auto; }
+    
+        /* ============================================================
+           v3.52 — داشبورد مضغوط: كل الصفحة في شاشة واحدة (بدون تمرير قدر الإمكان)
+           للشاشات ≥1101px: هيرو في سطر + 7 كروت في صف + 3 أعمدة (الشهري | الدائري | أفضل العملاء فوق النشاط)
+           ============================================================ */
+        @media (min-width: 1101px) {
+            .dash {
+                display: grid;
+                grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.05fr) minmax(0, 1.05fr);
+                grid-template-rows: auto auto minmax(310px, 1fr);
+                gap: 12px;
+                padding: 10px 22px 14px;
+                max-width: 1700px;
+                min-height: calc(100vh - var(--header-h));
+            }
+
+            /* ---- الهيرو في سطر واحد ---- */
+            .hero { grid-column: 1 / -1; padding: 0; margin: 0; flex-wrap: nowrap; gap: 16px; }
+            .hero .copy { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "t g" "p g"; column-gap: 24px; align-items: center; }
+            .hero .eyebrow { display: none; }
+            .hero .copy h1 { grid-area: t; font-size: 1.45rem; margin: 0; }
+            .hero .copy p { grid-area: p; margin: 1px 0 0; font-size: 0.9rem; max-width: none; }
+            .hero .goal-row { grid-area: g; margin: 0; gap: 14px; flex-wrap: nowrap; }
+            .hero .goal { min-width: 0; }
+            .hero .goal .g-bar { width: 190px; }
+            .hero .cta { padding: 9px 20px; }
+            .swatch-fan { display: none; }
+
+            /* ---- 7 كروت في صف واحد ---- */
+            .stats { grid-column: 1 / -1; grid-template-columns: 1.55fr repeat(6, minmax(0, 1fr)); gap: 10px; margin: 0; }
+            .stat-card.wide { grid-column: auto; }
+            .stat-card { min-height: 0; }
+            .stat-card .body { padding: 9px 12px 8px; }
+            .stat-card .label { font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .stat-card .label i { font-size: 0.85rem; width: 15px; }
+            .stat-card .number { font-size: 1.45rem; margin-top: 3px; overflow: hidden; }
+            .stat-card .number .unit { font-size: 0.72rem; margin-inline-start: 4px; }
+            .stat-card .spark-wrap { display: none; }
+            .stat-card .foot { margin-top: 5px; padding-top: 5px; }
+            .stat-card .foot .ctx { font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+            /* ---- الصف الرئيسي: ثلاثة أعمدة تملأ باقي الشاشة ---- */
+            .charts-row { display: contents; }
+            .chart-panel { grid-column: 1; grid-row: 3; }
+            .donut-panel { grid-column: 2; grid-row: 3; }
+            .lower-grid { grid-column: 3; grid-row: 3; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+            .lower-grid .toplist { order: -1; }
+            .lower-grid .panel { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; margin-bottom: 0; }
+            .lower-grid .panel.toplist { flex: 1.75 1 0; }
+            .lower-grid .panel.activity { flex: 1 1 0; }
+
+            .panel { padding: 12px 14px; }
+            .panel .p-title { font-size: 1.05rem; }
+            .panel .p-sub { font-size: 0.78rem; margin-top: 0; }
+            .panel .tabs button { font-size: 0.8rem; padding: 5px 12px; }
+            .p-head { margin-bottom: 8px; }
+            .lower-grid .panel .head { margin-bottom: 6px; }
+            .lower-grid .panel .head h3 { font-size: 1.02rem; }
+            .lower-grid .panel .head a { font-size: 0.8rem; }
+
+            .chart-panel .chart-canvas-wrap { flex: 1 1 0; height: auto; min-height: 150px; }
+            #legendSection, .legend-row { margin-top: 6px; font-size: 0.82rem; }
+
+            .donut-panel { display: flex; flex-direction: column; min-height: 0; }
+            .donut-body { flex: 1 1 0; min-height: 0; overflow-y: auto; gap: 8px; padding-top: 2px; }
+            .donut-wrap { width: auto; height: clamp(120px, 22vh, 220px); }
+            .donut-center b { font-size: 1.2rem; }
+            .donut-center small { font-size: 0.75rem; }
+            .mix-legend { gap: 5px; }
+            .mix-legend li { font-size: 0.82rem; gap: 8px; }
+            .mix-legend i { width: 11px; height: 11px; }
+            .mix-legend em { font-size: 0.74rem; }
+            .mix-empty { padding: 30px 10px; }
+
+            #topClientsList, .activity .list { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+            .toplist .row { padding: 4px 2px; gap: 9px; }
+            .toplist .row .info .bar-track { margin-top: 3px; }
+            .toplist .row .n { font-size: 0.88rem; }
+            .toplist .row .amt { font-size: 0.88rem; }
+            .toplist .row .rank { font-size: 0.88rem; width: 16px; }
+            .activity .list .item { padding: 6px 2px; }
+            .activity .list .item .content .text { font-size: 0.82rem; line-height: 1.4; }
+            .empty-state { padding: 18px 10px; }
+            .empty-state i { font-size: 1.4rem; margin-bottom: 4px; }
+        }
+    </style>
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
+<style>
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.quick a{display:flex;align-items:center;gap:7px;padding:8px 13px;background:#fff;border:1px solid #e2ded2;border-radius:10px;font-weight:700;font-size:.85rem;color:#2b2820;text-decoration:none}
+.quick a:hover,.quick a:focus-visible{border-color:var(--c)} .quick i{color:var(--c)}
+.month-pick{display:flex;align-items:center;gap:8px;font-weight:700} .month-pick input{font:inherit;padding:6px 10px;border:1px solid #d9d4c6;border-radius:9px;background:#fff;color:#2b2820}
+#stock{overflow-y:auto;max-height:260px} .stock .srow{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #eee9dd;font-size:.83rem}
+@media (min-width:1101px){
+ .dash{grid-template-rows:auto auto auto minmax(380px,1fr)}
+ .quick{grid-column:1/-1;margin:0}
+ .stats{grid-template-columns:1.3fr repeat(4,minmax(0,1fr))}
+ .chart-panel,.donut-panel,.lower-grid{grid-row:4}
+ .lower-grid .panel.stock{flex:1 1 0} #stock{flex:1 1 0;min-height:0;max-height:none}
+}
+</style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ============================================================ -->
+    <!-- SIDEBAR -->
+    <!-- ============================================================ -->
+    <nav class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="mark">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V9l8-5 8 5v10" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9 19v-6h6v6" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="text">
+                نظام المصنع
+                <span>MGCHEM</span>
+            </div>
+        </div>
+
+        <div class="menu">
+            <div class="label">القائمة الرئيسية</div>
+            <a href="index.html" class="item active" style="--swatch:var(--ink)"><i class="fas fa-house"></i> الرئيسية</a>
+
+            <div class="label">المبيعات والمشتريات</div>
+            <a href="sales.html" class="item" style="--swatch:var(--prussian)"><i class="fas fa-chart-line"></i> المبيعات</a>
+            <a href="purchases.html" class="item" style="--swatch:var(--prussian)"><i class="fas fa-shopping-cart"></i> المشتريات</a>
+            <a href="returns.html" class="item" style="--swatch:var(--oxide)"><i class="fas fa-undo-alt"></i> مرتجعات المبيعات</a>
+            <a href="returns-list.html" class="item" style="--swatch:var(--rust)"><i class="fas fa-list"></i> فواتير المرتجعات</a>
+
+            <div class="label">العملاء والموردين</div>
+            <a href="clients.html" class="item" style="--swatch:var(--viridian)"><i class="fas fa-users"></i> العملاء</a>
+            <a href="statement.html" class="item" style="--swatch:var(--viridian)"><i class="fas fa-file-invoice-dollar"></i> كشف حساب العملاء</a>
+            <a href="suppliers.html" class="item" style="--swatch:var(--viridian)"><i class="fas fa-truck"></i> الموردين</a>
+
+            <div class="label">المخازن والمخزون</div>
+            <a href="warehouses.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-warehouse"></i> إدارة المخازن</a>
+            <a href="warehouse-transfer.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-exchange-alt"></i> إذن صرف</a>
+            <a href="materials.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-boxes"></i> الخامات</a>
+            <a href="packaging-materials.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-box"></i> مواد التعبئة</a>
+            <a href="products.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-cubes"></i> المنتجات</a>
+            <a href="raw-material-stock.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-warehouse"></i> مخزن المواد الخام</a>
+            <a href="finished-goods-stock.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-warehouse"></i> مخزن المنتج التام</a>
+
+            <div class="label">الإنتاج والتركيبات</div>
+            <a href="semi-finished-products.html" class="item" style="--swatch:var(--terracotta)"><i class="fas fa-cube"></i> المنتجات شبه التامة</a>
+            <a href="production-orders.html" class="item" style="--swatch:var(--terracotta)"><i class="fas fa-industry"></i> أوامر الإنتاج</a>
+            <a href="filling-orders.html" class="item" style="--swatch:var(--terracotta)"><i class="fas fa-flask"></i> أوامر التعبئة</a>
+            <a href="formulations.html" class="item" style="--swatch:var(--terracotta)"><i class="fas fa-flask"></i> التركيبات</a>
+            <a href="costs.html" class="item" style="--swatch:var(--terracotta)"><i class="fas fa-calculator"></i> التكاليف</a>
+
+            <div class="label">الخزينة والمصاريف</div>
+            <a href="treasuries.html" class="item" style="--swatch:var(--prussian)"><i class="fas fa-coins"></i> الخزينة</a>
+            <a href="entry.html" class="item" style="--swatch:var(--prussian)"><i class="fas fa-pen"></i> إدخال حركة</a>
+            <a href="collections.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-hand-holding-dollar"></i> تحصيلات العملاء</a>
+            <a href="general-tab-report.html?name=حساب سيارة المصنع" class="item" style="--swatch:var(--prussian)"><i class="fas fa-truck"></i> سيارة المصنع</a>
+
+            <div class="label">التقارير</div>
+            <a href="invoices-summary.html" class="item"><i class="fas fa-file-lines"></i> ملخص الفواتير</a>
+            <a href="general-tabs-reports.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-chart-column"></i> تقارير التبويبات العامة</a>
+            <a href="daily-report.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-clipboard-list"></i> التقرير اليومي للمصنع</a>
+            <a href="daily-reports.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-table-list"></i> كل التقارير اليومية</a>
+            <a href="attendance.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-user-clock"></i> حضور الموظفين</a>
+            <a href="#" class="item"><i class="fas fa-file-invoice-dollar"></i> التقارير المالية</a>
+            <a href="#" class="item"><i class="fas fa-chart-pie"></i> تحليلات</a>
+
+            <div class="label">الإعدادات</div>
+            <a href="tabs-settings.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-tags"></i> التبويبات العامة</a>
+            <a href="settings.html" class="item"><i class="fas fa-gear"></i> الإعدادات</a>
+            <a href="users.html" class="item" style="--swatch:var(--navy)"><i class="fas fa-users"></i> المستخدمين</a>
+            <a href="#" class="item"><i class="fas fa-circle-question"></i> المساعدة</a>
+        </div>
+
+        <div class="footer">
+            <div class="user">
+                <div class="avatar" id="sidebarAvatar">م</div>
+                <div class="info">
+                    <div class="name" id="sidebarUserName">جاري التحميل...</div>
+                    <div class="role" id="sidebarUserRole">...</div>
+                </div>
+                <button class="logout" onclick="logout()" title="تسجيل الخروج">
+                    <i class="fas fa-arrow-right-from-bracket"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================================ -->
+    <!-- MAIN CONTENT -->
+    <!-- ============================================================ -->
+    <div class="main" id="main">
+
+        <header class="header">
+            <div class="left">
+                <button class="hamburger" id="hamburger" aria-label="فتح/إغلاق القائمة الجانبية"><i class="fas fa-bars"></i></button>
+                <div class="breadcrumb"><b>الرئيسية</b> / لوحة التحكم</div>
+            </div>
+            <div class="search">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="text" placeholder="ابحث عن فاتورة، عميل، أو منتج...">
+            </div>
+            <div class="right">
+                <button class="notif" id="notifBtn"><i class="fas fa-bell"></i><span class="dot"></span></button>
+                <div class="profile">
+                    <div class="avatar" id="headerAvatar">م</div>
+                    <div class="name" id="headerName">جاري التحميل...<small id="headerRole">...</small></div>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <button onclick="logout()" title="تسجيل الخروج" style="background:none;border:none;cursor:pointer;color:var(--ink-3);font-size:1rem;padding:4px 8px;"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </header>
+
+        <div class="dash">
+
+            <!-- ========================================================== -->
+            <!-- HERO -->
+            <!-- ========================================================== -->
+            <div class="hero fade-up" style="animation-delay:.02s">
+                <div class="copy">
+                    <div class="eyebrow">لوحة التحكم</div>
+                    <h1>مرحباً بك في نظام المصنع</h1>
+                    <p>ملخص أداء المبيعات والمخزون والإنتاج اليومي.</p>
+                    <div class="goal-row">
+                        <label class="month-pick">الشهر <input type="month" id="month"></label>
+                        <div class="goal">
+                            <div class="g-top">هدف الشهر <b id="goalPct">0%</b></div>
+                            <div class="g-bar"><span class="fill" id="goalFill"></span><span class="drip" id="goalDrip"></span></div>
+                            <div class="goal-details" id="goalDetails">0 / 100,000 ج.م</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="swatch-fan" aria-label="توزيع المبيعات حسب فئة المنتجات">
+                    <div class="chip c1"><div class="sw" style="background:var(--ink-4)"></div><div class="lbl"><span class="pct">--</span><span class="nm">أخرى</span></div></div>
+                    <div class="chip c2"><div class="sw" style="background:var(--ochre)"></div><div class="lbl"><span class="pct">--</span><span class="nm">ورنيش</span></div></div>
+                    <div class="chip c3"><div class="sw" style="background:var(--terracotta)"></div><div class="lbl"><span class="pct">--</span><span class="nm">دهانات خارجية</span></div></div>
+                    <div class="chip c4"><div class="sw" style="background:var(--prussian)"></div><div class="lbl"><span class="pct">--</span><span class="nm">دهانات داخلية</span></div></div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- STATS - 7 بطاقات -->
+            <!-- ========================================================== -->
+            <div class="quick" id="quick" role="navigation" aria-label="إجراءات سريعة"></div>
+<div class="stats" id="statsContainer">
+<div class="stat-card fade-up wide" style="--swatch:var(--prussian)"><div class="bar"></div><div class="body">
+<div class="label"><i class="fas fa-wallet"></i> المبيعات</div><div class="number" id="totalRevenue"><div class="skeleton-number"></div></div><div class="spark-wrap"><canvas id="spark1"></canvas></div>
+<div class="foot"><div class="ctx" id="ctx1">—</div></div></div></div>
+<div class="stat-card fade-up" style="--swatch:var(--ochre)"><div class="bar"></div><div class="body">
+<div class="label"><i class="fas fa-cart-shopping"></i> المشتريات</div><div class="number" id="totalPurchases"><div class="skeleton-number"></div></div>
+<div class="foot"><div class="ctx" id="ctx2">—</div></div></div></div>
+<div class="stat-card fade-up" style="--swatch:var(--viridian)"><div class="bar"></div><div class="body">
+<div class="label"><i class="fas fa-users"></i> رصيد العملاء</div><div class="number" id="clientBal"><div class="skeleton-number"></div></div>
+<div class="foot"><div class="ctx" id="ctx3">—</div></div></div></div>
+<div class="stat-card fade-up" style="--swatch:var(--gold)"><div class="bar"></div><div class="body">
+<div class="label"><i class="fas fa-truck"></i> رصيد الموردين</div><div class="number" id="supplierBal"><div class="skeleton-number"></div></div>
+<div class="foot"><div class="ctx" id="ctx4">—</div></div></div></div>
+<div class="stat-card fade-up" style="--swatch:var(--oxide)"><div class="bar"></div><div class="body">
+<div class="label"><i class="fas fa-money-bill-wave"></i> المصروفات غير المباشرة</div><div class="number" id="indirectExp"><div class="skeleton-number"></div></div>
+<div class="foot"><div class="ctx" id="ctx5">—</div></div></div></div>
+</div>
+<!-- ========================================================== -->
+            <!-- CHART -->
+            <!-- ========================================================== -->
+            <div class="charts-row">
+            <div class="panel fade-up chart-panel" style="animation-delay:.12s">
+                <div class="p-head">
+                    <div>
+                        <div class="p-title">أداء المبيعات الشهري</div>
+                        <div class="p-sub">مقارنة المبيعات والمرتجعات حتى الشهر المختار</div>
+                    </div>
+                    <div class="tabs">
+                        <button class="active" data-range="6">6 أشهر</button>
+                        <button data-range="12">12 شهر</button>
+                    </div>
+                </div>
+                <div class="chart-canvas-wrap">
+                    <div id="chartSkeleton" class="chart-skeleton">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </div>
+                    <canvas id="salesChart" style="display:none;"></canvas>
+                </div>
+                <div id="legendSkeleton" class="legend-skeleton">
+                    <div class="li"><span class="sw"></span><span class="text"></span></div>
+                    <div class="li"><span class="sw"></span><span class="text"></span></div>
+                </div>
+                <div class="legend-row" id="legendRow" style="display:none;">
+                    <div class="li"><span class="sw" style="background:var(--prussian)"></span> المبيعات</div>
+                    <div class="li"><span class="sw" style="background:#c28a1d"></span> الشهر المختار</div>
+                    <div class="li"><span class="sw" style="background:var(--oxide)"></span> المرتجعات</div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- DONUT: توزيع المبيعات -->
+            <!-- ========================================================== -->
+            <div class="panel fade-up donut-panel" style="animation-delay:.14s">
+                <div class="p-head">
+                    <div>
+                        <div class="p-title">توزيع المبيعات</div>
+                        <div class="p-sub" id="mixSub">حسب المنتج</div>
+                    </div>
+                    <div class="tabs mix-tabs">
+                        <button class="active" data-mix="products">المنتجات</button>
+                        <button data-mix="clients">العملاء</button>
+                    </div>
+                </div>
+                <div class="donut-body" id="mixBody"><div class="mix-empty">جاري التحميل...</div></div>
+            </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- ACTIVITY + TOP CLIENTS -->
+            <!-- ========================================================== -->
+            <div class="lower-grid">
+                <div class="panel activity fade-up" style="animation-delay:.16s">
+                    <div class="head"><h3>النشاط الأخير</h3><a href="#">عرض الكل</a></div>
+                    <div class="list" id="activityList">
+                        <div id="activitySkeleton" class="activity-skeleton">
+                            <div class="item-skeleton">
+                                <div class="dot-skeleton"></div>
+                                <div class="content-skeleton">
+                                    <div class="text-skeleton"></div>
+                                    <div class="time-skeleton"></div>
+                                </div>
+                            </div>
+                            <div class="item-skeleton">
+                                <div class="dot-skeleton"></div>
+                                <div class="content-skeleton">
+                                    <div class="text-skeleton"></div>
+                                    <div class="time-skeleton"></div>
+                                </div>
+                            </div>
+                            <div class="item-skeleton">
+                                <div class="dot-skeleton"></div>
+                                <div class="content-skeleton">
+                                    <div class="text-skeleton"></div>
+                                    <div class="time-skeleton"></div>
+                                </div>
+                            </div>
+                            <div class="item-skeleton">
+                                <div class="dot-skeleton"></div>
+                                <div class="content-skeleton">
+                                    <div class="text-skeleton"></div>
+                                    <div class="time-skeleton"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel stock fade-up"><div class="head"><h3>خامات نفدت أو قربت</h3><a href="raw-material-stock.html">المخزن</a></div><div id="stock"></div></div>
+<div class="panel toplist fade-up" style="animation-delay:.2s">
+                    <div class="head"><h3>أفضل العملاء</h3><a href="clients.html">الكل</a></div>
+                    <div id="topClientsList">
+                        <div id="topClientsSkeleton" class="toplist-skeleton">
+                            <div class="row-skeleton">
+                                <div class="rank-skeleton"></div>
+                                <div class="info-skeleton">
+                                    <div class="name-skeleton"></div>
+                                    <div class="bar-skeleton"></div>
+                                </div>
+                                <div class="amt-skeleton"></div>
+                            </div>
+                            <div class="row-skeleton">
+                                <div class="rank-skeleton"></div>
+                                <div class="info-skeleton">
+                                    <div class="name-skeleton"></div>
+                                    <div class="bar-skeleton"></div>
+                                </div>
+                                <div class="amt-skeleton"></div>
+                            </div>
+                            <div class="row-skeleton">
+                                <div class="rank-skeleton"></div>
+                                <div class="info-skeleton">
+                                    <div class="name-skeleton"></div>
+                                    <div class="bar-skeleton"></div>
+                                </div>
+                                <div class="amt-skeleton"></div>
+                            </div>
+                            <div class="row-skeleton">
+                                <div class="rank-skeleton"></div>
+                                <div class="info-skeleton">
+                                    <div class="name-skeleton"></div>
+                                    <div class="bar-skeleton"></div>
+                                </div>
+                                <div class="amt-skeleton"></div>
+                            </div>
+                            <div class="row-skeleton">
+                                <div class="rank-skeleton"></div>
+                                <div class="info-skeleton">
+                                    <div class="name-skeleton"></div>
+                                    <div class="bar-skeleton"></div>
+                                </div>
+                                <div class="amt-skeleton"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================ */
+        /* SIDEBAR TOGGLE */
+        /* ============================================================ */
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const hamburger = document.getElementById('hamburger');
+        const main = document.getElementById('main');
+        let mobileOpen = false;
+
+        function toggleSidebar() {
+            if (window.innerWidth <= 768) {
+                mobileOpen = !mobileOpen;
+                sidebar.classList.toggle('open', mobileOpen);
+                overlay.classList.toggle('active', mobileOpen);
+                document.body.style.overflow = mobileOpen ? 'hidden' : '';
+                hamburger.innerHTML = mobileOpen ? '<i class="fas fa-xmark"></i>' : '<i class="fas fa-bars"></i>';
+            } else {
+                const nowCollapsed = sidebar.classList.toggle('collapsed');
+                main.classList.toggle('expanded', nowCollapsed);
+            }
+        }
+        hamburger.addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', () => { if (window.innerWidth <= 768 && mobileOpen) toggleSidebar(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && window.innerWidth <= 768 && mobileOpen) toggleSidebar();
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+                mobileOpen = false;
+                hamburger.innerHTML = '<i class="fas fa-bars"></i>';
+            }
+        });
+
+        /* ============================================================ */
+        /* NOTIFICATIONS */
+        /* ============================================================ */
+        document.getElementById('notifBtn').addEventListener('click', function () {
+            alert('📬 لديك 3 إشعارات جديدة:\n\n1. فاتورة جديدة للعميل شركة النور\n2. تحصيل مبلغ 15,000 ج.م\n3. عميل جديد تم إضافته');
+        });
+
+        /* ============================================================ */
+        /* GOAL SETTER */
+        /* ============================================================ */
+        function setGoal(pct) {
+            document.getElementById('goalFill').style.width = pct + '%';
+            document.getElementById('goalDrip').style.right = 'calc(' + pct + '% - 6px)';
+            let cur = 0;
+            const step = () => {
+                cur += Math.max(1, (pct - cur) / 8);
+                if (cur >= pct) cur = pct;
+                document.getElementById('goalPct').textContent = Math.round(cur) + '%';
+                if (cur < pct) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
+
+        /* ============================================================ */
+        /* LOGOUT */
+        /* ============================================================ */
+        async function logout() {
+            console.log('🚪 جاري تسجيل الخروج...');
+            try {
+                localStorage.removeItem('mgchem_session');
+                sessionStorage.removeItem('mgchem_session');
+                localStorage.removeItem('user');
+                localStorage.removeItem('rollex_treasury_entries');
+                console.log('✅ تم تسجيل الخروج بنجاح');
+            } catch (error) {
+                console.error('❌ خطأ في تسجيل الخروج:', error);
+            }
+            window.location.href = 'login.html';
+        }
+        window.logout = logout;
+
+        /* ============================================================ */
+        /* UPDATE USER UI */
+        /* ============================================================ */
+        function updateUserUI(userData) {
+            if (!userData) return;
+
+            var displayName = userData.full_name || userData.email || 'مستخدم';
+            var role = userData.is_super_admin ? 'مدير عام النظام' :
+                (userData.role === 'admin' ? 'مدير' : (userData.role || 'موظف'));
+            var firstChar = displayName.charAt(0) || 'م';
+
+            document.getElementById('sidebarAvatar').textContent = firstChar;
+            document.getElementById('sidebarUserName').textContent = displayName;
+            document.getElementById('sidebarUserRole').textContent = role;
+
+            document.getElementById('headerAvatar').textContent = firstChar;
+            document.getElementById('headerName').innerHTML = displayName + '<small id="headerRole">' + role + '</small>';
+
+            console.log('✅ تم تحديث واجهة المستخدم:', displayName, role);
+        }
+
+        /* ============================================================ */
+        /* LOAD CURRENT USER */
+        /* ============================================================ */
+        async function loadCurrentUser() {
+            var session = localStorage.getItem('mgchem_session');
+            if (!session) {
+                console.warn('⚠️ لا توجد جلسة');
+                window.location.href = 'login.html';
+                return null;
+            }
+
+            try {
+                var parsed = JSON.parse(session);
+                var token = parsed.access_token;
+
+                if (!token) {
+                    console.warn('⚠️ لا يوجد توكن في الجلسة');
+                    window.location.href = 'login.html';
+                    return null;
+                }
+
+                var response = await fetch(SUPABASE_URL + '/auth/v1/user', {
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+
+                if (!response.ok) {
+                    console.warn('⚠️ التوكن غير صالح');
+                    localStorage.removeItem('mgchem_session');
+                    window.location.href = 'login.html';
+                    return null;
+                }
+
+                var userData = await response.json();
+                console.log('👤 المستخدم الحالي من Auth:', userData);
+
+                var profileResponse = await fetch(
+                    SUPABASE_URL + '/rest/v1/profiles?select=*&id=eq.' + userData.id, {
+                        headers: {
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Authorization': 'Bearer ' + token
+                        }
+                    }
+                );
+
+                var profile = null;
+                if (profileResponse.ok) {
+                    var profiles = await profileResponse.json();
+                    if (profiles && profiles.length > 0) {
+                        profile = profiles[0];
+                        console.log('✅ تم جلب البروفايل:', profile);
+                    }
+                }
+
+                var finalUserData = {
+                    id: userData.id,
+                    email: userData.email,
+                    full_name: profile ? profile.name : userData.email,
+                    role: profile ? profile.role : 'موظف',
+                    company_id: profile ? profile.company_id : null,
+                    is_super_admin: profile ? !!profile.is_super_admin : false
+                };
+
+                parsed.user = finalUserData;
+                localStorage.setItem('mgchem_session', JSON.stringify(parsed));
+
+                updateUserUI(finalUserData);
+
+                return finalUserData;
+
+            } catch (error) {
+                console.error('❌ خطأ في جلب بيانات المستخدم:', error);
+                return null;
+            }
+        }
+
+        /* ============================================================ */
+        /* UPDATE MONTHLY GOAL */
+        /* ============================================================ */
+        // هدف الشهر = متوسط مبيعات آخر 3 أشهر مكتملة (أو 100,000 لو لا يوجد تاريخ كافٍ)
+        async function updateMonthlyGoal() {
+            try {
+                var data = chartDataCache || await getSeries();
+                var cur = 0, prev = [];
+                if (data) {
+                    for (var i = data.labels.length - 1; i >= 0; i--) {
+                        if (data.current[i]) cur = data.sales[i];
+                        else if (prev.length < 3 && data.sales[i] > 0) prev.push(data.sales[i]);
+                        if (prev.length >= 3) break;
+                    }
+                }
+                var monthlyTarget = prev.length ? Math.round(prev.reduce(function(a, b) { return a + b; }, 0) / prev.length) : 100000;
+                var percentage = monthlyTarget > 0 ? Math.min((cur / monthlyTarget) * 100, 100) : 0;
+                setGoal(percentage);
+                var det = document.getElementById('goalDetails');
+                det.textContent = fmtNum(cur, 0) + ' / ' + fmtNum(monthlyTarget, 0) + ' ج.م';
+                det.title = prev.length ? 'الهدف = متوسط مبيعات آخر ' + prev.length + ' أشهر مكتملة' : 'هدف افتراضي';
+            } catch (error) {
+                console.error('❌ خطأ في حساب هدف الشهر:', error);
+                setGoal(0);
+                document.getElementById('goalDetails').textContent = '0 / 100,000 ج.م';
+            }
+        }
+
+        /* ============================================================ */
+        /* جلب كل الصفوف (Supabase يرجّع 1000 صف كحد أقصى في الطلب الواحد) */
+        /* ============================================================ */
+        async function fetchAllRows(path) { return await mgDash(path);
+            var token = getToken();
+            var out = [], from = 0, size = 1000;
+            // ✅ ترتيب ثابت بالـid لو الطلب مفيهوش ترتيب، وإلا الصفحات بتكرر/تتخطى صفوف
+            if (path.indexOf('order=') === -1) path += (path.indexOf('?') === -1 ? '?' : '&') + 'order=id.asc';
+            while (true) {
+                var resp = await fetch(SUPABASE_URL + path, {
+                    headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + token, 'Range-Unit': 'items', 'Range': from + '-' + (from + size - 1) }
+                });
+                if (!resp.ok) throw new Error('HTTP error! status: ' + resp.status);
+                var rows = await resp.json();
+                if (!Array.isArray(rows)) break;
+                out = out.concat(rows);
+                if (rows.length < size) break;
+                from += size;
+                if (from > 200000) break;
+            }
+            return out;
+        }
+
+        // يصغّر خط رقم الكارت تلقائيًا لو لم يتسع (حسب عرض الشاشة)
+        function fitNumbers() {
+            document.querySelectorAll('.stat-card .number').forEach(function(el) {
+                el.style.fontSize = '';
+                var size = parseFloat(getComputedStyle(el).fontSize), guard = 0;
+                while (el.scrollWidth > el.clientWidth + 1 && size > 11 && guard++ < 40) { size -= 0.5; el.style.fontSize = size + 'px'; }
+            });
+        }
+        (function() { var t; window.addEventListener('resize', function() { clearTimeout(t); t = setTimeout(fitNumbers, 150); }); })();
+
+        function fmtNum(n, digits) {
+            return (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: digits == null ? 2 : digits });
+        }
+
+        /* ============================================================ */
+        /* الرسم الدائري: توزيع المبيعات (المنتجات / العملاء) */
+        /* ============================================================ */
+        function escHtml(v) {
+            return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function cleanName(n) { return String(n == null ? '' : n).replace(/\s+/g, ' ').trim(); }
+
+        var MIX_COLORS = ['#1f4e6b', '#c28a1d', '#a63a31', '#1f8a70', '#6d4aa8', '#8c877a'];
+        var mixChart = null, mixMode = 'products', mixRange = 6, mixCache = {};
+
+        function mixItems(data) {
+            if (!data || !data[mixMode]) return { items: [], total: 0 };
+            var g = data[mixMode];
+            var items = (g.items || []).map(function(it) { return { name: cleanName(it.name), value: parseFloat(it.value) || 0 }; });
+            var others = parseFloat(g.others) || 0;
+            if (others > 0) items.push({ name: 'أخرى', value: others });
+            return { items: items, total: parseFloat(g.total) || 0 };
+        }
+
+        function updateHeroChips(data) {
+            // الشرائح الملونة في أعلى الصفحة = أعلى 3 منتجات + "أخرى" (بنفس بيانات الرسم الدائري)
+            try {
+                var g = data && data.products;
+                if (!g || !g.total) return;
+                var items = (g.items || []).slice(0, 3).map(function(it) { return { name: cleanName(it.name), value: parseFloat(it.value) || 0 }; });
+                var topSum = items.reduce(function(a, b) { return a + b.value; }, 0);
+                items.push({ name: 'أخرى', value: Math.max(g.total - topSum, 0) });
+                var map = ['.c4', '.c3', '.c2', '.c1'];           // الأمامية = الأعلى مبيعًا
+                items.forEach(function(it, i) {
+                    var chip = document.querySelector('.swatch-fan ' + map[i]);
+                    if (!chip) return;
+                    chip.querySelector('.pct').textContent = Math.round(it.value / g.total * 100) + '%';
+                    var nm = chip.querySelector('.nm'); nm.textContent = it.name; nm.title = it.name;
+                });
+            } catch (e) { /* زخرفة فقط */ }
+        }
+
+        function renderMix() {
+            var box = document.getElementById('mixBody');
+            if (!box) return;
+            var data = mixCache[String(mixRange)];
+            var g = mixItems(data);
+            var sub = document.getElementById('mixSub');
+            if (sub) sub.textContent = (mixMode === 'products' ? 'حسب المنتج' : 'حسب العميل') + ' — آخر ' + mixRange + (mixRange === 12 ? ' شهر' : ' أشهر');
+
+            if (mixChart) { mixChart.destroy(); mixChart = null; }
+            if (!g.items.length || !g.total) {
+                box.innerHTML = '<div class="mix-empty">لا توجد مبيعات في هذه الفترة</div>';
+                return;
+            }
+            box.innerHTML = '<div class="donut-wrap"><canvas id="mixChart"></canvas><div class="donut-center"><b>' + fmtNum(g.total, 0) +
+                '</b><small>ج.م</small></div></div><ul class="mix-legend" id="mixLegend"></ul>';
+
+            var colors = g.items.map(function(it, i) { return it.name === 'أخرى' ? MIX_COLORS[5] : MIX_COLORS[i % 5]; });
+            mixChart = new Chart(document.getElementById('mixChart').getContext('2d'), {
+                type: 'doughnut',
+                data: { labels: g.items.map(function(i) { return i.name; }),
+                        datasets: [{ data: g.items.map(function(i) { return i.value; }), backgroundColor: colors, borderColor: '#ffffff', borderWidth: 3, hoverOffset: 6 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '68%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#211d1a', titleColor: '#ffffff', bodyColor: 'rgba(255,255,255,0.9)', padding: 10, cornerRadius: 6, rtl: true,
+                            titleFont: { family: "'Cairo', sans-serif", weight: '700', size: 13 }, bodyFont: { family: "'Cairo', sans-serif", size: 13 },
+                            callbacks: { label: function(ctx) {
+                                var v = ctx.parsed || 0;
+                                return fmtNum(v, 0) + ' ج.م (' + (g.total ? (v / g.total * 100).toFixed(1) : 0) + '%)';
+                            } }
+                        }
+                    }
+                }
+            });
+
+            var html = '';
+            g.items.forEach(function(it, i) {
+                var pct = g.total ? Math.round(it.value / g.total * 100) : 0;
+                html += '<li><i style="background:' + colors[i] + '"></i><span class="nm" title="' + escHtml(it.name) + '">' + escHtml(it.name) +
+                    '</span><span class="vals"><b class="pc">' + pct + '%</b><em>' + fmtNum(it.value, 0) + '</em></span></li>';
+            });
+            document.getElementById('mixLegend').innerHTML = html;
+        }
+
+        async function loadMix(range) {
+            if (range) mixRange = range;
+            var key = String(mixRange);
+            var box = document.getElementById('mixBody');
+            if (!mixCache[key]) {
+                if (box) box.innerHTML = '<div class="mix-empty">جاري التحميل...</div>';
+                try { mixCache[key] = await callRpc('rlx_sales_mix', { p_months: mixRange, p_top: 5 }); }
+                catch (e) { console.error('❌ تعذر جلب توزيع المبيعات:', e); mixCache[key] = null; }
+            }
+            if (mixCache[key]) updateHeroChips(mixCache[key]);
+            renderMix();
+        }
+
+        document.addEventListener('click', function(e) {
+            var b = e.target.closest ? e.target.closest('.mix-tabs button') : null;
+            if (!b) return;
+            document.querySelectorAll('.mix-tabs button').forEach(function(x) { x.classList.remove('active'); });
+            b.classList.add('active');
+            mixMode = b.dataset.mix;
+            renderMix();
+        });
+
+        /* ============================================================ */
+        /* SALES CHART */
+        /* ============================================================ */
+        let salesChart;
+        let chartDataCache = null;
+        let chartLoaded = false;
+
+        // المرتجعات مستقلة عن المبيعات: بتتقرا من جدول return_invoices فقط
+        async function fetchReturnInvoices(companyId, token, extraQuery) {
+            try {
+                var rows = await fetchAllRows('/rest/v1/return_invoices?select=return_date,total_return_value&company_id=eq.' +
+                    companyId + (extraQuery || ''));
+                return Array.isArray(rows) ? rows : [];
+            } catch (e) {
+                console.warn('⚠️ تعذر جلب المرتجعات:', e.message);
+                return [];
+            }
+        }
+
+        // سلسلة شهرية متصلة (من أول شهر فيه بيانات حتى الشهر المختار) — مرتّبة رقميًا، وتتجاهل الفواتير بلا تاريخ صالح
+        var seriesPromise = null;
+        function getSeries(force) {
+            if (force || !seriesPromise) seriesPromise = fetchSalesData();
+            return seriesPromise;
+        }
+
+        function parseYM(dateStr) {
+            var m = /^(\d{4})-(\d{2})/.exec(String(dateStr || ''));
+            if (!m) return null;
+            var y = parseInt(m[1], 10), mo = parseInt(m[2], 10);
+            if (y < 2000 || mo < 1 || mo > 12) return null;
+            return { y: y, m: mo - 1 };
+        }
+
+        async function fetchSalesData() {
+            var token = getToken();
+            if (!token) return null;
+
+            try {
+                var companyId = await getCompanyId();
+                if (!companyId) {
+                    console.warn('⚠️ لم يتم العثور على company_id');
+                    return null;
+                }
+
+                var invoices = await fetchAllRows('/rest/v1/sales_invoices?select=invoice_date,total_amount,delivery_fee&deleted_at=is.null&company_id=eq.' + companyId);
+                var returnRows = await fetchReturnInvoices(companyId, token);
+
+                var sales = {}, counts = {}, rets = {};
+                var minIdx = null, maxIdx = null, skipped = 0;
+                function idx(ym) { return ym.y * 12 + ym.m; }
+                function touch(i) { if (minIdx === null || i < minIdx) minIdx = i; if (maxIdx === null || i > maxIdx) maxIdx = i; }
+
+                (invoices || []).forEach(function(inv) {
+                    var ym = parseYM(inv.invoice_date);
+                    if (!ym) { skipped++; return; }
+                    var i = idx(ym);
+                    sales[i] = (sales[i] || 0) + (parseFloat(inv.total_amount) || 0) + (parseFloat(inv.delivery_fee) || 0);
+                    counts[i] = (counts[i] || 0) + 1;
+                    touch(i);
+                });
+                returnRows.forEach(function(r) {
+                    var ym = parseYM(r.return_date);
+                    if (!ym) return;
+                    var i = idx(ym);
+                    rets[i] = (rets[i] || 0) + (parseFloat(r.total_return_value) || 0);
+                    touch(i);
+                });
+                if (skipped) console.warn('⚠️ فواتير بلا تاريخ صالح (مستبعدة من الرسم الشهري):', skipped);
+                if (minIdx === null) return null;
+
+                // الشهر المختار يظهر دائمًا حتى لو بلا مبيعات بعد
+                var curIdx = selIdx();
+                maxIdx = curIdx;
+                if (minIdx === null || minIdx > curIdx - 5) minIdx = curIdx - 5;
+                if (maxIdx - minIdx > 23) minIdx = maxIdx - 23;
+
+                var monthNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+                    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+                var out = { labels: [], sales: [], returns: [], counts: [], current: [], curIdx: curIdx, skipped: skipped };
+                for (var i = minIdx; i <= maxIdx; i++) {
+                    var y = Math.floor(i / 12), m = i % 12;
+                    out.labels.push(monthNames[m] + ' ' + y);
+                    out.sales.push(Math.round(sales[i] || 0));
+                    out.returns.push(Math.round(rets[i] || 0));
+                    out.counts.push(counts[i] || 0);
+                    out.current.push(i === curIdx);
+                }
+                return out;
+
+            } catch (error) {
+                console.error('❌ خطأ في جلب بيانات المبيعات:', error);
+                return null;
+            }
+        }
+
+        async function renderSalesChart(range) {
+            if (!chartDataCache) {
+                chartDataCache = await getSeries();
+            }
+
+            var data = chartDataCache;
+            if (!data) {
+                showEmptyChart();
+                return;
+            }
+
+            var n = range || Math.min(data.labels.length, 12);
+            var labels = data.labels.slice(-n);
+            var salesData = data.sales.slice(-n);
+            var returnsData = data.returns.slice(-n);
+            var curFlags = data.current.slice(-n);
+
+            var ctx = document.getElementById('salesChart').getContext('2d');
+
+            if (salesChart) salesChart.destroy();
+
+            salesChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'المبيعات',
+                        data: salesData,
+                        backgroundColor: salesData.map(function(v, i) { return curFlags[i] ? '#c28a1d' : '#1f4e6b'; }),
+                        borderRadius: 5,
+                        barPercentage: 0.5,
+                        categoryPercentage: 0.65,
+                        order: 2,
+                    }, {
+                        label: 'المرتجعات',
+                        data: returnsData,
+                        type: 'line',
+                        borderColor: '#a63a31',
+                        backgroundColor: '#a63a31',
+                        borderWidth: 1.8,
+                        pointRadius: 2.5,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#a63a31',
+                        pointBorderWidth: 1.8,
+                        tension: 0.35,
+                        order: 1,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#211d1a',
+                            titleColor: '#ffffff',
+                            bodyColor: 'rgba(255,255,255,0.78)',
+                            borderColor: 'rgba(255,255,255,0.08)',
+                            borderWidth: 1,
+                            padding: 9,
+                            cornerRadius: 6,
+                            titleFont: { family: "'Cairo', sans-serif", weight: '700', size: 13 },
+                            bodyFont: { family: "'Cairo', sans-serif", size: 13 },
+                            rtl: true,
+                            callbacks: {
+                                title: function(items) {
+                                    var i = items[0].dataIndex;
+                                    return items[0].label + (curFlags[i] ? ' (الشهر المختار)' : '');
+                                },
+                                label: function(item) {
+                                    return item.dataset.label + ': ' + item.parsed.y.toLocaleString() + ' ج.م';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 12.5 }, color: '#3a362b' } },
+                        y: {
+                            grid: { color: '#eeece5' },
+                            border: { display: false },
+                            ticks: {
+                                font: { size: 12 },
+                                color: '#3a362b',
+                                callback: function(v) {
+                                    if (v >= 1000000) return (v / 1000000).toFixed(1).replace('.0', '') + 'M';
+                                    if (v >= 1000) return (v / 1000) + 'k';
+                                    return v;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            chartLoaded = true;
+            document.getElementById('chartSkeleton').style.display = 'none';
+            document.getElementById('salesChart').style.display = 'block';
+            document.getElementById('legendSkeleton').style.display = 'none';
+            document.getElementById('legendRow').style.display = 'flex';
+        }
+
+        function showEmptyChart() {
+            var ctx = document.getElementById('salesChart').getContext('2d');
+            if (salesChart) salesChart.destroy();
+
+            salesChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['لا توجد بيانات'],
+                    datasets: [{
+                        label: 'المبيعات',
+                        data: [0],
+                        backgroundColor: '#d8d0c4',
+                        borderRadius: 4,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                    scales: {
+                        x: { grid: { display: false }, border: { display: false } },
+                        y: { grid: { display: false }, border: { display: false }, ticks: { display: false } }
+                    }
+                }
+            });
+
+            chartLoaded = true;
+            document.getElementById('chartSkeleton').style.display = 'none';
+            document.getElementById('salesChart').style.display = 'block';
+            document.getElementById('legendSkeleton').style.display = 'none';
+            document.getElementById('legendRow').style.display = 'flex';
+        }
+
+        document.querySelectorAll('.tabs button').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tabs button').forEach(function(b) { b.classList.remove('active'); });
+                this.classList.add('active');
+
+                if (chartLoaded) {
+                    document.getElementById('chartSkeleton').style.display = 'flex';
+                    document.getElementById('salesChart').style.display = 'none';
+                    document.getElementById('legendSkeleton').style.display = 'flex';
+                    document.getElementById('legendRow').style.display = 'none';
+                }
+
+                var rng = parseInt(btn.dataset.range);
+                setTimeout(async function() {
+                    await renderSalesChart(rng);          // السلسلة محفوظة (24 شهرًا) فلا حاجة لإعادة الجلب
+                    loadMix(rng);                         // الرسم الدائري يتبع نفس الفترة
+                }, 200);
+            });
+        });
+
+        /* ============================================================ */
+        /* SPARKLINES */
+        /* ============================================================ */
+        function renderSpark(id, data, color) {
+            const canvas = document.getElementById(id);
+            if (!canvas) return;
+
+            const wrap = canvas.parentElement;
+            canvas.width = wrap.clientWidth || 200;
+            canvas.height = wrap.clientHeight || 40;
+
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 4;
+            const chartWidth = width - padding * 2;
+            const chartHeight = height - padding * 2;
+
+            const min = Math.min(...data) * 0.85;
+            const max = Math.max(...data) * 1.15;
+            const range = max - min || 1;
+
+            const points = data.map((val, i) => {
+                const x = padding + (i / (data.length - 1)) * chartWidth;
+                const y = padding + chartHeight - ((val - min) / range) * chartHeight;
+                return { x, y, val };
+            });
+
+            const grad = ctx.createLinearGradient(0, padding, 0, height);
+            grad.addColorStop(0, color + '00');
+            grad.addColorStop(0.3, color + '08');
+            grad.addColorStop(0.7, color + '12');
+            grad.addColorStop(1, color + '1a');
+
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, height - padding);
+            points.forEach((p, i) => {
+                if (i === 0) {
+                    ctx.lineTo(p.x, p.y);
+                } else {
+                    const prev = points[i - 1];
+                    const cp1x = prev.x + (p.x - prev.x) * 0.5;
+                    const cp1y = prev.y;
+                    const cp2x = p.x - (p.x - prev.x) * 0.5;
+                    const cp2y = p.y;
+                    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p.x, p.y);
+                }
+            });
+            ctx.lineTo(points[points.length - 1].x, height - padding);
+            ctx.lineTo(points[0].x, height - padding);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.beginPath();
+            points.forEach((p, i) => {
+                if (i === 0) {
+                    ctx.moveTo(p.x, p.y);
+                } else {
+                    const prev = points[i - 1];
+                    const cp1x = prev.x + (p.x - prev.x) * 0.5;
+                    const cp1y = prev.y;
+                    const cp2x = p.x - (p.x - prev.x) * 0.5;
+                    const cp2y = p.y;
+                    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p.x, p.y);
+                }
+            });
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+        }
+
+        /* ============================================================ */
+        /* UPDATE STATS - مع جلب الخزائن من جدول treasuries */
+        /* ============================================================ */
+        var QUICK = [['add-invoice','sales','add','fa-file-invoice','فاتورة مبيعات','#1f7a5a'],['returns','sales','add','fa-rotate-left','مرتجع مبيعات','#b3403a'],
+  ['purchases','purchases','add','fa-cart-shopping','فاتورة مشتريات','#2f62a8'],['purchase-returns','purchases','add','fa-reply','مرتجع مشتريات','#8a5a2b'],
+  ['treasuries','treasury','view','fa-coins','حركة خزينة','#9c7a3c'],['production-orders','production','add','fa-industry','أمر إنتاج','#c2562f'],
+  ['attendance','employees','view','fa-user-clock','الحضور','#6a4c93'],['statement','clients','view','fa-file-lines','كشف حساب','#21456e']];
+function num(v) { return parseFloat(v) || 0; }
+function key(v) { return String(v || '').slice(0, 10); }
+function nm(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase(); }
+function monthSum(rows, date, val, m) { return rows.reduce(function (n, r) { return n + (key(r[date]).slice(0, 7) === m ? val(r) : 0); }, 0); }
+function isExpense(t) { return /مصاريف|رواتب|أجور|اجور|ادارية|إدارية|سيارة|^عام/.test(t.general_tab || ''); }
+function balances(parties, events, end) {
+  var byName = {}, count = {}, bal = {};
+  parties.forEach(function (p) { bal[p.id] = num(p.opening_balance); count[nm(p.name)] = (count[nm(p.name)] || 0) + 1; byName[nm(p.name)] = p.id; });
+  events.forEach(function (e) {
+    var id = e.id || (count[nm(e.name)] === 1 ? byName[nm(e.name)] : null);
+    if (id in bal && key(e.date) <= end) bal[id] += e.v;
+  });
+  var v = Object.keys(bal).map(function (k) { return bal[k]; });
+  return { net: v.reduce(function (a, b) { return a + b; }, 0), plus: v.reduce(function (a, b) { return a + Math.max(b, 0); }, 0), minus: v.reduce(function (a, b) { return a + Math.max(-b, 0); }, 0) };
+}
+var invVal = function (i) { return num(i.total_amount) + num(i.delivery_fee); };
+var D = null, CAN = {};
+function selMonth() { return $('month').value || new Date().toLocaleDateString('en-CA').slice(0, 7); }
+function selIdx() { var p = selMonth().split('-'); return +p[0] * 12 + (+p[1] - 1); }
+function $(i) { return document.getElementById(i); }
+function setCard(id, ok, v, ctx, ctxId, unit) {
+    $(id).innerHTML = ok ? fmtNum(Math.round(v), 0) + '<small class="unit">ج.م</small>' : '—';
+    $(ctxId).textContent = ok ? ctx : 'ليست لديك صلاحية العرض';
+}
+function renderMonth() {
+    if (!D) return;
+    var m = selMonth(), end = m + '-31', f = function (v) { return fmtNum(Math.round(v), 0); };
+    var sales = monthSum(D.inv, 'invoice_date', invVal, m), ret = monthSum(D.ret, 'return_date', function (r) { return num(r.total_return_value); }, m);
+    var buy = monthSum(D.pur, 'invoice_date', function (r) { return num(r.total_amount); }, m);
+    var exp = monthSum(D.tr.filter(isExpense), 'date', function (t) { return -num(t.amount); }, m);
+    var ce = [], se = [];
+  D.inv.forEach(function (i) { ce.push({ id: i.client_id, name: i.client_name, date: i.invoice_date, v: invVal(i) }); });
+  D.ret.forEach(function (r) { ce.push({ id: r.client_id, name: r.client_name, date: r.return_date, v: -num(r.total_return_value) }); });
+  D.ctx.forEach(function (t) { if (t.type !== 'collection_return') ce.push({ id: t.client_id, date: t.transaction_date, v: num(t.effect_amount) }); });
+  D.pur.forEach(function (i) { se.push({ id: i.supplier_id, date: i.invoice_date, v: num(i.total_amount) }); });
+  D.tr.forEach(function (t) {
+    var a = num(t.amount);
+    if (t.general_tab === 'تحصيلات_العملاء' && a > 0) ce.push({ name: t.private_tab, date: t.date, v: -a });
+    if (t.general_tab === 'رد_تحصيل-عميل') ce.push({ name: t.private_tab, date: t.date, v: Math.abs(a) });
+    if (t.general_tab === 'مدفوعات_الموردين' || t.general_tab === 'رد_دفعات-مورد') se.push({ name: t.private_tab, date: t.date, v: a });
+  });
+  var c = balances(D.clients, ce, end), s = balances(D.sups, se, end);
+
+    setCard('totalRevenue', CAN.sales, sales, 'المرتجعات ' + f(ret) + ' · الصافي ' + f(sales - ret), 'ctx1');
+    setCard('totalPurchases', CAN.purchases, buy, 'مشتريات الشهر', 'ctx2');
+    setCard('clientBal', CAN.clients, c.net, 'عليهم ' + f(c.plus) + ' · لهم ' + f(c.minus), 'ctx3');
+    setCard('supplierBal', CAN.suppliers, s.net, 'لهم ' + f(s.plus) + ' · عليهم ' + f(s.minus), 'ctx4');
+    setCard('indirectExp', CAN.treasury, exp, 'من الخزينة، بدون المشتريات', 'ctx5');
+    fitNumbers();
+
+    var top = {};
+    D.inv.forEach(function (i) { if (key(i.invoice_date).slice(0, 7) === m) { var n = cleanName(i.client_name); top[n] = (top[n] || 0) + invVal(i); } });
+    var names = Object.keys(top).sort(function (a, b) { return top[b] - top[a]; }).slice(0, 5);
+    $('topClientsList').innerHTML = !CAN.sales ? '—' : names.map(function (n, i) {
+        return '<div class="row"><div class="rank">' + (i + 1) + '</div><div class="info"><div class="n">' + escHtml(n) + '</div><div class="bar-track"><div class="bar-fill" style="width:' + (top[n] / top[names[0]] * 100) + '%"></div></div></div><div class="amt">' + f(top[n]) + '</div></div>';
+    }).join('') || '<p>لا توجد مبيعات في الشهر</p>';
+
+    var colors = ['var(--viridian)', 'var(--ochre)', 'var(--prussian)', 'var(--oxide)'];
+    $('activityList').innerHTML = D.tr.filter(function (t) { return key(t.date).slice(0, 7) === m; })
+        .sort(function (a, b) { return key(b.date).localeCompare(key(a.date)); }).slice(0, 8).map(function (t, i) {
+        return '<div class="item"><div class="dot" style="background:' + colors[i % 4] + '"></div><div class="content"><div class="text">' + escHtml(t.description || t.general_tab) + ' · <b>' + f(num(t.amount)) + '</b></div><div class="time">' + key(t.date) + '</div></div></div>';
+    }).join('') || '<p>لا توجد حركات في الشهر</p>';
+    renderStock();
+}
+function renderStock() {
+  if (!CAN.materials) { $('stock').textContent = 'ليست لديك صلاحية عرض الخامات'; return; }
+  var bal = {};
+  D.rm.forEach(function (r) { bal[r.material_id] = (bal[r.material_id] || 0) + (r.type === 'منصرف' ? -1 : 1) * Math.abs(num(r.quantity)); });
+  var low = [], unknown = 0;
+  D.mats.forEach(function (m) {
+    var min = num(m.min_stock), b = bal[m.id];
+    if (b === undefined && !min) { unknown++; return; }
+    b = b || 0;
+    if (b <= 0 || (min > 0 && b <= min)) low.push({ m: m, b: b, min: min });
+  });
+  low.sort(function (a, b) { return a.b - b.b; });
+  $('stock').innerHTML = (low.map(function (x) {
+    var out = x.b <= 0;
+    return '<div class="srow"><span>' + escHtml(x.m.name) + '</span><b style="color:' + (out ? '#b3403a' : '#a86b00') + '">' + (out ? 'نفدت' : 'قربت: ' + fmtNum(x.b) + ' ' + escHtml(x.m.unit || '')) + '</b></div>';
+  }).join('') || '<p>لا توجد خامات ناقصة ضمن المسجل.</p>') +
+    (unknown ? '<p style="font-size:.75rem;color:#7a8599">' + unknown + ' خامة من غير حركات أو حد أدنى، فلا يمكن الحكم عليها. <a href="raw-material-stock.html">مخزن الخامات</a></p>' : '');
+}
+
+async function updateStats() {
+    try {
+        var co = 'company_id=eq.' + await getCompanyId();
+        var mods = ['sales', 'purchases', 'clients', 'suppliers', 'treasury', 'production', 'employees', 'materials'];
+        await Promise.all(mods.map(async function (x) { CAN[x] = await hasPermission(x, 'view'); CAN[x + '+'] = await hasPermission(x, 'add'); }));
+        $('quick').innerHTML = QUICK.filter(function (q) { return CAN[q[1] + (q[2] === 'add' ? '+' : '')]; }).map(function (q) {
+            return '<a href="' + q[0] + '.html" style="--c:' + q[5] + '"><i class="fas ' + q[3] + '"></i>' + q[4] + '</a>';
+        }).join('');
+        var get = function (p) { return fetchAllRows('/rest/v1/' + p + '&order=id.asc'); };
+        var live = '&deleted_at=is.null&' + co;
+        var r = await Promise.all([
+      get('sales_invoices?select=client_id,client_name,invoice_date,total_amount,delivery_fee' + live),
+      get('return_invoices?select=client_id,client_name,return_date,total_return_value&' + co),
+      get('purchase_invoices?select=supplier_id,invoice_date,total_amount' + live),
+      get('treasury_transactions?select=date,amount,general_tab,private_tab,description' + live),
+      get('client_transactions?select=client_id,type,transaction_date,effect_amount&' + co),
+      get('clients?select=id,name,opening_balance&' + co),
+      get('suppliers?select=id,name,opening_balance' + live),
+      get('materials?select=id,name,unit,min_stock' + live),
+      get('raw_material_movements?select=material_id,type,quantity' + live)
+        ]);
+        if (r.some(function (x) { return !x; })) throw new Error('load');
+        D = { inv: r[0], ret: r[1], pur: r[2], tr: r[3], ctx: r[4], clients: r[5], sups: r[6], mats: r[7], rm: r[8] };
+        CAN.clients = CAN.clients && CAN.treasury && CAN.sales;
+        CAN.suppliers = CAN.suppliers && CAN.treasury && CAN.purchases;
+        renderMonth();
+        await refreshCharts(true);
+    } catch (error) {
+        console.error(error);
+        document.querySelectorAll('.stat-card .number').forEach(function (el) { el.textContent = '--'; });
+    }
+}
+async function refreshCharts(reload) {
+    if (reload) mixCache = {};
+    chartDataCache = null; seriesPromise = null;
+    var b = document.querySelector('.tabs button.active'), range = b ? parseInt(b.dataset.range) : 6;
+    if (!CAN.sales) { $('chartSkeleton').style.display = 'none'; return; }
+    await renderSalesChart(range);
+    await updateMonthlyGoal();
+    await initSparklines();
+    loadMix(range);
+}
+
+/* ============================================================ */
+        async function initSparklines() {
+            // رسوم صغيرة حقيقية من السلسلة الشهرية (آخر 6 أشهر): المبيعات، عدد الفواتير، المرتجعات
+            try {
+                var data = chartDataCache || await getSeries();
+                var wraps = document.querySelectorAll('.spark-wrap');
+                wraps.forEach(function(w) { w.style.display = ''; });
+                document.querySelectorAll('.skeleton-spark').forEach(function(el) { el.style.display = 'none'; });
+                if (!data) { wraps.forEach(function(w) { w.style.display = 'none'; }); return; }
+                var take = function(arr) { var a = arr.slice(-6); while (a.length < 2) a.unshift(0); return a; };
+                renderSpark('spark1', take(data.sales), '#1f4e6b');
+                renderSpark('spark2', take(data.counts), '#8f857a');
+                renderSpark('spark4', take(data.returns), '#a63a31');
+            } catch (error) {
+                console.error('❌ خطأ في الرسوم الصغيرة:', error);
+            }
+        }
+
+        // سطر الشرح أسفل كل كارت (معلومة حقيقية بدل "--")
+        /* ============================================================ */
+        (async function init() {
+            console.log('🎨 نظام المصنع - MGCHEM (مع Skeleton Loading)');
+
+            var token = getToken();
+            if (!token) {
+                console.warn('⚠️ لا يوجد توكن، جاري التوجيه لتسجيل الدخول...');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            var user = await loadCurrentUser();
+            if (!user) {
+                console.warn('⚠️ فشل في تحميل بيانات المستخدم');
+                return;
+            }
+
+            try {
+                var companyId = await getCompanyId();
+                if (!companyId) {
+                    console.warn('⚠️ المستخدم ليس له company_id، سيتم عرض بيانات محدودة');
+                } else {
+                    console.log('✅ company_id موجود:', companyId);
+                }
+            } catch (error) {
+                console.warn('⚠️ فشل في جلب company_id:', error.message);
+            }
+
+            $('month').value = selMonth();
+            $('month').onchange = function () { renderMonth(); refreshCharts(false); };
+            await updateStats();
+
+            setVisibleInterval(updateStats, 30000);
+        })();
+    </script>
+
+</body>
+</html>

@@ -154,7 +154,7 @@ const NAV=[['','',[['home','fa-house','الرئيسية']]],
  ['الموظفين','fa-id-badge',[['r:employees','fa-id-badge','الموظفين'],['payroll','fa-money-bill-wave','الرواتب والحضور'],['r:access','fa-user-lock','الصلاحيات']]],
  ['الإعدادات','fa-gear',[['users','fa-user-gear','المستخدمين والصلاحيات'],['audit','fa-clipboard-list','سجل التدقيق'],['import','fa-file-import','استيراد البيانات']]]];
 async function logout(){await db.auth.signOut();location.reload()}
-function render(after){if(page==='r:employees'){location.href='employees.html';return}if(['clients','suppliers','statement','materials','products','saleslog'].includes(page)){location.href=(page==='saleslog'?'sales':page)+'.html';return}history.replaceState(null,'','#'+encodeURIComponent(page));const link=([k,i,t])=>`<a data-p="${k}" class="item${k===page?' active':''}"><i class="fa-solid ${i}"></i> ${t}</a>`;
+function render(after){if(page==='home'&&!location.search.includes('signup')){location.href='index.html';return}if(page==='r:employees'){location.href='employees.html';return}if(['clients','suppliers','statement','materials','products','saleslog'].includes(page)){location.href=(page==='saleslog'?'sales':page)+'.html';return}history.replaceState(null,'','#'+encodeURIComponent(page));const link=([k,i,t])=>`<a data-p="${k}" class="item${k===page?' active':''}"><i class="fa-solid ${i}"></i> ${t}</a>`;
  const groups=NAV.map(([g,i,all])=>[g,i,all.filter(x=>allowed(x[0]))]).filter(x=>x[2].length);
  $('#nav').classList.remove('open');
  $('#nav').innerHTML=`<div class="brand"><div class="mark"><i class="fa-solid fa-industry"></i></div><div class="text">نظام المصنع<span>MGCHEM</span></div></div><div class="menu"><div class="menu-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="ns" placeholder="ابحث في القائمة…"></div>`+
@@ -539,7 +539,8 @@ let me;
 async function start(){const{data:{session}}=await db.auth.getSession();
  if(session){const{data}=await db.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(data?.is_active){me=data;PERMS=(await db.from('user_permissions').select('*')).data||[];$('#login').hidden=true;$('#app').hidden=false;return render()}
   await db.auth.signOut();$('#le').textContent='الحساب غير مفعّل'}
- $('#login').hidden=false}
+ if(!session&&!location.search.includes('signup')){location.replace('login.html');return}
+ $('#login').hidden=false;if(location.search.includes('signup'))$('#sw').click()}
 let SIGNUP=false;
 $('#sw').onclick=()=>{SIGNUP=!SIGNUP;$('#nn').hidden=!SIGNUP;$('#go').textContent=SIGNUP?'إنشاء الحساب':'دخول';$('#sw').textContent=SIGNUP?'لدي حساب بالفعل':'إنشاء حساب جديد';$('#le').textContent=''};
 $('#go').onclick=async()=>{const le=$('#le'),email=$('#em').value.trim(),password=$('#pw').value;le.textContent='';

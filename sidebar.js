@@ -37,8 +37,8 @@ var NAV=[['','',[['home','fa-house','الرئيسية']]],
  ['الموظفين','fa-id-badge',[['r:employees','fa-id-badge','الموظفين'],['payroll','fa-money-bill-wave','الرواتب والحضور'],['r:access','fa-user-lock','الصلاحيات']]],
  ['الإعدادات','fa-gear',[['users','fa-user-gear','المستخدمين والصلاحيات'],['audit','fa-clipboard-list','سجل التدقيق'],['import','fa-file-import','استيراد البيانات']]]];
 
-    function hrefOf(k){if(k==='r:employees')return'employees.html';return ['clients','suppliers','statement','materials','products','saleslog'].indexOf(k)>-1?(k==='saleslog'?'sales':k)+'.html':'index.html#'+encodeURIComponent(k)}
-    var TOP_ITEM={href:'index.html#home',icon:'fa-house',text:'الرئيسية'};
+    function hrefOf(k){if(k==='r:employees')return'employees.html';return ['clients','suppliers','statement','materials','products','saleslog'].indexOf(k)>-1?(k==='saleslog'?'sales':k)+'.html':'app.html#'+encodeURIComponent(k)}
+    var TOP_ITEM={href:'index.html',icon:'fa-house',text:'الرئيسية'};
     var GROUPS=NAV.slice(1).map(function(g,n){return{id:'g'+n,label:g[0],icon:g[1],items:g[2].map(function(x){return{href:hrefOf(x[0]),icon:x[1],text:x[2]}})}});
 
     var OPEN_BTN_IDS = ['hamburger', 'navToggle', 'openSidebar', 'menuBtn', 'menuToggle', 'sidebarToggle', 'mobileMenuBtn', 'toggleMenu'];

@@ -30,3 +30,7 @@
 - v39: products.html و sales.html (سجل المبيعات) من ROLLEX. الإنشاء والطباعة والمرتجع من شاشات MGCHEM. لم تُجرب في متصفح.
 
 - v40: employees.html من ROLLEX (البيانات في registers). الرواتب لا تستبعد الموقوف. لم تُجرب في متصفح.
+
+- v41: شاشة الدخول login.html و reset-password.html من ROLLEX. إنشاء الحساب ما زال من نموذج MGCHEM (index.html?signup). لم تُجرب في متصفح.
+
+- v42: index.html هو لوحة تحكم ROLLEX، وتطبيق MGCHEM القديم أصبح app.html. لم تُجرب في متصفح.
