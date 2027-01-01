@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8" /><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1c2e"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><link rel="icon" href="assets/img/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MGCHEM"><script defer src="pwa.js"></script>
 <script src="latin-digits.js"></script>
 <meta name="theme-color" content="#0e1c2e">
 
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
-    <title>المنتجات - QuickData ProSoft</title>
+    <title>المنتجات - MGCHEM</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1039,7 +1039,7 @@
     </style>
     <link rel="stylesheet" href="sidebar.css">
     <script src="sidebar.js" defer></script>
-</head>
+<style>/* خانات رولكس اللي مالهاش عمود في القاعدة */.form-group:has(#productFormula),.form-group:has(#productFormulaExempt),.form-group:has(#productWeight),.form-group:has(#productCostPrice),.form-group:has(#productStatus),.form-group:has(#productNotes){display:none!important}</style><script>function mgSetUnit(i,v){var s=document.getElementById(i);if(![].some.call(s.options,function(o){return o.value===v}))s.add(new Option(v,v));s.value=v}</script></head>
 <body>
 
     <div class="swatch-stripe"><span></span><span></span><span></span><span></span></div>
@@ -1111,7 +1111,7 @@
                 <div class="logo-mark"><span></span><span></span><span></span><span></span></div>
                 <div class="logo-text">
                     <h1>المنتجات</h1>
-                    <span>QuickData ProSoft</span>
+                    <span>MGCHEM</span>
                 </div>
             </div>
             <nav>
@@ -1269,19 +1269,12 @@
                 </div>
                 <div class="form-group">
                     <label>وزن المنتج <span class="required">*</span></label>
-                    <input type="number" id="productWeight" placeholder="0.00" min="0" step="0.01" value="0" required />
+                    <input type="number" id="productWeight" placeholder="0.00" min="0" step="0.01" value="0" />
                     <div class="helper-text">وزن الوحدة بالكيلوجرام أو الجرام (مطلوب للتمييز بين نفس المنتج بأوزان مختلفة)</div>
                 </div>
                 <div class="form-group">
-                    <label>عبوة المنتج</label>
-                    <select id="productUnit">
-                        <option value="لتر">لتر</option>
-                        <option value="كجم">كجم</option>
-                        <option value="جالون">جالون</option>
-                        <option value="عبوة">عبوة</option>
-                        <option value="برميل">برميل</option>
-                        <option value="قطعة">قطعة</option>
-                    </select>
+                    <label>وحدة القياس</label>
+                    <select id="productUnit"><option value="قطعة">قطعة</option><option value="عبوة">عبوة</option><option value="كرتونة">كرتونة</option><option value="طبلية">طبلية</option><option value="كجم">كجم</option><option value="لتر">لتر</option><option value="طن">طن</option><option value="جرام">جرام</option><option value="متر">متر</option><option value="رول">رول</option></select>
                 </div>
                 <div class="form-group">
                     <label>تكلفة المنتج</label>
@@ -2180,7 +2173,7 @@
             document.getElementById('productCode').value = product.product_code || '';
             document.getElementById('productName').value = product.product_name || '';
             document.getElementById('productWeight').value = product.product_weight || 0;
-            document.getElementById('productUnit').value = product.product_unit || 'لتر';
+            mgSetUnit('productUnit', product.product_unit || 'قطعة');
             document.getElementById('productCostPrice').value = product.cost_price || 0;
             document.getElementById('productSellPrice').value = product.sell_price || 0;
             document.getElementById('productMinStock').value = product.min_stock || 0;
@@ -2209,7 +2202,7 @@
             document.getElementById('productCode').value = product.product_code + '-نسخ';
             document.getElementById('productName').value = product.product_name + ' (نسخة)';
             document.getElementById('productWeight').value = product.product_weight || 0;
-            document.getElementById('productUnit').value = product.product_unit || 'لتر';
+            mgSetUnit('productUnit', product.product_unit || 'قطعة');
             document.getElementById('productCostPrice').value = product.cost_price || 0;
             document.getElementById('productSellPrice').value = product.sell_price || 0;
             document.getElementById('productMinStock').value = product.min_stock || 0;
@@ -2902,7 +2895,7 @@
         // INIT
         // ============================================================
         (async function init() {
-            console.log('🏭 صفحة المنتجات - QuickData ProSoft');
+            console.log('🏭 صفحة المنتجات - MGCHEM');
             console.log('🔗 Supabase URL:', SUPABASE_URL);
 
             var token = getToken();
@@ -2930,5 +2923,6 @@
         })();
     </script>
 
+<script src="lang.js"></script><script src="lang-pages.js"></script>
 </body>
 </html>

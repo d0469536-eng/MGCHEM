@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" /><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1c2e"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><link rel="icon" href="assets/img/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MGCHEM"><script defer src="pwa.js"></script>
+<script src="latin-digits.js"></script>
+<meta name="theme-color" content="#0e1c2e">
+
+
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>الخزينة - QuickData ProSoft</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="supabase-client.js"></script>
+        <link rel="stylesheet" href="theme.css">
+
+<style>
+        /* ============================================================
+           تصميم فاخر - ثيم فاتح أنيق
+           ============================================================ */
+        
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-page);
+            background-image: 
+                radial-gradient(ellipse 800px 600px at 10% -10%, rgba(184, 148, 42, 0.04), transparent 60%),
+                radial-gradient(ellipse 600px 400px at 90% 100%, rgba(184, 148, 42, 0.03), transparent 50%);
+            color: var(--text-primary);
+            direction: rtl;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        ::-webkit-scrollbar { width: 14px; height: 12px; }
+        ::-webkit-scrollbar-track { background: rgba(14,28,46,0.07); }
+        ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; border: 3px solid rgba(14,28,46,0.07); min-height: 48px; }
+        html { overflow-y: scroll; scrollbar-width: auto; scrollbar-color: var(--gold) rgba(14,28,46,0.07); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gold-dark); }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0 18px;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 14px; }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header h1 i {
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: #fff;
+            background: var(--gold-gradient);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-gold);
+        }
+        .header h1 span { color: var(--gold); }
+
+        .header .back-btn {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 8px 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header .back-btn:hover {
+            background: var(--bg-page);
+            border-color: var(--gold);
+            color: var(--text-secondary);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .treasury-info {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 22px 28px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .treasury-info::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 3px;
+            background: var(--gold-gradient);
+        }
+        .treasury-info:hover { box-shadow: var(--shadow-md); }
+
+        .treasury-info .name { font-size: 1.2rem; font-weight: 800; color: var(--text-secondary); }
+        .treasury-info .sub { font-size: 0.7rem; color: var(--text-light); margin-top: 2px; }
+
+        .treasury-info .balance { text-align: left; }
+        .treasury-info .balance .label {
+            font-size: 0.65rem;
+            color: var(--text-light);
+            font-weight: 700;
+            display: block;
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .treasury-info .balance #treasuryBalance {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--success);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--gold-gradient);
+        }
+        .stat-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        .stat-card .value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .stat-card .value.green { color: var(--success); }
+        .stat-card .value.red { color: var(--danger); }
+        .stat-card .value.gold { color: var(--gold); }
+        .stat-card .label {
+            font-size: 0.62rem;
+            color: var(--text-light);
+            font-weight: 700;
+            margin-top: 4px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .sort-options {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .sort-options label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .sort-options label input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--gold);
+        }
+        .sort-options .sort-hint {
+            font-size: 0.6rem;
+            color: var(--text-light);
+            margin-right: auto;
+        }
+
+
+        /* ===== بحث لحظي في البيان ===== */
+        .desc-search {
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+            margin: 0 0 14px; padding: 10px 14px;
+            background: var(--surface, #fff); border: 1px solid var(--line, #ddd); border-radius: 12px;
+        }
+        .desc-search .ds-box { position: relative; flex: 1 1 280px; min-width: 200px; }
+        .desc-search .ds-box > i.fa-search { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--ink-3, #888); pointer-events: none; }
+        .desc-search input[type="search"] {
+            width: 100%; box-sizing: border-box; padding: 10px 38px 10px 38px;
+            border: 1.5px solid var(--line, #ccc); border-radius: 10px; font: inherit; font-size: .95rem;
+            background: #fff; color: inherit;
+        }
+        .desc-search input[type="search"]:focus { outline: none; border-color: var(--accent, #c9a227); box-shadow: 0 0 0 3px rgba(201,162,39,.18); }
+        .desc-search .ds-clear {
+            position: absolute; top: 50%; left: 8px; transform: translateY(-50%);
+            border: none; background: none; cursor: pointer; color: var(--ink-3, #888); font-size: .95rem; display: none; padding: 4px 6px;
+        }
+        .desc-search .ds-info { font-size: .85rem; color: var(--ink-2, #555); white-space: nowrap; }
+        .desc-search .ds-info b { color: var(--primary, #222); }
+        .desc-search .ds-info .in { color: #0a7a3e; font-weight: 700; }
+        .desc-search .ds-info .out { color: #b3261e; font-weight: 700; }
+        .desc-search .ds-copy {
+            border: 1px solid var(--line, #ccc); background: #fff; border-radius: 10px; padding: 9px 14px;
+            cursor: pointer; font: inherit; font-size: .85rem; font-weight: 700; color: inherit;
+        }
+        .desc-search .ds-copy:hover { border-color: var(--accent, #c9a227); }
+        .desc-search .ds-copy:disabled { opacity: .45; cursor: not-allowed; }
+        tbody td.desc mark.hl { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 3px; }
+
+        .actions-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .actions-row .btn-action {
+            padding: 9px 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: var(--shadow-sm);
+        }
+        .actions-row .btn-action:hover {
+            background: var(--bg-page);
+            border-color: var(--gold);
+            color: var(--text-secondary);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .actions-row .btn-action.primary {
+            background: var(--gold-gradient);
+            color: #fff;
+            border: none;
+            box-shadow: var(--shadow-gold);
+        }
+        .actions-row .btn-action.primary:hover {
+            box-shadow: 0 6px 28px rgba(184, 148, 42, 0.30);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+        .actions-row .btn-action.secondary {
+            background: linear-gradient(135deg, #3a7a6a, #2a6a5a);
+            color: #fff;
+            border: none;
+            box-shadow: 0 4px 16px rgba(42, 106, 90, 0.20);
+        }
+        .actions-row .btn-action.secondary:hover {
+            box-shadow: 0 6px 24px rgba(42, 106, 90, 0.30);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+        .actions-row .btn-action.export {
+            background: transparent;
+            color: var(--success);
+            border-color: rgba(26, 138, 90, 0.25);
+        }
+        .actions-row .btn-action.export:hover {
+            background: var(--success-bg);
+            border-color: var(--success);
+        }
+        .actions-row .btn-action.import {
+            background: transparent;
+            color: var(--gold);
+            border-color: rgba(184, 148, 42, 0.25);
+        }
+        .actions-row .btn-action.import:hover {
+            background: var(--gold-glow);
+            border-color: var(--gold);
+        }
+        .actions-row .btn-action.refresh {
+            background: transparent;
+            color: var(--text-light);
+            border-color: var(--border-color);
+        }
+        .actions-row .btn-action.refresh:hover {
+            background: var(--bg-page);
+            color: var(--text-secondary);
+        }
+
+        .transfer-section {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+        .transfer-section:hover { box-shadow: var(--shadow-md); }
+        .transfer-section h3 {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .transfer-section h3 i { color: var(--gold); }
+
+        .transfer-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+        .transfer-row .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .transfer-row .form-group label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        .transfer-row .form-group label .required { color: var(--danger); }
+        .transfer-row .form-group select,
+        .transfer-row .form-group input {
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-family: inherit;
+            outline: none;
+            width: 100%;
+            transition: var(--transition);
+        }
+        .transfer-row .form-group select:focus,
+        .transfer-row .form-group input:focus {
+            border-color: var(--gold);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px var(--gold-glow);
+        }
+        .transfer-row .form-group select option {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+        }
+
+        .btn-transfer {
+            padding: 8px 24px;
+            background: linear-gradient(135deg, #3a7a6a, #2a6a5a);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 0.78rem;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+            transition: var(--transition);
+            box-shadow: 0 4px 16px rgba(42, 106, 90, 0.20);
+        }
+        .btn-transfer:hover {
+            box-shadow: 0 6px 24px rgba(42, 106, 90, 0.30);
+            transform: translateY(-2px);
+        }
+        .btn-transfer:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .transfer-note {
+            margin-top: 10px;
+            font-size: 0.68rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .transfer-note strong { color: var(--gold); }
+
+        .table-wrapper {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        .table-wrapper:hover { box-shadow: var(--shadow-md); }
+        .table-scroll { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.72rem;
+            min-width: 1180px;
+        }
+
+        thead {
+            background: var(--bg-page);
+            border-bottom: 2px solid var(--border-color);
+        }
+        thead th {
+            padding: 12px 14px;
+            text-align: center;
+            font-size: 0.6rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+        }
+        thead th i {
+            margin-left: 4px;
+            color: var(--gold);
+            font-size: 0.55rem;
+        }
+
+        tbody tr { transition: var(--transition); }
+        tbody tr:nth-child(even) { background: rgba(184, 148, 42, 0.02); }
+        tbody tr:hover { background: var(--bg-card-hover); }
+        tbody tr:hover td { position: relative; }
+        tbody tr:hover td:first-child::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--gold-gradient);
+        }
+        tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+        tbody tr:last-child td { border-bottom: none; }
+
+        tbody tr.imported-row { border-right: 3px solid var(--gold); }
+        tbody tr.imported-row td:first-child::before {
+            content: '📥';
+            margin-left: 4px;
+            font-size: 0.7rem;
+        }
+        tbody tr.imported-row td { background: rgba(184, 148, 42, 0.03); }
+        tbody tr.imported-row:hover td { background: rgba(184, 148, 42, 0.08); }
+
+        .badge-type {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 50px;
+            font-size: 0.56rem;
+            font-weight: 700;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+        .badge-type.incoming {
+            background: var(--success-bg);
+            color: var(--success);
+            border-color: rgba(26, 138, 90, 0.15);
+        }
+        .badge-type.outgoing {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: rgba(184, 69, 58, 0.15);
+        }
+        .badge-type.transfer {
+            background: rgba(42, 106, 90, 0.08);
+            color: #3a7a6a;
+            border-color: rgba(42, 106, 90, 0.15);
+        }
+        .badge-type.opening {
+            background: var(--gold-glow);
+            color: var(--gold);
+            border-color: rgba(184, 148, 42, 0.15);
+        }
+
+        .amount-in {
+            color: var(--success);
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .amount-out {
+            color: var(--danger);
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .balance-cell {
+            color: var(--gold);
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: nowrap;
+        }
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            padding: 5px 10px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            font-family: inherit;
+            white-space: nowrap;
+            transition: var(--transition);
+            border-radius: var(--radius-sm);
+        }
+        .action-btn:hover { transform: scale(1.05); }
+        .action-btn.edit { color: var(--gold); border-color: var(--gold); }
+        .action-btn.edit:hover { background: var(--gold-glow); }
+        .action-btn.delete { color: var(--danger); border-color: var(--danger); }
+        .action-btn.delete:hover { background: var(--danger-bg); }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-light);
+        }
+        .empty-state i {
+            font-size: 2.4rem;
+            display: block;
+            margin-bottom: 12px;
+            opacity: 0.3;
+            color: var(--gold);
+        }
+        .empty-state p { font-size: 0.85rem; }
+        .empty-state a {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .empty-state a:hover { text-decoration: underline; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(6px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-box {
+            background: var(--bg-card);
+            border-radius: var(--radius-2xl);
+            max-width: 520px;
+            width: 100%;
+            padding: 32px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-xl);
+            animation: modalIn 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        @keyframes modalIn {
+            from { transform: scale(0.96) translateY(20px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .modal-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 4px;
+            background: var(--gold-gradient);
+            border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+        }
+
+        .modal-box .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid var(--bg-page);
+        }
+        .modal-box .modal-header h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal-box .modal-header h3 i { color: var(--gold); }
+        .modal-box .modal-header .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-box .modal-header .close-modal:hover {
+            background: var(--bg-page);
+            color: var(--text-secondary);
+        }
+
+        .modal-box .form-group { margin-bottom: 16px; }
+        .modal-box .form-group label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+        .modal-box .form-group label .required { color: var(--danger); }
+        .modal-box .form-group input,
+        .modal-box .form-group textarea,
+        .modal-box .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-family: inherit;
+            outline: none;
+            transition: var(--transition);
+        }
+        .modal-box .form-group input:focus,
+        .modal-box .form-group textarea:focus,
+        .modal-box .form-group select:focus {
+            border-color: var(--gold);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px var(--gold-glow);
+        }
+        .modal-box .form-group textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+        .modal-box .form-group input[type="file"] {
+            padding: 10px;
+            background: var(--bg-page);
+            cursor: pointer;
+        }
+        .modal-box .form-group input[type="file"]::-webkit-file-upload-button {
+            background: var(--gold-gradient);
+            color: #fff;
+            border: none;
+            padding: 6px 18px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.7rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .modal-box .form-group input[type="file"]::-webkit-file-upload-button:hover {
+            transform: scale(1.02);
+        }
+        .modal-box .helper-text {
+            font-size: 0.6rem;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .modal-box .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+        .modal-box .form-actions .btn-save {
+            padding: 10px 28px;
+            background: var(--gold-gradient);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: var(--transition);
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: var(--shadow-gold);
+        }
+        .modal-box .form-actions .btn-save:hover {
+            box-shadow: 0 6px 28px rgba(184, 148, 42, 0.30);
+            transform: translateY(-2px);
+        }
+        .modal-box .form-actions .btn-save:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .modal-box .form-actions .btn-cancel {
+            padding: 10px 24px;
+            background: var(--bg-page);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .modal-box .form-actions .btn-cancel:hover {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+        }
+
+        /* ============================================================
+           ✅ تنسيق مودال "تعديل الحركة" بالعرض بدل الطول: بنوسّع الصندوق
+           ونحوّل الحقول لشبكة أعمدة (3 أعمدة على الشاشات الواسعة) بدل ما
+           تكون كلها تحت بعض عمودًا واحدًا طويل، مع تصغير خفيف للعناصر
+           (padding وخط أصغر) عشان المودال يبان مضغوط ومريح أكتر.
+           ============================================================ */
+        #editModal .modal-box {
+            max-width: 860px;
+            padding: 22px 26px;
+        }
+        #editModal .modal-header { margin-bottom: 14px; padding-bottom: 10px; }
+        #editModal .modal-header h3 { font-size: 0.95rem; }
+        #editModal #editForm {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px 14px;
+            align-items: start;
+        }
+        #editModal .form-group { margin-bottom: 8px; }
+        #editModal .form-group label { font-size: 0.62rem; margin-bottom: 4px; }
+        #editModal .form-group input,
+        #editModal .form-group select,
+        #editModal .form-group textarea {
+            padding: 7px 10px;
+            font-size: 0.76rem;
+        }
+        #editModal .form-group textarea { min-height: 42px; }
+        #editModal .helper-text { font-size: 0.55rem; margin-top: 3px; }
+        /* العناصر اللي المفروض تاخد عرض الصف بالكامل مش عمود واحد بس */
+        #editModal #editTransferNote,
+        #editModal #editClientSelectionGroup,
+        #editModal #editConvertToTransferGroup,
+        #editModal #editTargetTreasuryGroup,
+        #editModal .form-actions {
+            grid-column: 1 / -1;
+        }
+        #editModal #editTransferNote { padding: 8px 10px; margin-bottom: 4px; font-size: 0.72rem; }
+        #editModal .form-actions { margin-top: 12px; padding-top: 12px; }
+        #editModal .form-actions .btn-save,
+        #editModal .form-actions .btn-cancel { padding: 8px 22px; font-size: 0.78rem; }
+
+        @media (max-width: 900px) {
+            #editModal #editForm { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            #editModal #editForm { grid-template-columns: 1fr; }
+        }
+
+        /* ============================================================
+           ✅ تنسيق مودال "إضافة حركة جديدة" بالعرض بدل الطول: الصندوق
+           مرتّب في شبكة عمودين للحقول القصيرة، والحقول الطويلة (البيان،
+           التبويبات، اختيار العميل) تاخد عرض الصف بالكامل. العناصر هنا
+           مضغوطة (padding وخط أصغر) عشان النافذة تبقى مريحة ومش كبيرة.
+           ============================================================ */
+        #addModal .modal-box {
+            max-width: 620px;
+            padding: 20px 24px;
+        }
+        #addModal .modal-header { margin-bottom: 14px; padding-bottom: 10px; }
+        #addModal .modal-header h3 { font-size: 1rem; }
+        #addModal #addForm {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px 14px;
+            align-items: start;
+        }
+        #addModal .form-group { margin-bottom: 10px; }
+        #addModal .form-group label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        #addModal .form-group label i { color: var(--gold); font-size: 0.85em; }
+        #addModal .form-group input,
+        #addModal .form-group select,
+        #addModal .form-group textarea {
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            border-radius: var(--radius-sm);
+        }
+        #addModal .helper-text {
+            font-size: 0.65rem !important;
+            color: var(--text-muted) !important;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+        #addModal .client-suggestions .suggestions-list .suggestion-item { font-size: 0.78rem; padding: 6px 12px; }
+
+        /* الحقول اللي المفروض تاخد عرض الصف بالكامل مش عمود واحد بس */
+        #addModal #addDescriptionGroup,
+        #addModal #addGeneralTabGroup,
+        #addModal #clientSelectionGroup,
+        #addModal #addPrivateTabGroup,
+        #addModal .form-actions {
+            grid-column: 1 / -1;
+        }
+
+        #addModal .form-actions {
+            margin-top: 6px;
+            padding-top: 12px;
+        }
+        #addModal .form-actions .btn-save,
+        #addModal .form-actions .btn-cancel {
+            padding: 9px 22px;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 640px) {
+            #addModal .modal-box { max-width: 94vw; padding: 16px; }
+            #addModal #addForm { grid-template-columns: 1fr; }
+        }
+
+        /* ============================================================
+           ✅ رسالة نجاح تظهر في منتصف نافذة "إضافة حركة" بعد الحفظ،
+           بدل ما النافذة تقفل وترجع تتفتح تاني. الرسالة بتظهر فوق
+           الفورم بالكامل لثانية ونص تقريبًا ثم تختفي، وفي نفس الوقت
+           بيتم تفريغ الحقول عشان تبقى جاهزة لإدخال حركة جديدة فورًا.
+           ============================================================ */
+        .add-success-overlay {
+            position: absolute;
+            inset: 0;
+            background: var(--bg-card);
+            border-radius: var(--radius-2xl);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.96);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 30;
+        }
+        .add-success-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1);
+        }
+        .add-success-overlay .add-success-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--success);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 20px rgba(30, 120, 86, 0.35);
+            animation: addSuccessPop 0.4s ease;
+        }
+        @keyframes addSuccessPop {
+            0% { transform: scale(0.4); opacity: 0; }
+            60% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        .add-success-overlay .add-success-text {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 0 20px;
+            line-height: 1.5;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 400px;
+            width: 100%;
+        }
+        .toast {
+            background: var(--bg-card);
+            padding: 14px 20px;
+            border-radius: var(--radius-lg);
+            border-right: 4px solid var(--gold);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.35s ease;
+            border: 1px solid var(--border-color);
+            width: 100%;
+        }
+        .toast.success { border-right-color: var(--success); }
+        .toast.error { border-right-color: var(--danger); }
+        .toast .icon { font-size: 1.1rem; flex-shrink: 0; }
+        .toast .icon.success { color: var(--success); }
+        .toast .icon.error { color: var(--danger); }
+        .toast .content { flex: 1; }
+        .toast .content .title { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); }
+        .toast .content .message { font-size: 0.7rem; color: var(--text-muted); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        #importProgress {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: var(--bg-input);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+        #importProgress .progress-bar {
+            background: var(--bg-page);
+            border-radius: var(--radius-sm);
+            height: 6px;
+            overflow: hidden;
+        }
+        #importProgress .progress-bar .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--gold-gradient);
+            transition: width 0.3s ease;
+            border-radius: var(--radius-sm);
+        }
+        #importProgress .progress-text {
+            font-size: 0.65rem;
+            color: var(--text-light);
+            margin-top: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+        #importProgress .progress-text .status {
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .client-suggestions {
+            position: relative;
+            width: 100%;
+        }
+        .client-suggestions .suggestions-list {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            left: 0;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 999;
+            display: none;
+            box-shadow: var(--shadow);
+            margin-top: 2px;
+        }
+        .client-suggestions .suggestions-list.show { display: block; }
+        .client-suggestions .suggestions-list .suggestion-item {
+            padding: 8px 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.8rem;
+        }
+        .client-suggestions .suggestions-list .suggestion-item:last-child { border-bottom: none; }
+        .client-suggestions .suggestions-list .suggestion-item:hover { background: var(--gold-glow); }
+        .client-suggestions .suggestions-list .suggestion-item .client-phone {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .container { padding: 0 6px; }
+            .transfer-row { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .header { flex-direction: column; gap: 12px; align-items: flex-start; }
+            .header h1 { font-size: 1.2rem; }
+            .header h1 i { width: 36px; height: 36px; font-size: 0.85rem; }
+            .treasury-info { flex-direction: column; align-items: flex-start; padding: 18px 20px; }
+            .treasury-info .balance { text-align: right; width: 100%; }
+            .treasury-info .balance #treasuryBalance { font-size: 1.4rem; }
+            .actions-row { flex-direction: column; }
+            .actions-row .btn-action { width: 100%; justify-content: center; }
+            .sort-options { flex-direction: column; align-items: flex-start; }
+            .sort-options .sort-hint { margin-right: 0; }
+            .modal-box { padding: 20px; margin: 10px; }
+            .modal-box .form-actions { flex-direction: column; }
+            .modal-box .form-actions .btn-save { width: 100%; justify-content: center; }
+            .modal-box .form-actions .btn-cancel { width: 100%; justify-content: center; }
+            table { font-size: 0.65rem; min-width: 0; width: 100%; }
+            thead th, tbody td { padding: 8px 10px; }
+            .badge-type { font-size: 0.5rem; padding: 2px 10px; }
+            .action-btn { font-size: 0.6rem; padding: 4px 6px; }
+            .action-btn span { display: none; }
+
+            /* ✅ على الموبايل: يظهر بس (التاريخ - البيان - وارد - صادر - الرصيد - إجراءات)
+               ويتخفي الباقي (رقم الحركة - النوع - التبويب العام - التبويب الخاص).
+               ملحوظة: عمود "إجراءات" اتشال من قائمة الإخفاء لأنه كان بيخفي
+               زرار التعديل والحذف بالكامل على الموبايل ويمنع المستخدم من
+               الوصول لهم خالص. */
+            .table-scroll thead th:nth-child(1), .table-scroll tbody td:nth-child(1),
+            .table-scroll thead th:nth-child(4), .table-scroll tbody td:nth-child(4),
+            .table-scroll thead th:nth-child(7), .table-scroll tbody td:nth-child(7),
+            .table-scroll thead th:nth-child(8), .table-scroll tbody td:nth-child(8) {
+                display: none;
+            }
+
+            /* ✅ نضمن ظهور عمود الإجراءات وأزراره بشكل واضح على الموبايل،
+               مع مساحة كافية للزرارين جنب بعض بدل ما ينضغطوا أو يختفوا.
+               على الموبايل بنخفي نص الزرار ("تعديل"/"حذف") ونسيب الأيقونة
+               بس عشان نوفر مساحة، لكن الأيقونة برضه محاطة بخلفية وحدود
+               واضحة فمش هتختفي حتى لو خط الأيقونات فشل يتحمّل. */
+            .table-scroll thead th:nth-child(10), .table-scroll tbody td:nth-child(10) {
+                display: table-cell;
+                white-space: nowrap;
+                min-width: 70px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 { font-size: 1rem; }
+            .header h1 i { width: 32px; height: 32px; font-size: 0.75rem; }
+            .treasury-info .balance #treasuryBalance { font-size: 1.2rem; }
+            table { font-size: 0.58rem; min-width: 0; width: 100%; }
+            thead th, tbody td { padding: 6px 8px; }
+            .stat-card .value { font-size: 1rem; }
+            .action-btn { font-size: 0.6rem; padding: 2px 4px; }
+        }
+
+        /* ============================================================
+           ✅ مؤشر تحميل الصفحة بالكامل
+           الفكرة: الصفحة (.container) تفضل مخفية تماماً لحد ما البيانات
+           تخلص تحميل، وبدالها يظهر مؤشر تحميل في نص الشاشة. أول ما
+           التحميل يخلص، بنشيل المؤشر ونظهر الصفحة كاملة ومعاها البيانات
+           جاهزة من غير أي "فلاش" أو ظهور فاضي.
+           ============================================================ */
+        body.is-loading .container { display: none; }
+
+        .page-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-page);
+        }
+        .page-loader.hidden { display: none; }
+        .page-loader .loader-box { text-align: center; }
+        .page-loader .loader-spinner {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--gold);
+            animation: page-loader-spin 0.8s linear infinite;
+        }
+        .page-loader .loader-text {
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .page-loader .loader-sub {
+            color: var(--text-muted, var(--ink-3, #928c79));
+            font-size: 0.8rem;
+            margin-top: 6px;
+        }
+        @keyframes page-loader-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============================================================
+           جدول الحركات: خط أصغر قليلًا + بدون التفاف نص (كل صف في سطر واحد)
+           (يُطبَّق على الديسكتوب فقط؛ الموبايل له قواعده الخاصة أعلاه)
+           ============================================================ */
+        @media (min-width: 769px) {
+            .table-scroll table { min-width: 0 !important; width: 100%; table-layout: auto; }
+            .table-scroll thead th {
+                font-size: 0.78rem !important; padding: 10px 6px !important;
+                white-space: nowrap !important; letter-spacing: 0 !important; width: 1%;
+            }
+            .table-scroll thead th i { font-size: 0.7rem !important; margin-left: 3px; }
+            .table-scroll tbody td {
+                font-size: 0.8rem !important; padding: 8px 6px !important;
+                white-space: nowrap !important; vertical-align: middle; width: 1%;
+            }
+            /* البيان: ياخد المساحة المتبقية بس ويتقطع بنقاط (…) بدل ما يزق عمود الإجراءات برّه الشاشة */
+            .table-scroll thead th:nth-child(3) { width: auto; }
+            .table-scroll tbody td.desc {
+                width: 100%; max-width: 0; min-width: 90px;
+                text-align: right; overflow: hidden; text-overflow: ellipsis;
+            }
+            /* التبويب العام/الخاص: عرض أقصى مع نقاط */
+            .table-scroll tbody td.tab-cell { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+            .table-scroll .amount-in, .table-scroll .amount-out, .table-scroll .balance-cell {
+                font-size: 0.8rem !important; letter-spacing: 0;
+            }
+            .table-scroll .badge-type { font-size: 0.68rem !important; padding: 2px 8px; }
+            .table-scroll .actions-cell { gap: 4px; }
+            .table-scroll .action-btn { font-size: 0.72rem !important; padding: 3px 7px; gap: 4px; }
+        }
+
+
+        /* ============================================================
+           اللوحة العلوية: هوية الخزينة + الرصيد (Hero) + الإحصائيات + الأزرار
+           ============================================================ */
+        .top-panel {
+            position: relative; overflow: hidden;
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 20px; box-shadow: var(--shadow-sm);
+            padding: 16px 18px 14px; margin-bottom: 12px;
+        }
+        .top-panel::before { content: ''; position: absolute; top: 0; right: 0; left: 0; height: 4px; background: var(--gold-gradient); }
+        .tp-row { display: grid; grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1.5fr); align-items: center; gap: 16px; }
+        .tp-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .tp-back {
+            width: 38px; height: 38px; border-radius: 12px; flex: 0 0 auto;
+            display: flex; align-items: center; justify-content: center; text-decoration: none;
+            border: 1px solid var(--border-color); background: var(--bg-page); color: var(--text-muted); transition: var(--transition);
+        }
+        .tp-back:hover { border-color: var(--gold); color: var(--gold-dark); transform: translateX(2px); }
+        .tp-icon {
+            width: 44px; height: 44px; border-radius: 14px; flex: 0 0 auto; color: #fff; font-size: 1.1rem;
+            display: flex; align-items: center; justify-content: center; background: var(--gold-gradient); box-shadow: var(--shadow-md);
+        }
+        .tp-idtext { min-width: 0; }
+        .tp-name { font-size: 1.1rem; font-weight: 800; color: var(--text-secondary); line-height: 1.35; overflow-wrap: anywhere; }
+        .tp-sub { font-size: .7rem; color: var(--text-light); margin-top: 1px; }
+
+        /* الرصيد: بطاقة داكنة بارزة، الأخضر للموجب والأحمر للسالب */
+        .tp-balance {
+            text-align: center; padding: 10px 26px; border-radius: 16px; min-width: 210px;
+            background: linear-gradient(135deg, #12263f 0%, #1f3a5f 100%);
+            box-shadow: 0 8px 22px rgba(14, 28, 46, .28);
+        }
+        .tp-balance .label { display: block; font-size: .66rem; font-weight: 700; color: rgba(255,255,255,.7); letter-spacing: .4px; margin-bottom: 2px; }
+        .tp-balance #treasuryBalance { font-size: 1.65rem; font-weight: 700; color: #7be0ad; font-family: 'JetBrains Mono', monospace; white-space: nowrap; line-height: 1.2; }
+        .tp-balance.neg #treasuryBalance { color: #ff9d95; }
+
+        .tp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .tp-stat {
+            display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 14px; min-width: 0;
+            background: var(--bg-page); border: 1px solid var(--border-color);
+        }
+        .tp-stat .ico {
+            width: 30px; height: 30px; border-radius: 10px; flex: 0 0 auto; font-size: .8rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .tp-stat .txt { min-width: 0; line-height: 1.25; }
+        .tp-stat .l { display: block; font-size: .64rem; font-weight: 700; color: var(--text-light); white-space: nowrap; }
+        .tp-stat .v { display: block; font-family: 'JetBrains Mono', monospace; font-size: .9rem; font-weight: 700; white-space: nowrap; }
+        .tp-stat.in  .ico { background: rgba(26,138,90,.14); color: var(--success); }  .tp-stat.in  .v { color: var(--success); }
+        .tp-stat.out .ico { background: rgba(192,57,43,.13); color: var(--danger); }   .tp-stat.out .v { color: var(--danger); }
+        .tp-stat.cnt .ico { background: rgba(184,148,42,.16); color: var(--gold-dark); } .tp-stat.cnt .v { color: var(--gold-dark); }
+
+        /* ---- نظام الأزرار: مجموعتان ---- */
+        .tp-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border-color); }
+        .tp-group { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tp-actions .btn-action {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent;
+            font-family: inherit; font-size: .8rem; font-weight: 800; white-space: nowrap; cursor: pointer;
+            transition: transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
+        }
+        .tp-actions .btn-action i { font-size: .9rem; }
+        .tp-actions .btn-action:hover { transform: translateY(-1px); }
+        .tp-actions .btn-action:active { transform: translateY(0); }
+        /* الأزرار الرئيسية: ملوّنة بتدرّج */
+        .tp-actions .btn-action.count   { background: linear-gradient(135deg, #1f3a5f, #0e1c2e); color: #fff; box-shadow: 0 4px 12px rgba(14,28,46,.28); }
+        .tp-actions .btn-action.add     { background: linear-gradient(135deg, #1fa36f, #137a52); color: #fff; box-shadow: 0 4px 12px rgba(19,122,82,.28); }
+        .tp-actions .btn-action.opening { background: var(--gold-gradient); color: #fff; box-shadow: 0 4px 12px rgba(184,148,42,.32); }
+        .tp-actions .btn-action.transfer{ background: linear-gradient(135deg, #2f8f9e, #1f6f7d); color: #fff; box-shadow: 0 4px 12px rgba(31,111,125,.28); }
+        .tp-actions .btn-action.count:hover   { box-shadow: 0 6px 16px rgba(14,28,46,.36); }
+        .tp-actions .btn-action.add:hover     { box-shadow: 0 6px 16px rgba(19,122,82,.36); }
+        .tp-actions .btn-action.opening:hover { box-shadow: 0 6px 16px rgba(184,148,42,.4); }
+        .tp-actions .btn-action.transfer:hover{ box-shadow: 0 6px 16px rgba(31,111,125,.36); }
+        /* أزرار الأدوات: فاتحة (tonal) بأيقونة ملوّنة */
+        .tp-actions .btn-action.tool { background: var(--bg-page); color: var(--text-secondary); border-color: var(--border-color); box-shadow: none; padding: 0 13px; }
+        .tp-actions .btn-action.tool:hover { background: #fff; border-color: var(--gold); box-shadow: var(--shadow-sm); }
+        .tp-actions .btn-action.tool.xl i { color: #1a8a5a; }
+        .tp-actions .btn-action.tool.pdf i { color: #c0392b; }
+        .tp-actions .btn-action.tool.imp i { color: var(--gold-dark); }
+        .tp-actions .btn-action.tool.rfs i { color: var(--text-light); }
+        .tp-actions .btn-action.tool.rfs:hover i { color: var(--text-secondary); }
+
+        .desc-search .ds-toggles { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+        .desc-search .ds-toggles label { display: flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 700; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+        .desc-search .ds-toggles input { width: 16px; height: 16px; accent-color: var(--gold); cursor: pointer; }
+
+        @media (max-width: 960px) {
+            .tp-row { grid-template-columns: 1fr auto; }
+            .tp-stats { grid-column: 1 / -1; }
+        }
+        @media (max-width: 640px) {
+            .top-panel { padding: 12px 12px 12px; border-radius: 16px; }
+            .tp-row { grid-template-columns: 1fr; gap: 12px; }
+            .tp-balance { min-width: 0; width: 100%; padding: 10px 14px; }
+            .tp-balance #treasuryBalance { font-size: 1.55rem; }
+            .tp-name { font-size: 1rem; }
+            .tp-stats { gap: 6px; }
+            .tp-stat { flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px; }
+            .tp-stat .v { font-size: .85rem; }
+            .tp-actions { flex-direction: column; align-items: stretch; margin-top: 12px; padding-top: 12px; }
+            .tp-group { width: 100%; }
+            /* الرئيسية: 2×2 */
+            .tp-group.prim { display: grid; grid-template-columns: 1fr 1fr; }
+            .tp-group.prim .btn-action { height: 44px; padding: 0 8px; font-size: .78rem; }
+            /* الأدوات: 4 أعمدة أيقونة فوق النص */
+            .tp-group.tools { display: grid; grid-template-columns: repeat(4, 1fr); }
+            .tp-group.tools .btn-action { flex-direction: column; height: 52px; gap: 3px; padding: 0 4px; font-size: .66rem; }
+            .tp-group.tools .btn-action i { font-size: 1rem; }
+        }
+
+        /* ============================================================
+           جرد النقدية
+           ============================================================ */
+        .cc-box { max-width: 880px; padding: 24px 26px; }
+        .cc-tabs { display: flex; gap: 6px; margin: -4px 0 14px; }
+        .cc-tabs button {
+            border: 1px solid var(--border-color); background: var(--bg-page); color: var(--text-muted);
+            padding: 7px 16px; border-radius: 999px; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
+        }
+        .cc-tabs button.active { background: var(--text-secondary); color: #fff; border-color: transparent; }
+        .cc-meta { display: grid; grid-template-columns: 170px 1fr; gap: 12px; margin-bottom: 14px; }
+        .cc-meta label { display: block; font-size: .72rem; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
+        .cc-meta input { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border-color); border-radius: 10px; font: inherit; font-size: .88rem; background: #fff; }
+        .cc-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; align-items: start; }
+        .cc-table { width: 100%; min-width: 0; border-collapse: collapse; font-size: .88rem; table-layout: auto; }
+        .cc-table thead { background: transparent; border-bottom: none; }
+        .cc-table th { letter-spacing: 0; text-transform: none; white-space: nowrap; }
+        .cc-table td { text-align: right; }
+        .cc-table tbody tr:nth-child(even) { background: transparent; }
+        .cc-table tbody tr:hover { background: rgba(184,148,42,.05); }
+        .cc-table th { text-align: right; font-size: .7rem; color: var(--text-light); padding: 6px 8px; border-bottom: 2px solid var(--border-color); }
+        .cc-table td { padding: 5px 8px; border-bottom: 1px solid var(--border-color); }
+        .cc-table tbody tr:last-child td { border-bottom: 1px solid var(--border-color); }
+        .cc-table td.den { font-weight: 800; color: var(--text-secondary); white-space: nowrap; }
+        .cc-table td.den small { font-weight: 600; color: var(--text-light); font-size: .68rem; margin-right: 4px; }
+        .cc-table td.sub { font-family: 'JetBrains Mono', monospace; font-weight: 700; text-align: left; white-space: nowrap; color: var(--text-muted); }
+        .cc-table input { width: 96px; padding: 7px 10px; border: 1.5px solid var(--border-color); border-radius: 9px; font: inherit; font-family: 'JetBrains Mono', monospace; font-size: .95rem; text-align: center; background: #fff; }
+        .cc-table input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,148,42,.18); }
+        .cc-table input:disabled { background: var(--bg-page); color: var(--text-secondary); }
+        .cc-table tr.has-value td.sub { color: var(--text-secondary); }
+        .cc-table tr.other input { width: 150px; }
+        .cc-side { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 0; }
+        .cc-line { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--bg-page); border: 1px solid var(--border-color); font-size: .82rem; font-weight: 700; color: var(--text-muted); }
+        .cc-line b { font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; color: var(--text-secondary); }
+        .cc-result { border-radius: 16px; padding: 18px 16px; text-align: center; border: 2px solid transparent; transition: all .2s; }
+        .cc-result .cc-ico { font-size: 2rem; display: block; margin-bottom: 4px; }
+        .cc-result .cc-tt { font-size: .95rem; font-weight: 800; }
+        .cc-result .cc-amt { font-family: 'JetBrains Mono', monospace; font-size: 1.9rem; font-weight: 800; margin-top: 2px; direction: ltr; }
+        .cc-result .cc-hint { font-size: .72rem; margin-top: 4px; opacity: .85; }
+        .cc-result.idle  { background: var(--bg-page); color: var(--text-light); border-color: var(--border-color); }
+        .cc-result.match { background: #e8f6ee; color: #0a7a3e; border-color: #7fd0a2; }
+        .cc-result.over  { background: #fff4db; color: #8a5a00; border-color: #f0c768; }
+        .cc-result.short { background: #fdeaea; color: #b3261e; border-color: #f0a19b; }
+        .cc-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+        .cc-actions button { padding: 10px 18px; border-radius: 12px; border: 1px solid var(--border-color); background: #fff; font: inherit; font-size: .85rem; font-weight: 800; cursor: pointer; }
+        .cc-actions .cc-save { background: var(--text-secondary); color: #fff; border: none; }
+        .cc-actions .cc-save:disabled { opacity: .5; cursor: not-allowed; }
+        .cc-viewing { display: none; margin-bottom: 12px; padding: 10px 14px; border-radius: 12px; background: #eef3fb; border: 1px solid #c9d8f0; color: #1f3a5f; font-size: .8rem; font-weight: 700; }
+        .cc-viewing.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .cc-hist { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto; }
+        .cc-hist-item { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 14px; background: #fff; }
+        .cc-hist-item .d { font-weight: 800; color: var(--text-secondary); font-size: .9rem; }
+        .cc-hist-item .m { font-size: .72rem; color: var(--text-light); }
+        .cc-hist-item .nums { font-size: .78rem; color: var(--text-muted); display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+        .cc-hist-item .nums b { font-family: 'JetBrains Mono', monospace; color: var(--text-secondary); }
+        .cc-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 800; white-space: nowrap; }
+        .cc-chip.match { background: #e8f6ee; color: #0a7a3e; }
+        .cc-chip.over  { background: #fff4db; color: #8a5a00; }
+        .cc-chip.short { background: #fdeaea; color: #b3261e; }
+        .cc-hist-item .btns { display: flex; gap: 6px; justify-content: flex-end; }
+        .cc-hist-item .btns button { border: 1px solid var(--border-color); background: #fff; border-radius: 9px; padding: 5px 11px; font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer; }
+        .cc-hist-item .btns button.del { color: var(--danger); }
+        .cc-empty { text-align: center; color: var(--text-light); padding: 30px 10px; font-size: .88rem; }
+        @media (max-width: 480px) {
+            .cc-table { table-layout: fixed; min-width: 0 !important; }
+            .cc-table th, .cc-table td { padding: 5px 4px; }
+            .cc-table th:nth-child(1), .cc-table td.den { width: 34%; }
+            .cc-table th:nth-child(2) { width: 34%; }
+            .cc-table td.den small { display: block; margin: 0; }
+            .cc-table input { width: 100%; max-width: 92px; padding: 7px 4px; }
+            .cc-table tr.other input { width: 100%; max-width: 110px; }
+            .cc-table td.sub { font-size: .8rem; }
+        }
+        @media (max-width: 720px) {
+            .cc-grid { grid-template-columns: 1fr; }
+            .cc-side { position: static; order: -1; }
+            .cc-meta { grid-template-columns: 1fr; }
+            .cc-box { padding: 18px 14px; }
+        }
+
+        /* ===== زر الرجوع لأعلى الصفحة ===== */
+        #backToTop {
+            position: fixed; left: 28px; bottom: 24px; z-index: 900;
+            width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer;
+            background: var(--gold); color: #fff; font-size: 1.05rem;
+            box-shadow: 0 6px 18px rgba(14,28,46,0.28);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transform: translateY(12px);
+            transition: opacity .25s ease, transform .25s ease, visibility .25s, background .15s;
+        }
+        #backToTop.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        #backToTop:hover { background: var(--gold-dark); }
+        @media print { #backToTop { display: none !important; } }
+    </style>
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
+<link rel="stylesheet" href="bridge.css">
+<style>.tp-actions button,.row-del{cursor:pointer}.row-del{border:0;background:transparent;color:#b3403a;font:inherit}
+#accountSelect{max-width:100%;padding:8px 10px;border-radius:8px;font:inherit}.filters-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.filters-row input{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #ddd;min-width:0}[hidden]{display:none!important}
+@media(max-width:768px){.table-scroll th:nth-child(8),.table-scroll td:nth-child(8){display:table-cell!important}}</style>
+</head>
+<body class="is-loading">
+<div id="pageLoader" class="page-loader">
+        <div class="loader-box">
+            <div class="loader-spinner"></div>
+            <div class="loader-text">جاري تحميل بيانات الخزينة...</div>
+            <div class="loader-sub">من فضلك انتظر لحظة</div>
+        </div>
+    </div>
+
+
+    <div class="container">
+
+        <!-- ===== اللوحة العلوية المدمجة: الخزينة + الرصيد + الإحصائيات + الأزرار ===== -->
+        <div class="top-panel" id="treasuryInfo">
+            <div class="tp-row">
+                <div class="tp-id">
+                    
+                    <div class="tp-icon"><i class="fas fa-vault"></i></div>
+                    <div class="tp-idtext">
+                        <div class="tp-name" id="treasuryName">جاري التحميل...</div>
+                        <select id="accountSelect" aria-label="الحساب"></select>
+                    </div>
+                </div>
+                <div class="tp-balance" id="tpBalanceBox">
+                    <span class="label">الرصيد الحالي</span>
+                    <span id="treasuryBalance">0</span>
+                </div>
+                <div class="tp-stats">
+                    <div class="tp-stat in" title="إجمالي الإيداعات">
+                        <span class="ico"><i class="fas fa-arrow-down"></i></span>
+                        <span class="txt"><span class="l">إيداعات</span><span class="v" id="totalIncoming">0</span></span>
+                    </div>
+                    <div class="tp-stat out" title="إجمالي السحوبات">
+                        <span class="ico"><i class="fas fa-arrow-up"></i></span>
+                        <span class="txt"><span class="l">سحوبات</span><span class="v" id="totalOutgoing">0</span></span>
+                    </div>
+                    <div class="tp-stat cnt" title="عدد الحركات">
+                        <span class="ico"><i class="fas fa-hashtag"></i></span>
+                        <span class="txt"><span class="l">الحركات</span><span class="v" id="totalTransactions">0</span></span>
+                    </div>
+                </div>
+            </div>
+            <div class="tp-actions">
+                <div class="tp-group prim">
+<button class="btn-action add" onclick="openAccountModal()"><i class="fas fa-vault"></i> حساب جديد</button>
+                    <button class="btn-action count" id="btnCashCount" onclick="openCashCountModal()" title="مضاهاة النقدية اللي في الدرج برصيد السيستم">
+                        <i class="fas fa-cash-register"></i> جرد النقدية
+                    </button>
+                    <button class="btn-action add" onclick="openAddModal()">
+                        <i class="fas fa-plus"></i> إضافة حركة
+                    </button>
+                    <button class="btn-action opening" onclick="openOpeningModal()">
+                        <i class="fas fa-flag-checkered"></i> رصيد افتتاحي
+                    </button>
+                    <button class="btn-action transfer" id="btnToggleTransfer" onclick="toggleTransferSection()">
+                        <i class="fas fa-exchange-alt"></i> تحويل بين الخزائن
+                    </button>
+                </div>
+                <div class="tp-group tools">
+                    <button class="btn-action tool xl" onclick="exportToExcel()" title="تصدير Excel">
+                        <i class="fas fa-file-excel"></i> <span>تصدير</span>
+                    </button>
+                    <button class="btn-action tool pdf" id="btnPrintPdf" onclick="window.print()" title="طباعة PDF">
+                        <i class="fas fa-file-pdf"></i> <span>طباعة</span>
+                    </button>
+                    
+                    <button class="btn-action tool rfs" onclick="loadData()" title="تحديث البيانات">
+                        <i class="fas fa-sync-alt"></i> <span>تحديث</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TRANSFER FORM (مخفي افتراضياً، يظهر عند الضغط على زر "تحويل بين الخزائن") ===== -->
+        <div class="transfer-section" id="transferSection" style="display:none;">
+            <h3 style="display:flex;align-items:center;justify-content:space-between;">
+                <span><i class="fas fa-exchange-alt"></i> تحويل إلى خزينة أخرى</span>
+                <button type="button" onclick="toggleTransferSection(false)" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:0.9rem;" title="إغلاق">
+                    <i class="fas fa-times"></i>
+                </button>
+            </h3>
+            <div class="transfer-row">
+                <div class="form-group">
+                    <label>إلى خزينة <span class="required">*</span></label>
+                    <select id="toTreasury" required>
+                        <option value="">اختر الخزينة الهدف</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>المبلغ <span class="required">*</span></label>
+                    <input type="number" id="transferAmount" placeholder="0.00" min="0.01" step="0.01" required />
+                </div>
+                <div class="form-group">
+                    <label>البيان</label>
+                    <input type="text" id="transferDesc" placeholder="سبب التحويل" />
+                </div>
+                <button class="btn-transfer" onclick="transferMoney()">
+                    <i class="fas fa-exchange-alt"></i> تحويل
+                </button>
+            </div>
+            <div class="transfer-note">
+                <i class="fas fa-info-circle"></i> سيتم التحويل من <strong id="fromTreasuryName">الخزينة الحالية</strong>
+            </div>
+        </div>
+
+        <!-- ===== بحث لحظي في البيان ===== -->
+        <div class="desc-search" id="descSearchBar"><div class="ds-box"><i class="fas fa-search"></i><input type="search" id="descSearch" placeholder="ابحث في البيان أو الطرف أو البند..." autocomplete="off"/></div></div>
+<div class="filters-row"><label>من <input type="date" id="dateFrom"></label><label>إلى <input type="date" id="dateTo"></label></div><div class="table-wrapper">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag"></i> رقم الحركة</th>
+                            <th><i class="fas fa-calendar"></i> التاريخ</th>
+                            <th><i class="fas fa-align-right"></i> البيان</th>
+                            <th><i class="fas fa-tag"></i> النوع</th>
+                            <th><i class="fas fa-arrow-down"></i> وارد</th>
+                            <th><i class="fas fa-arrow-up"></i> صادر</th>
+                            <th><i class="fas fa-folder"></i> البند</th>
+                            <th><i class="fas fa-folder-open"></i> الطرف</th>
+                            <th><i class="fas fa-scale-balanced"></i> الرصيد</th>
+                            <th><i class="fas fa-cog"></i> إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsBody">
+                        <tr><td colspan="10"><div class="empty-state"><i class="fas fa-inbox"></i>لا توجد حركات</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===== CASH COUNT MODAL (جرد النقدية) ===== -->
+    <div class="modal-overlay" id="addModal"><div class="modal-box"><div class="modal-header"><h3>إضافة حركة جديدة</h3><button class="close-modal" type="button" onclick="close_('addModal')"><i class="fas fa-times"></i></button></div><form id="addForm" onsubmit="saveTransaction(event)"><div class="form-group" ><label>النوع</label><select id="mvType"><option value="client">تحصيل من عميل</option><option value="supplier">سداد لمورد</option><option value="expense">مصروف</option><option value="income">إيراد آخر</option></select></div><div class="form-group" id=mvPartyBox><label>الطرف (بنفس عملة الحساب)</label><select id="mvParty"></select></div><div class="form-group" id=mvCatBox><label>البند</label><input type="text" id="mvCat"></div><div class="form-group" ><label>المبلغ (<span id="mvCur"></span>)</label><input type="number" id="mvAmount" min="0" step="any"></div><div class="form-group" ><label>التاريخ</label><input type="date" id="mvDate"></div><div class="form-group" id=mvRateBox><label>سعر الصرف لليرة</label><input type="number" id="mvRate" min="0" step="any"></div><div class="form-group" ><label>البيان</label><input type="text" id="mvNote"></div><div class="form-actions"><button type="submit" class="btn-save">حفظ الحركة</button><button type="button" class="btn-cancel" onclick="close_('addModal')">إلغاء</button></div></form></div></div><div class="modal-overlay" id="cashCountModal"><div class="modal-box"><div class="modal-header"><h3>جرد الخزينة</h3><button class="close-modal" type="button" onclick="close_('cashCountModal')"><i class="fas fa-times"></i></button></div><p>رصيد السيستم: <b id="ccSystem"></b></p><div class="form-group" ><label>المبلغ الفعلي</label><input type="number" id="ccActual" min="0" step="any"></div><p>الفرق: <b id="ccDiff">—</b></p><div class="form-group" ><label>ملاحظات</label><input type="text" id="ccNotes"></div><div class="form-actions"><button type="button" class="btn-save" onclick="saveCashCount()">حفظ الجرد</button></div></div></div><div class="modal-overlay" id="openingModal"><div class="modal-box"><div class="modal-header"><h3>رصيد أول المدة</h3><button class="close-modal" type="button" onclick="close_('openingModal')"><i class="fas fa-times"></i></button></div><form id="openingForm"><div class="form-group" ><label>المبلغ</label><input type="number" id="openingAmount" min="0" step="any"></div><div class="form-actions"><button type="submit" class="btn-save">حفظ</button><button type="button" class="btn-cancel" onclick="close_('openingModal')">إلغاء</button></div></form></div></div><div class="modal-overlay" id="accountModal"><div class="modal-box"><div class="modal-header"><h3>حساب جديد</h3><button class="close-modal" type="button" onclick="close_('accountModal')"><i class="fas fa-times"></i></button></div><form id="accountForm" onsubmit="saveAccount(event)"><div class="form-group" ><label>النوع</label><select id="acType"><option>صندوق</option><option>حساب بنكي</option><option>عهدة نقدية</option></select></div><div class="form-group" ><label>اسم الحساب</label><input type="text" id="acName"></div><div class="form-group" ><label>العملة</label><select id="acCur"><option>TRY</option><option>USD</option><option>EUR</option></select></div><div class="form-group" ><label>رصيد أول المدة</label><input type="number" id="acOpen" min="0" step="any"></div><div class="form-actions"><button type="submit" class="btn-save">إضافة</button><button type="button" class="btn-cancel" onclick="close_('accountModal')">إلغاء</button></div></form></div></div>
+<script>
+// ===== خزينة MGCHEM على تصميم خزينة ROLLEX =====
+var accounts = [], moves = [], clients = [], suppliers = [], companyId = null, current = '', busy = false;
+function $id(i) { return document.getElementById(i); }
+function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function fmt(n) { return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+function today() { return new Date().toLocaleDateString('en-CA'); }
+function acc() { return accounts.find(function(a) { return a.id === current; }); }
+function curOf(a) { return (a && a.data['العملة']) || 'TRY'; }
+function sign(m) { return (m.direction === 'in' ? 1 : -1) * Number(m.amount); }
+function opening(a) { return Number(a && a.data['رصيد 1-1']) || 0; }
+function accMoves(id) {
+    return moves.filter(function(m) { return m.account_id === id; }).sort(function(a, b) {
+        return String(a.move_date).localeCompare(b.move_date) || String(a.created_at).localeCompare(b.created_at);
+    });
+}
+function balance(a) { return accMoves(a.id).reduce(function(t, m) { return t + sign(m); }, opening(a)); }
+function toast(msg, bad) {
+    var d = document.createElement('div');
+    d.textContent = msg;
+    d.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;padding:12px 18px;border-radius:10px;font-weight:700;color:#fff;max-width:90vw;background:' + (bad ? '#b3403a' : '#1f7a5a');
+    document.body.appendChild(d);
+    setTimeout(function() { d.remove(); }, 4000);
+}
+function done(r) { if (r.error) throw new Error(r.error.message); return r.data; }
+function db() { return getSupabaseClient(); }
+function typeOf(m) {
+    if (m.transfer_id) return 'تحويل';
+    if (m.client_id) return m.direction === 'in' ? 'تحصيل' : 'رد تحصيل';
+    if (m.supplier_id) return m.direction === 'out' ? 'سداد' : 'استرداد من مورد';
+    if (m.category === 'تسوية جرد') return 'تسوية';
+    return m.direction === 'in' ? 'إيراد' : 'مصروف';
+}
+function partyOf(m) {
+    var p = clients.find(function(c) { return c.id === m.client_id; }) || suppliers.find(function(s) { return s.id === m.supplier_id; });
+    return p ? p.name : '';
+}
+
+async function loadData() {
+    try {
+        var r = await Promise.all([mgAll('registers'), mgAll('cash_moves'), mgAll('clients'), mgAll('suppliers')]);
+        accounts = r[0].filter(function(x) { return x.kind === 'cash'; });
+        moves = r[1]; clients = r[2]; suppliers = r[3];
+        if (!acc()) current = accounts.length ? accounts[0].id : '';
+        $id('accountSelect').innerHTML = accounts.map(function(a) { return '<option value="' + a.id + '">' + esc(a.data['الاسم'] + ' (' + curOf(a) + ')') + '</option>'; }).join('');
+        $id('accountSelect').value = current;
+        render();
+    } catch (e) { toast('تعذر التحميل: ' + e.message, true); }
+    document.body.classList.remove('is-loading');
+    $id('pageLoader').classList.add('hidden');
+}
+function rows() {
+    var a = acc();
+    if (!a) return [];
+    var run = opening(a), q = $id('descSearch').value.trim().toLowerCase(), from = $id('dateFrom').value, to = $id('dateTo').value;
+    return accMoves(a.id).map(function(m, i) {
+        run += sign(m);
+        return { m: m, no: i + 1, run: run, type: typeOf(m), party: partyOf(m) };
+    }).filter(function(x) {
+        if (from && x.m.move_date < from) return false;
+        if (to && x.m.move_date > to) return false;
+        return !q || [x.m.note, x.m.category, x.party, x.type].join(' ').toLowerCase().indexOf(q) > -1;
+    }).reverse();
+}
+function render() {
+    var a = acc(), list = rows(), mine = a ? accMoves(a.id) : [];
+    var sum = function(d) { return mine.filter(function(m) { return m.direction === d; }).reduce(function(t, m) { return t + Number(m.amount); }, 0); };
+    $id('treasuryName').textContent = a ? a.data['الاسم'] : 'لا توجد حسابات';
+    $id('treasuryBalance').textContent = a ? fmt(balance(a)) + ' ' + curOf(a) : '0';
+    $id('totalIncoming').textContent = fmt(sum('in'));
+    $id('totalOutgoing').textContent = fmt(sum('out'));
+    $id('totalTransactions').textContent = mine.length;
+    $id('transactionsBody').innerHTML = list.map(function(x) {
+        var m = x.m, locked = m.sale_id || m.purchase_id;
+        return '<tr><td>' + x.no + '</td><td>' + esc(m.move_date) + '</td><td>' + esc(m.note) + '</td><td>' + x.type + '</td>' +
+            '<td class="amount-in">' + (m.direction === 'in' ? fmt(m.amount) : '') + '</td><td class="amount-out">' + (m.direction === 'out' ? fmt(m.amount) : '') + '</td>' +
+            '<td>' + esc(m.category) + '</td><td>' + esc(x.party) + '</td><td class="balance-cell">' + fmt(x.run) + '</td>' +
+            '<td>' + (locked ? 'من فاتورة' : '<button class="row-del" data-del="' + m.id + '"><i class="fas fa-trash"></i> حذف</button>') + '</td></tr>';
+    }).join('') || '<tr><td colspan="10"><div class="empty-state"><i class="fas fa-inbox"></i>لا توجد حركات</div></td></tr>';
+}
+
+function open_(id) { $id(id).classList.add('active'); }
+function close_(id) { $id(id).classList.remove('active'); }
+function needAccount() { if (acc()) return true; toast('أضف حساباً أولاً من زر "حساب جديد"', true); return false; }
+// يمنع الضغط المزدوج ويعرض رسالة القاعدة كما هي
+async function run(fn, ok) {
+    if (busy) return;
+    busy = true;
+    try { if (await fn() !== false) { if (ok) toast(ok); await loadData(); } }
+    catch (e) { toast(e.message, true); }
+    busy = false;
+}
+function fillParty() {
+    var t = $id('mvType').value, list = t === 'client' ? clients : t === 'supplier' ? suppliers : null, cur = curOf(acc());
+    $id('mvPartyBox').hidden = !list;
+    $id('mvCatBox').hidden = !!list;
+    // القاعدة ترفض طرفاً بعملة غير عملة الحساب
+    $id('mvParty').innerHTML = '<option value="">اختر</option>' + (list || []).filter(function(p) { return p.currency === cur; }).map(function(p) {
+        return '<option value="' + p.id + '">' + esc(p.name) + '</option>';
+    }).join('');
+}
+function openAddModal() {
+    if (!needAccount()) return;
+    $id('addForm').reset();
+    $id('mvDate').value = today();
+    $id('mvRateBox').hidden = curOf(acc()) === 'TRY';
+    $id('mvCur').textContent = curOf(acc());
+    fillParty();
+    open_('addModal');
+}
+function saveTransaction(ev) {
+    ev.preventDefault();
+    var t = $id('mvType').value, amount = parseFloat($id('mvAmount').value), party = $id('mvParty').value, cat = $id('mvCat').value.trim(),
+        rate = parseFloat($id('mvRate').value);
+    var isParty = t === 'client' || t === 'supplier';
+    if (!(amount > 0) || !$id('mvDate').value) return toast('اكتب المبلغ والتاريخ', true);
+    if (isParty ? !party : !cat) return toast(isParty ? 'اختر الطرف' : 'اكتب البند', true);
+    var row = { company_id: companyId, account_id: current, direction: t === 'client' || t === 'income' ? 'in' : 'out', amount: amount,
+        move_date: $id('mvDate').value, note: $id('mvNote').value.trim() || null };
+    if (t === 'client') row.client_id = party; else if (t === 'supplier') row.supplier_id = party; else row.category = cat;
+    if (curOf(acc()) !== 'TRY' && rate > 0) row.rate = rate;
+    run(async function() { done(await db().from('cash_moves').insert(row)); close_('addModal'); }, 'تم تسجيل الحركة');
+}
+function removeMove(id) {
+    var m = moves.find(function(x) { return x.id === id; });
+    if (!m || !confirm(m.transfer_id ? 'حذف التحويل من الحسابين؟' : 'حذف الحركة؟')) return;
+    run(async function() {
+        var q = db().from('cash_moves').update({ deleted_at: new Date().toISOString() });
+        done(await (m.transfer_id ? q.eq('transfer_id', m.transfer_id) : q.eq('id', m.id)));
+    }, 'تم الحذف');
+}
+function toggleTransferSection(show) {
+    var s = $id('transferSection');
+    var on = show === undefined ? s.style.display === 'none' : show;
+    if (on && !needAccount()) return;
+    s.style.display = on ? '' : 'none';
+    if (!on) return;
+    $id('fromTreasuryName').textContent = acc().data['الاسم'];
+    $id('toTreasury').innerHTML = '<option value="">اختر الحساب الهدف</option>' + accounts.filter(function(a) { return a.id !== current && curOf(a) === curOf(acc()); })
+        .map(function(a) { return '<option value="' + a.id + '">' + esc(a.data['الاسم']) + '</option>'; }).join('');
+}
+function transferMoney() {
+    var to = $id('toTreasury').value, amount = parseFloat($id('transferAmount').value);
+    if (!to || !(amount > 0)) return toast('اختر الحساب واكتب المبلغ', true);
+    run(async function() {
+        done(await db().rpc('cash_transfer', { p_from: current, p_to: to, p_amount: amount, p_date: today(), p_note: $id('transferDesc').value.trim() || null }));
+        $id('transferAmount').value = ''; $id('transferDesc').value = '';
+        toggleTransferSection(false);
+    }, 'تم التحويل');
+}
+function openCashCountModal() {
+    if (!needAccount()) return;
+    $id('ccActual').value = ''; $id('ccNotes').value = '';
+    $id('ccSystem').textContent = fmt(balance(acc())) + ' ' + curOf(acc());
+    $id('ccDiff').textContent = '—';
+    open_('cashCountModal');
+}
+function saveCashCount() {
+    var actual = parseFloat($id('ccActual').value);
+    if (!(actual >= 0)) return toast('اكتب المبلغ الفعلي', true);
+    var diff = Math.round((actual - balance(acc())) * 100) / 100;
+    if (!diff) { close_('cashCountModal'); return toast('الرصيد مطابق'); }
+    if (!confirm('الفرق ' + fmt(diff) + '. تسجيل تسوية؟')) return;
+    run(async function() {
+        done(await db().from('cash_moves').insert({ company_id: companyId, account_id: current, direction: diff > 0 ? 'in' : 'out', amount: Math.abs(diff),
+            move_date: today(), category: 'تسوية جرد', note: $id('ccNotes').value.trim() || null }));
+        close_('cashCountModal');
+    }, 'تم تسجيل التسوية');
+}
+function openOpeningModal() {
+    if (!needAccount()) return;
+    $id('openingAmount').value = opening(acc());
+    open_('openingModal');
+}
+function openAccountModal() { $id('accountForm').reset(); open_('accountModal'); }
+function saveAccount(ev) {
+    ev.preventDefault();
+    var name = $id('acName').value.trim();
+    if (!name) return toast('اكتب اسم الحساب', true);
+    run(async function() {
+        var r = done(await db().from('registers').insert({ company_id: companyId, kind: 'cash',
+            data: { 'النوع': $id('acType').value, 'الاسم': name, 'العملة': $id('acCur').value, 'رصيد 1-1': parseFloat($id('acOpen').value) || 0 } }).select().single());
+        current = r.id;
+        close_('accountModal');
+    }, 'تمت إضافة الحساب');
+}
+function exportToExcel() {
+    var data = [['رقم الحركة', 'التاريخ', 'البيان', 'النوع', 'وارد', 'صادر', 'البند', 'الطرف', 'الرصيد']].concat(rows().map(function(x) {
+        var m = x.m;
+        return [x.no, m.move_date, m.note || '', x.type, m.direction === 'in' ? Number(m.amount) : '', m.direction === 'out' ? Number(m.amount) : '', m.category || '', x.party, x.run];
+    }));
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), 'كشف');
+    XLSX.writeFile(wb, 'treasury.xlsx');
+}
+
+$id('accountSelect').onchange = function() { current = this.value; toggleTransferSection(false); render(); };
+['descSearch', 'dateFrom', 'dateTo'].forEach(function(i) { $id(i).oninput = render; });
+$id('mvType').onchange = fillParty;
+$id('ccActual').oninput = function() {
+    var v = parseFloat(this.value);
+    $id('ccDiff').textContent = v >= 0 ? fmt(v - balance(acc())) : '—';
+};
+$id('openingForm').onsubmit = function(ev) {
+    ev.preventDefault();
+    var v = parseFloat($id('openingAmount').value);
+    if (!(v >= 0)) return toast('اكتب المبلغ', true);
+    run(async function() {
+        done(await db().from('registers').update({ data: Object.assign({}, acc().data, { 'رصيد 1-1': v }) }).eq('id', current));
+        close_('openingModal');
+    }, 'تم حفظ الرصيد الافتتاحي');
+};
+$id('transactionsBody').onclick = function(ev) { var b = ev.target.closest('[data-del]'); if (b) removeMove(b.dataset.del); };
+(async function init() {
+    if (!getToken()) return location.replace('login.html');
+    var p = await getCurrentUserProfile();
+    if (!p || !p.is_active || p.role !== 'admin') return location.replace('app.html#treasury');
+    companyId = await getCompanyId();
+    await loadData();
+})();
+
+</script>
+<script src="lang.js"></script><script src="lang-pages.js"></script>
+</body></html>

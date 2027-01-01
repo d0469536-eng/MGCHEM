@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script>if(/(^#|&)type=recovery(&|$)/.test(location.hash))location.replace('reset-password.html'+location.hash);</script>
-    <meta charset="utf-8">
+    <meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1c2e"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><link rel="icon" href="assets/img/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MGCHEM"><script defer src="pwa.js"></script>
 <script src="latin-digits.js"></script>
 <meta name="theme-color" content="#0e1c2e">
 
@@ -1442,17 +1442,12 @@
                         <div class="goal">
                             <div class="g-top">هدف الشهر <b id="goalPct">0%</b></div>
                             <div class="g-bar"><span class="fill" id="goalFill"></span><span class="drip" id="goalDrip"></span></div>
-                            <div class="goal-details" id="goalDetails">0 / 100,000 ج.م</div>
+                            <div class="goal-details" id="goalDetails">0 / 100,000</div>
                         </div>
                     </div>
                 </div>
 
-                <div class="swatch-fan" aria-label="توزيع المبيعات حسب فئة المنتجات">
-                    <div class="chip c1"><div class="sw" style="background:var(--ink-4)"></div><div class="lbl"><span class="pct">--</span><span class="nm">أخرى</span></div></div>
-                    <div class="chip c2"><div class="sw" style="background:var(--ochre)"></div><div class="lbl"><span class="pct">--</span><span class="nm">ورنيش</span></div></div>
-                    <div class="chip c3"><div class="sw" style="background:var(--terracotta)"></div><div class="lbl"><span class="pct">--</span><span class="nm">دهانات خارجية</span></div></div>
-                    <div class="chip c4"><div class="sw" style="background:var(--prussian)"></div><div class="lbl"><span class="pct">--</span><span class="nm">دهانات داخلية</span></div></div>
-                </div>
+                
             </div>
 
             <!-- ========================================================== -->
@@ -1670,7 +1665,7 @@
         /* NOTIFICATIONS */
         /* ============================================================ */
         document.getElementById('notifBtn').addEventListener('click', function () {
-            alert('📬 لديك 3 إشعارات جديدة:\n\n1. فاتورة جديدة للعميل شركة النور\n2. تحصيل مبلغ 15,000 ج.م\n3. عميل جديد تم إضافته');
+            alert('📬 لديك 3 إشعارات جديدة:\n\n1. فاتورة جديدة للعميل شركة النور\n2. تحصيل مبلغ 15,000\n3. عميل جديد تم إضافته');
         });
 
         /* ============================================================ */
@@ -1825,12 +1820,12 @@
                 var percentage = monthlyTarget > 0 ? Math.min((cur / monthlyTarget) * 100, 100) : 0;
                 setGoal(percentage);
                 var det = document.getElementById('goalDetails');
-                det.textContent = fmtNum(cur, 0) + ' / ' + fmtNum(monthlyTarget, 0) + ' ج.م';
+                det.textContent = fmtNum(cur, 0) + ' / ' + fmtNum(monthlyTarget, 0) + '';
                 det.title = prev.length ? 'الهدف = متوسط مبيعات آخر ' + prev.length + ' أشهر مكتملة' : 'هدف افتراضي';
             } catch (error) {
                 console.error('❌ خطأ في حساب هدف الشهر:', error);
                 setGoal(0);
-                document.getElementById('goalDetails').textContent = '0 / 100,000 ج.م';
+                document.getElementById('goalDetails').textContent = '0 / 100,000';
             }
         }
 
@@ -1923,7 +1918,7 @@
                 return;
             }
             box.innerHTML = '<div class="donut-wrap"><canvas id="mixChart"></canvas><div class="donut-center"><b>' + fmtNum(g.total, 0) +
-                '</b><small>ج.م</small></div></div><ul class="mix-legend" id="mixLegend"></ul>';
+                '</b><small></small></div></div><ul class="mix-legend" id="mixLegend"></ul>';
 
             var colors = g.items.map(function(it, i) { return it.name === 'أخرى' ? MIX_COLORS[5] : MIX_COLORS[i % 5]; });
             mixChart = new Chart(document.getElementById('mixChart').getContext('2d'), {
@@ -1939,7 +1934,7 @@
                             titleFont: { family: "'Cairo', sans-serif", weight: '700', size: 13 }, bodyFont: { family: "'Cairo', sans-serif", size: 13 },
                             callbacks: { label: function(ctx) {
                                 var v = ctx.parsed || 0;
-                                return fmtNum(v, 0) + ' ج.م (' + (g.total ? (v / g.total * 100).toFixed(1) : 0) + '%)';
+                                return fmtNum(v, 0) + ' (' + (g.total ? (v / g.total * 100).toFixed(1) : 0) + '%)';
                             } }
                         }
                     }
@@ -2144,7 +2139,7 @@
                                     return items[0].label + (curFlags[i] ? ' (الشهر المختار)' : '');
                                 },
                                 label: function(item) {
-                                    return item.dataset.label + ': ' + item.parsed.y.toLocaleString() + ' ج.م';
+                                    return item.dataset.label + ': ' + item.parsed.y.toLocaleString() + '';
                                 }
                             }
                         }
@@ -2332,7 +2327,7 @@ function selMonth() { return $('month').value || new Date().toLocaleDateString('
 function selIdx() { var p = selMonth().split('-'); return +p[0] * 12 + (+p[1] - 1); }
 function $(i) { return document.getElementById(i); }
 function setCard(id, ok, v, ctx, ctxId, unit) {
-    $(id).innerHTML = ok ? fmtNum(Math.round(v), 0) + '<small class="unit">ج.م</small>' : '—';
+    $(id).innerHTML = ok ? fmtNum(Math.round(v), 0) + '<small class="unit"></small>' : '—';
     $(ctxId).textContent = ok ? ctx : 'ليست لديك صلاحية العرض';
 }
 function renderMonth() {
@@ -2492,5 +2487,6 @@ async function refreshCharts(reload) {
         })();
     </script>
 
+<script src="lang.js"></script><script src="lang-pages.js"></script>
 </body>
 </html>

@@ -1124,11 +1124,12 @@ window.callRpc = callRpc;
 // ===== ربط صفحات ROLLEX بجداول MGCHEM =====
 var MG_MAP={suppliers:{material_type:'supplies'},clients:{address:'city'}};
 var MG_COLS={suppliers:['code','name','phone','tax_no','payment_days','opening_balance','currency','supplies'],clients:['code','name','phone','city','segment','credit_limit','opening_balance','currency','salesman']};
-async function mgAll(t){var out=[];for(var i=0;;i+=1000){var r=await getSupabaseClient().from(t).select('*').is('deleted_at',null).order('id').range(i,i+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)return out}}
+var MG_NODEL='purchase_requests,receipts,production_orders,production_runs,journal_entries,accounts,journal_lines,audit_log,purchase_orders,price_list,attendance,dep_log,payroll,user_permissions,companies,profiles,warehouses,recipe_lines,admin_bootstrap,qc_records'.split(',');
+async function mgAll(t){var out=[];for(var i=0;;i+=1000){var q=getSupabaseClient().from(t).select('*');if(MG_NODEL.indexOf(t)<0)q=q.is('deleted_at',null);var r=await q.order('id').range(i,i+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)return out}}
 async function getTable(t,orderBy){
   if(t==='sales_invoices'){var sv=await mgAll('sales'),N={};(await mgAll('clients')).forEach(function(c){N[c.id]=c.name});
     return sv.map(function(v){return Object.assign({},v,{total_amount:v.total,delivery_fee:0,client_name:N[v.client_id]||''})}).sort(function(a,b){return String(b.invoice_date).localeCompare(a.invoice_date)})}
-  if(t==='sales_invoice_items')return[];
+  if(t==='sales_invoice_items')return(await mgAll('sales')).reduce(function(a,v){return a.concat((v.lines||[]).map(function(l){return Object.assign({},l,{invoice_id:v.id})}))},[]);
   if(t==='products')return(await mgAll('items')).filter(function(i){return i.item_type==='finished'||i.item_type==='semi'}).map(function(i){return Object.assign({},i,{product_code:i.code,product_name:i.name,product_unit:i.unit,sell_price:i.sale_price,status:'active',active:true,formula_exempt:true})});
   if(t==='sales_invoices')return(await mgAll('sales')).map(function(v){return Object.assign({},v,{total_amount:v.total,delivery_fee:0})});
   if(t==='return_invoices')return(await mgAll('returns')).filter(function(r){return r.kind==='sales'}).map(function(r){return{client_id:r.party_id,return_date:r.return_date,total_return_value:r.total}});
@@ -1167,7 +1168,7 @@ function mgProduct(p){var o={},m={product_code:'code',product_name:'name',produc
 function mgRow(t,p){var o={};for(var k in p){var n=(MG_MAP[t]||{})[k]||k;if((MG_COLS[t]||[]).indexOf(n)>-1)o[n]=p[k]}
   ['opening_balance','credit_limit'].forEach(function(n){if(n in o)o[n]=Number(o[n])||0});return o}
 function mgDone(r){if(r.error)throw new Error(r.error.message);return r.data}
-async function insertRow(t,p){if(t==='client_payments')throw new Error('سجّل التحصيل من شاشة الخزينة');if(t.indexOf('formulation')===0)throw new Error('التركيبات من شاشة التركيبات');var o=t==='materials'?await mgItem(p):t==='products'?mgProduct(p):mgRow(t,p);if(t==='products')o.item_type='finished';if(t==='materials'||t==='products')t='items';o.company_id=await getCompanyId();return mgDone(await getSupabaseClient().from(t).insert(o).select().single())}
+async function insertRow(t,p){if(t==='client_payments')throw new Error('سجّل التحصيل من شاشة الخزينة');if(t.indexOf('formulation')===0)throw new Error('التركيبات من شاشة التركيبات');var o=t==='materials'?await mgItem(p):t==='products'?mgProduct(p):mgRow(t,p);if(t==='products')o.item_type='finished';if(t==='materials'||t==='products')t='items';if((t==='clients'||t==='suppliers'||t==='items')&&!o.code)o.code=t.charAt(0).toUpperCase()+'-'+Date.now().toString(36).toUpperCase();if(t==='items'&&!o.unit)o.unit='قطعة';o.company_id=await getCompanyId();return mgDone(await getSupabaseClient().from(t).insert(o).select().single())}
 async function patchRow(t,id,p){var o=t==='materials'?await mgItem(p):t==='products'?mgProduct(p):mgRow(t,p);if(t==='products'&&!Object.keys(o).length)return true;if(t==='materials'||t==='products')t='items';mgDone(await getSupabaseClient().from(t).update(o).eq('id',id).select().single());return true}
 async function deleteRows(t,col,v){if(t==='materials'||t==='products')t='items';mgDone(await getSupabaseClient().from(t).update({deleted_at:new Date().toISOString()}).eq(col,v));return true}
 async function isAdmin(){var p=await getCurrentUserProfile();return!!p&&p.role==='admin'&&p.is_active}
@@ -1224,5 +1225,17 @@ callRpc=async function(name,args){if(name!=='rlx_sales_mix')return mgRpc(name,ar
   var g=function(o){var l=Object.keys(o).map(function(n){return{name:n,value:o[n]}}).sort(function(x,y){return y.value-x.value});return{total:l.reduce(function(s,x){return s+x.value},0),items:l.slice(0,(args&&args.p_top)||5)}};
   return{products:g(P),clients:g(K)}};
 // روابط صفحات لم تُنقل بعد تفتح شاشة MGCHEM المقابلة
-var MG_LINK={'add-invoice':'newsale',returns:'sales','returns-list':'sales','purchases':'purchases','purchase-returns':'purchases',treasuries:'treasury','production-orders':'production',attendance:'payroll'};
+var MG_LINK={returns:'sales','returns-list':'sales','purchase-returns':'purchases',treasuries:'treasury',attendance:'payroll','sales-sheet':'sales',users:'users'};
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var m=/^([\w-]+)\.html/.exec(a.getAttribute('href'));if(m&&MG_LINK[m[1]]){e.preventDefault();location.href='app.html#'+MG_LINK[m[1]]}},true);
+
+// ===== مخازن ROLLEX: عرض فقط من stock_movements =====
+var mgGet2=getTable,mgIns2=insertRow,mgDel2=deleteRows;
+var MG_STOCKMSG='سجّل حركة المخزون من شاشة "كل الأرصدة"';
+getTable=async function(t,o){
+  if(t==='warehouses')return(await mgGet2(t,o)).map(function(w){var main=['خامات','حبيبات بلاستيك','تغليف'].indexOf(w.name)>-1;return Object.assign({},w,{type:main?'main_raw':'',kind:''})});
+  var fg=t==='finished_goods_movements';if(!fg&&t!=='raw_material_movements')return mgGet2(t,o);
+  var I={};(await mgAll('items')).forEach(function(i){I[i.id]=i});
+  return(await mgAll('stock_movements')).filter(function(m){var i=I[m.item_id];return i&&fg===(i.item_type==='finished'||i.item_type==='semi')&&i.item_type!=='marketing'}).map(function(m){var i=I[m.item_id];
+    return{id:m.id,material_id:m.item_id,product_id:m.item_id,product_name:i.name,warehouse_id:m.warehouse_id,type:m.move_type==='out'?'منصرف':'وارد',quantity:m.quantity,movement_date:m.move_date,created_at:m.created_at,reference:m.notes||(m.lot_no?'دفعة '+m.lot_no:''),notes:m.notes}})};
+insertRow=async function(t,p){if(/_movements$/.test(t))throw new Error(MG_STOCKMSG);return mgIns2(t,p)};
+deleteRows=async function(t,c,v){if(/_movements$/.test(t))throw new Error(MG_STOCKMSG);return mgDel2(t,c,v)};

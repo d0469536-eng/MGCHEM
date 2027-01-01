@@ -1,0 +1,22 @@
+/* شاشات app.html بنفس شكل صفحات ROLLEX */
+main h2{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d8d3c4;border-top:4px solid #9c7c3c;border-radius:14px;padding:14px 18px;margin:14px 0;font-size:21px;font-weight:900;color:#181712}
+main button{border:1px solid #cfc9b8;border-radius:10px;font-weight:800;background:#fff;box-shadow:0 1px 2px #0000000d}
+main button:hover{background:#f7f4ea;border-color:#6b6554}
+main button.g,main button.p,dialog button.g,dialog button.p{background:linear-gradient(135deg,#c9a96a,#735a2a);border-color:#735a2a;color:#fff}
+main button.p{background:#0e1c2e;border-color:#0e1c2e}
+main input,main select,dialog input,dialog select{border:1px solid #cfc9b8;border-radius:10px;background:#fbfaf6}
+main input:focus,main select:focus,dialog input:focus,dialog select:focus{border-color:#0e1c2e;box-shadow:0 0 0 3px #0e1c2e26;outline:0}
+main .bar,main .box,main .count,main .wrap{background:#fff;border:1px solid #d8d3c4;border-radius:14px;box-shadow:0 2px 8px #0e1c2e0d}
+main th,dialog th{background:#efe9da;color:#181712;border-bottom:2px solid #b9b19b;font-weight:900}
+main td{font-weight:600}
+main tr:nth-child(even) td{background:#fbfaf6}
+main tr:hover td{background:#f3e6c4}
+main .kpi{background:#fff;border:1px solid #d8d3c4;border-radius:14px}
+main .kpi.dark{background:#0e1c2e;color:#fff}
+main .kpi b{font-weight:900}
+main .box h3{color:#0e1c2e;font-weight:900;border-bottom:2px solid #efe9da;padding-bottom:8px}
+dialog{border-top-color:#9c7c3c;box-shadow:0 20px 60px #0e1c2e55}
+@media(max-width:700px){main{padding:0 12px 24px}main h2{font-size:18px}.two{grid-template-columns:minmax(0,1fr)}.ln,.jl{grid-template-columns:1fr 1fr}}
+@media print{main h2{border:0;box-shadow:none}}
+main .kpi small,main .kpi b{display:block}
+main th{white-space:nowrap}

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script>if(/(^#|&)type=recovery(&|$)/.test(location.hash))location.replace('reset-password.html'+location.hash);</script>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8" /><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1c2e"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><link rel="icon" href="assets/img/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MGCHEM"><script defer src="pwa.js"></script>
 <script src="latin-digits.js"></script>
 <meta name="theme-color" content="#0e1c2e">
 
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, viewport-fit=cover" />
-    <title>تسجيل الدخول - QuickData ProSoft</title>
+    <title>تسجيل الدخول - MGCHEM</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
         <link rel="stylesheet" href="theme.css">
@@ -408,7 +408,7 @@
             </div>
 
             <div class="copyright">
-                © 2026 جميع الحقوق محفوظة لـ <strong>QuickData ProSoft</strong>
+                © 2026 جميع الحقوق محفوظة لـ <strong>MGCHEM</strong>
             </div>
 
         </div>
@@ -770,7 +770,7 @@
         // SESSION CHECK ON PAGE LOAD
         // ============================================================
         (async function init() {
-            console.log('🏢 QuickData ProSoft - صفحة تسجيل الدخول');
+            console.log('🏢 MGCHEM - صفحة تسجيل الدخول');
 
             var session = localStorage.getItem('mgchem_session');
             if (session) {
@@ -806,5 +806,6 @@
         })();
     </script>
 
+<script src="lang.js"></script><script src="lang-pages.js"></script>
 </body>
 </html>

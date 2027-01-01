@@ -30,14 +30,14 @@ var NAV=[['','',[['home','fa-house','الرئيسية']]],
  ['الشركة','fa-building',[['company','fa-building','بيانات الشركة']]],
  ['العملاء والمبيعات','fa-users',[['clients','fa-users','العملاء'],['statement','fa-file-invoice-dollar','كشف حساب العميل'],['pos','fa-cash-register','الكاشير'],['newsale','fa-file-circle-plus','فاتورة بيع جديدة'],['sales','fa-receipt','فواتير المبيعات'],['saleslog','fa-chart-line','سجل المبيعات'],['prices','fa-tags','قوائم الأسعار'],['r:salesmen','fa-user-tie','المندوبين'],['commission','fa-percent','عمولات المندوبين'],['r:export','fa-ship','شحنات التصدير'],['r:posm','fa-snowflake','الثلاجات والاستاندات']]],
  ['الموردين والمشتريات','fa-truck',[['suppliers','fa-truck-field','الموردين'],['requests','fa-hand','طلبات الشراء'],['orders','fa-clipboard-list','أوامر الشراء'],['receipts','fa-dolly','أذون الاستلام'],['newpurchase','fa-cart-plus','فاتورة شراء جديدة'],['purchases','fa-cart-shopping','فواتير المشتريات']]],
- ['المخازن','fa-warehouse',[['items','fa-cubes','دليل الأصناف'],['materials','fa-flask-vial','الخامات ومواد التغليف'],['products','fa-cubes','المنتجات'],['stock','fa-layer-group','كل الأرصدة'],['transfer','fa-right-left','التحويل بين المخازن'],['count','fa-clipboard-check','جرد المخازن'],...WH.map(w=>['wh:'+w,'fa-warehouse',w])]],
+ ['المخازن','fa-warehouse',[['items','fa-cubes','دليل الأصناف'],['materials','fa-flask-vial','الخامات ومواد التغليف'],['products','fa-cubes','المنتجات'],['stock','fa-layer-group','كل الأرصدة'],['rawstock','fa-boxes-stacked','مخزن الخامات (رولكس)'],['fgstock','fa-pallet','مخزن المنتج التام (رولكس)'],['transfer','fa-right-left','التحويل بين المخازن'],['count','fa-clipboard-check','جرد المخازن'],...WH.map(w=>['wh:'+w,'fa-warehouse',w])]],
  ['الجودة','fa-vial-circle-check',[['quality','fa-vial','فحص الجودة'],['recall','fa-bullhorn','استدعاء الدفعة']]],
  ['الإنتاج','fa-industry',[['recipes','fa-flask','التركيبات'],['production','fa-industry','أوامر الإنتاج'],['variance','fa-scale-unbalanced','المعياري مقابل الفعلي'],['r:lines','fa-industry','الخطوط والخزانات'],['r:routes','fa-route','مسارات التصنيع'],['r:machines','fa-gears','الآلات والقوالب'],['r:maintenance','fa-screwdriver-wrench','أوامر الصيانة']]],
  ['المالية والأصول','fa-coins',[['treasury','fa-cash-register','الخزينة: تحصيل وسداد'],['journal','fa-book','قيود اليومية'],['trial','fa-scale-balanced','ميزان المراجعة'],['statements','fa-file-invoice-dollar','القوائم المالية'],['costing','fa-calculator','التكاليف والإهلاك'],['aging','fa-hourglass-half','أعمار الديون'],['profit','fa-chart-line','الربحية'],['r:cash','fa-vault','الصناديق والبنوك'],['r:cheques','fa-money-check','الشيكات والكمبيالات'],['r:liabilities','fa-scale-balanced','التزامات أخرى'],['r:assets','fa-truck-moving','الأصول والمركبات']]],
  ['الموظفين','fa-id-badge',[['r:employees','fa-id-badge','الموظفين'],['payroll','fa-money-bill-wave','الرواتب والحضور'],['r:access','fa-user-lock','الصلاحيات']]],
  ['الإعدادات','fa-gear',[['users','fa-user-gear','المستخدمين والصلاحيات'],['audit','fa-clipboard-list','سجل التدقيق'],['import','fa-file-import','استيراد البيانات']]]];
 
-    function hrefOf(k){if(k==='r:employees')return'employees.html';return ['clients','suppliers','statement','materials','products','saleslog'].indexOf(k)>-1?(k==='saleslog'?'sales':k)+'.html':'app.html#'+encodeURIComponent(k)}
+    function hrefOf(k){if(k==='quality')return'quality.html';if(k==='recipes')return'formulations.html';if(k==='production')return'production-orders.html';if(k==='treasury')return'treasury.html';if(k==='newpurchase')return'purchases.html';if(k==='newsale')return'add-invoice.html';if(k==='rawstock')return'raw-material-stock.html';if(k==='fgstock')return'finished-goods-stock.html';if(k==='r:employees')return'employees.html';return ['clients','suppliers','statement','materials','products','saleslog'].indexOf(k)>-1?(k==='saleslog'?'sales':k)+'.html':'app.html#'+encodeURIComponent(k)}
     var TOP_ITEM={href:'index.html',icon:'fa-house',text:'الرئيسية'};
     var GROUPS=NAV.slice(1).map(function(g,n){return{id:'g'+n,label:g[0],icon:g[1],items:g[2].map(function(x){return{href:hrefOf(x[0]),icon:x[1],text:x[2]}})}});
 
@@ -93,8 +93,6 @@ var NAV=[['','',[['home','fa-house','الرئيسية']]],
             '<input type="search" id="sidebarSearch" placeholder="ابحث في القائمة..." autocomplete="off"></div>';
         html += '<a href="' + TOP_ITEM.href + '" class="item top-item' + (topActive ? ' active' : '') + '">' +
             '<i class="fas ' + TOP_ITEM.icon + '"></i> ' + TOP_ITEM.text + '</a>';
-        html += '<a href="notifications.html" class="item top-item' + (effectivePage === 'notifications.html' ? ' active' : '') + '">' +
-            '<i class="fas fa-bell"></i> التنبيهات</a>';
 
         GROUPS.forEach(function (g) {
             var containsActive = false;

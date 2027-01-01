@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8" /><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1c2e"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><link rel="icon" href="assets/img/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MGCHEM"><script defer src="pwa.js"></script>
 <script src="latin-digits.js"></script>
 <script src="rlx-toast.js"></script>
 <meta name="theme-color" content="#0e1c2e">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
-    <title>الموردين - QuickData ProSoft</title>
+    <title>الموردين - MGCHEM</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -867,7 +867,7 @@
                 <div class="logo-mark"><span></span><span></span><span></span><span></span></div>
                 <div class="logo-text">
                     <h1>الموردين</h1>
-                    <span>QuickData ProSoft</span>
+                    <span>MGCHEM</span>
                 </div>
             </div>
             <nav>
@@ -940,7 +940,7 @@
         <!-- ===== SUMMARY ===== -->
         <div class="summary-bar">
             <div class="total">إجمالي الموردين: <span id="totalCount">0</span></div>
-            <div class="count">إجمالي الرصيد المستحق: <span id="totalBalance">0 ج.م</span></div>
+            <div class="count">إجمالي الرصيد المستحق: <span id="totalBalance">0</span></div>
         </div>
 
         <!-- ===== TABLE ===== -->
@@ -1219,7 +1219,7 @@
             });
 
             totalCount.textContent = total;
-            totalBalance.textContent = formatNumberWithCommas(totalBal) + ' ج.م';
+            totalBalance.textContent = formatNumberWithCommas(totalBal) + '';
 
             if (filtered.length === 0) {
                 entriesBody.innerHTML =
@@ -1639,7 +1639,7 @@
         // INIT
         // ============================================================
         (async function init() {
-            console.log('🏭 صفحة الموردين - QuickData ProSoft');
+            console.log('🏭 صفحة الموردين - MGCHEM');
             console.log('🔗 Supabase URL:', SUPABASE_URL);
 
             var token = getToken();
@@ -1662,6 +1662,7 @@
             await loadData();
         })();
     </script>
+<script src="lang.js"></script><script src="lang-pages.js"></script>
 </body>
 </html>
 

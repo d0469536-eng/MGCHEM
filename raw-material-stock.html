@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" /><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1c2e"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><link rel="icon" href="assets/img/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MGCHEM"><script defer src="pwa.js"></script>
+<script src="latin-digits.js"></script>
+<script src="rlx-toast.js"></script>
+<meta name="theme-color" content="#0e1c2e">
+
+
+<link rel="icon" href="favicon.ico">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MGCHEM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>مخزن المواد الخام - MGCHEM</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+        <link rel="stylesheet" href="theme.css">
+
+<style>
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font-display);
+            background: var(--paper);
+            color: var(--ink);
+            direction: rtl;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        a { text-decoration: none; color: inherit; }
+
+        .swatch-stripe { height: var(--stripe-height); flex-shrink: 0; display: flex; }
+        .swatch-stripe span { flex: 1; }
+        .swatch-stripe span:nth-child(1) { background: var(--accent); }
+        .swatch-stripe span:nth-child(2) { background: var(--teal); }
+        .swatch-stripe span:nth-child(3) { background: var(--rust); }
+        .swatch-stripe span:nth-child(4) { background: var(--blue); }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: calc(-1 * var(--sidebar-width));
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--surface);
+            border-left: 1px solid var(--line);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow);
+            overflow-y: auto;
+        }
+        .sidebar.open { right: 0; }
+
+        .sidebar .brand {
+            padding: 20px 18px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+        .sidebar .brand .mark {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .sidebar .brand .text {
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: var(--ink);
+            line-height: 1.2;
+        }
+        .sidebar .brand .text span {
+            display: block;
+            font-size: 0.55rem;
+            font-weight: 600;
+            color: var(--ink-mute);
+        }
+        .sidebar .close-btn {
+            margin-right: auto;
+            background: none;
+            border: none;
+            color: var(--ink-mute);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: 0.2s;
+        }
+        .sidebar .close-btn:hover { background: var(--surface-muted); color: var(--ink); }
+
+        .sidebar .menu {
+            flex: 1;
+            padding: 12px 14px;
+            overflow-y: auto;
+        }
+        .sidebar .menu .label {
+            font-size: 0.55rem;
+            color: var(--ink-mute);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 10px 6px;
+            font-weight: 700;
+        }
+        .sidebar .menu .label:first-child { padding-top: 4px; }
+        .sidebar .menu .item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            color: var(--ink-soft);
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            border-right: 3px solid transparent;
+        }
+        .sidebar .menu .item:hover { background: var(--surface-muted); color: var(--ink); }
+        .sidebar .menu .item.active {
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+            border-right-color: var(--accent);
+        }
+        .sidebar .menu .item i {
+            width: 18px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--ink-mute);
+        }
+        .sidebar .menu .item.active i { color: var(--accent); }
+
+        .sidebar .footer {
+            padding: 12px 16px 16px;
+            border-top: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+        .sidebar .footer .user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar .footer .user .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--ink-mute);
+        }
+        .sidebar .footer .user .info .name {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+        .sidebar .footer .user .info .role {
+            font-size: 0.55rem;
+            color: var(--ink-mute);
+        }
+        .sidebar .footer .logout-btn {
+            margin-right: auto;
+            background: none;
+            border: none;
+            color: var(--ink-mute);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: 0.2s;
+        }
+        .sidebar .footer .logout-btn:hover { background: var(--surface-muted); color: var(--rust); }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 0 20px;
+            background: rgba(255,255,255,0.97);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--line);
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        header .header-content { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+        .logo { display: flex; align-items: center; gap: 11px; }
+        .logo-mark {
+            width: 36px; height: 36px; border-radius: 10px; background: var(--ink);
+            display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+            gap: 3px; padding: 6px; flex-shrink: 0;
+        }
+        .logo-mark span { border-radius: 2px; }
+        .logo-mark span:nth-child(1) { background: var(--accent); }
+        .logo-mark span:nth-child(2) { background: var(--teal); }
+        .logo-mark span:nth-child(3) { background: var(--rust); }
+        .logo-mark span:nth-child(4) { background: var(--blue); }
+        .logo-text h1 { font-size: 0.95rem; font-weight: 800; color: var(--ink); line-height: 1.25; }
+        .logo-text span { font-size: 0.62rem; color: var(--ink-mute); display: block; font-weight: 600; }
+
+        nav { display: flex; align-items: center; gap: 22px; }
+        nav a {
+            color: var(--ink-mute); font-weight: 700; font-size: 0.76rem;
+            transition: 0.2s; position: relative; padding: 5px 0;
+        }
+        nav a::after {
+            content: ''; position: absolute; bottom: -2px; right: 0;
+            width: 0; height: 2px; background: var(--accent);
+            transition: 0.25s; border-radius: 10px;
+        }
+        nav a:hover { color: var(--ink); }
+        nav a:hover::after { width: 100%; }
+        nav a.active { color: var(--ink); }
+        nav a.active::after { width: 100%; }
+
+        .header-actions { display: flex; align-items: center; gap: 6px; }
+        .header-actions button {
+            width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line);
+            background: var(--surface); color: var(--ink-mute); cursor: pointer;
+            transition: 0.2s; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+        }
+        .header-actions button:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+        .hamburger {
+            display: none; font-size: 1.05rem; color: var(--ink); cursor: pointer;
+            padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .page-header h1 i { color: var(--accent); }
+        .page-header .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .btn-action {
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink-mute);
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-display);
+        }
+        .btn-action:hover { background: var(--surface-muted); border-color: var(--line-strong); }
+        .btn-action.primary {
+            background: var(--accent);
+            color: var(--accent-ink);
+            border-color: var(--accent);
+        }
+        .btn-action.primary:hover { background: var(--accent-ink); color: #fff; }
+        .btn-action.success {
+            background: var(--teal);
+            color: #fff;
+            border-color: var(--teal);
+        }
+        .btn-action.success:hover { background: #156b5d; border-color: #156b5d; }
+        .btn-action.danger {
+            background: var(--rust-soft);
+            color: var(--rust);
+            border-color: var(--rust-soft);
+        }
+        .btn-action.danger:hover { background: var(--rust); color: #fff; }
+
+        .filters-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .filters-section .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 150px;
+        }
+        .filters-section .filter-group label {
+            font-size: 0.7rem;
+            color: var(--ink-mute);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .filters-section .filter-group input,
+        .filters-section .filter-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface-muted);
+            color: var(--ink);
+            font-size: 0.8rem;
+            font-family: inherit;
+            transition: 0.2s;
+            outline: none;
+        }
+        .filters-section .filter-group input:focus,
+        .filters-section .filter-group select:focus {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(221,159,46,0.12);
+        }
+
+        .btn-filter {
+            padding: 8px 20px;
+            border-radius: 50px;
+            background: var(--accent);
+            border: none;
+            color: var(--accent-ink);
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-display);
+        }
+        .btn-filter:hover { background: var(--accent-ink); color: #fff; transform: translateY(-1px); }
+        .btn-reset {
+            padding: 8px 16px;
+            border-radius: 50px;
+            background: var(--surface-muted);
+            border: 1px solid var(--line);
+            color: var(--ink-mute);
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-display);
+        }
+        .btn-reset:hover { background: var(--line); color: var(--ink); }
+
+        .whp { display:inline-block; padding:2px 10px; border-radius:99px; font-size:.62rem; font-weight:800; background:#eef1f6; color:#0e1c2e; white-space:nowrap; }
+        .whp.rawakid { background:#f6e3e3; color:#8B0000; } .whp.liquids { background:#e3f0fb; color:#0b5394; } .whp.cement { background:#f1ebe0; color:#6d5a2e; }
+        .whp.colors { background:#f6e6f3; color:#8e2c7d; } .whp.anbar { background:#e7f5ee; color:#1a7f4b; }
+        .wh-chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+        .wh-chip { font-family:inherit; font-size:.72rem; font-weight:800; padding:7px 14px; border-radius:99px; border:1px solid var(--line); background:var(--surface); color:var(--ink-2); cursor:pointer; }
+        .wh-chip.on { background:var(--primary, #0e1c2e); color:#fff; border-color:var(--primary, #0e1c2e); }
+        .wh-chip em { font-style:normal; opacity:.7; margin-right:5px; direction:ltr; display:inline-block; }
+        th.col-on, td.col-on { background:rgba(156,122,60,.12); }
+        .summary-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 12px 20px;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .summary-bar .total {
+            font-size: 0.85rem;
+            color: var(--ink-mute);
+        }
+        .summary-bar .total span {
+            color: var(--accent-ink);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .summary-bar .count {
+            font-size: 0.8rem;
+            color: var(--ink-mute);
+        }
+        .summary-bar .count span {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .table-wrapper {
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+            min-width: 1200px;
+        }
+        th {
+            background: var(--surface-muted);
+            color: var(--ink-mute);
+            padding: 10px 12px;
+            text-align: right;
+            font-weight: 700;
+            white-space: nowrap;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 2px solid var(--line);
+        }
+        td {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink-soft);
+            font-size: 0.7rem;
+        }
+        tr:hover td { background: var(--surface-muted); }
+
+        .badge-status {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-size: 0.55rem;
+            font-weight: 600;
+        }
+        .badge-status.active { background: var(--teal-soft); color: var(--teal); }
+        .badge-status.inactive { background: var(--rust-soft); color: var(--rust); }
+        .badge-status.suspended { background: var(--accent-soft); color: var(--accent-ink); }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--ink-mute);
+        }
+        .empty-state i { font-size: 2.5rem; opacity: 0.3; display: block; margin-bottom: 12px; }
+        .loading-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--accent);
+        }
+        .loading-state i { animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: var(--surface);
+            border-radius: var(--radius);
+            max-width: 520px;
+            width: 100%;
+            padding: 28px;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            animation: modalIn 0.25s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        @keyframes modalIn {
+            from { transform: translateY(12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-box .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-box .modal-header h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .modal-box .modal-header h3 i { color: var(--accent); }
+        .modal-box .modal-header .close-modal {
+            background: none;
+            border: none;
+            color: var(--ink-mute);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: 0.2s;
+        }
+        .modal-box .modal-header .close-modal:hover { background: var(--surface-muted); color: var(--ink); }
+
+        .modal-box .form-group { margin-bottom: 14px; }
+        .modal-box .form-group label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--ink-soft);
+            margin-bottom: 4px;
+        }
+        .modal-box .form-group label .required { color: var(--rust); }
+        .modal-box .form-group input,
+        .modal-box .form-group select,
+        .modal-box .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface-muted);
+            color: var(--ink);
+            font-size: 0.85rem;
+            font-family: var(--font-display);
+            outline: none;
+            transition: 0.2s;
+        }
+        .modal-box .form-group input:focus,
+        .modal-box .form-group select:focus,
+        .modal-box .form-group textarea:focus {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(221,159,46,0.12);
+        }
+        .modal-box .form-group textarea { min-height: 60px; resize: vertical; }
+
+        .modal-box .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .modal-box .form-actions .btn-save {
+            padding: 10px 28px;
+            background: var(--teal);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: var(--font-display);
+            flex: 1;
+        }
+        .modal-box .form-actions .btn-save:hover { background: #156b5d; transform: translateY(-1px); }
+        .modal-box .form-actions .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+        .modal-box .form-actions .btn-cancel {
+            padding: 10px 24px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink-mute);
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: var(--font-display);
+        }
+        .modal-box .form-actions .btn-cancel:hover { background: var(--surface-muted); }
+
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 99999;
+            max-width: 380px;
+            width: 90%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .toast {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(20px);
+            transition: all 0.4s ease;
+            opacity: 0;
+            pointer-events: auto;
+            box-shadow: var(--shadow);
+            border-right: 4px solid var(--ink);
+        }
+        .toast.show { transform: translateX(0); opacity: 1; }
+        .toast .toast-icon { font-size: 1rem; width: 30px; height: 30px; min-width: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .toast .toast-icon.success { color: var(--teal); background: var(--teal-soft); }
+        .toast .toast-icon.error { color: var(--rust); background: var(--rust-soft); }
+        .toast .toast-icon.warning { color: var(--accent-ink); background: var(--accent-soft); }
+        .toast .toast-title { font-size: 0.82rem; font-weight: 800; color: var(--ink); }
+        .toast .toast-message { font-size: 0.72rem; color: var(--ink-mute); margin-top: 1px; }
+        .toast .toast-close { background: none; border: none; color: var(--ink-mute); cursor: pointer; font-size: 0.85rem; padding: 4px; margin-right: auto; }
+
+        @media (max-width: 768px) {
+            .page-header { flex-direction: column; align-items: flex-start; }
+            .filters-section { flex-direction: column; align-items: stretch; }
+            .filters-section .filter-group { min-width: unset; }
+            .btn-filter, .btn-reset { width: 100%; justify-content: center; }
+            .summary-bar { flex-direction: column; align-items: center; text-align: center; }
+            .main-content { padding: 12px; }
+            table { font-size: 0.6rem; min-width: 900px; }
+            th, td { padding: 6px 8px; }
+            .modal-box { padding: 20px; margin: 10px; }
+            .modal-box .form-actions { flex-direction: column; }
+            .modal-box .form-actions .btn-save { width: 100%; justify-content: center; }
+            .modal-box .form-actions .btn-cancel { width: 100%; justify-content: center; }
+            .toast-container { top: 70px; right: 10px; max-width: 300px; }
+            nav { display: none !important; }
+            .hamburger { display: flex !important; }
+            .sidebar { width: 280px; right: calc(-1 * 280px); }
+            .sidebar.open { right: 0; }
+            .sidebar-overlay { display: block; }
+        }
+        @media (max-width: 480px) {
+            .toast-container { top: 60px; right: 8px; max-width: 260px; }
+            .page-header h1 { font-size: 1.2rem; }
+            table { font-size: 0.55rem; min-width: 700px; }
+            th, td { padding: 4px 6px; }
+        }
+        @media (min-width: 769px) {
+            .hamburger { display: none !important; }
+            nav { display: flex !important; }
+            .sidebar-overlay { display: none !important; }
+        }
+        #filterStockStatus { min-width: 135px; }
+    
+        /* ===== أرصدة الخامات المدمجة (v3.64) ===== */
+        .page-header { margin-bottom:12px; }
+        .page-header h1 { font-size:1.25rem; }
+        .page-header .actions .btn-action { padding:7px 14px; font-size:.78rem; border-radius:9px; }
+        .filters-section { padding:10px 14px; gap:10px; border-radius:12px; align-items:flex-end; margin-bottom:10px; }
+        .filters-section .filter-group label { font-size:.68rem; margin-bottom:3px; }
+        .filters-section .filter-group input, .filters-section .filter-group select { padding:7px 10px; font-size:.8rem; border-radius:9px; }
+        .btn-reset { padding:7px 14px; font-size:.75rem; border-radius:9px; height:auto; }
+        .summary-bar { padding:7px 14px; border-radius:10px; font-size:.78rem; margin-bottom:10px; gap:18px; justify-content:flex-start; }
+        .summary-bar .total span, .summary-bar .count span { font-size:.95rem; }
+        .wh-chips { margin:0 0 10px; gap:6px; }
+        .wh-chip { padding:5px 12px; font-size:.72rem; }
+        .table-wrapper { border-radius:12px; overflow:auto; max-height:calc(100vh - 300px); }
+        table.stk { font-size:.78rem; }
+        table.stk thead th { padding:8px 9px; font-size:.7rem; white-space:nowrap; position:sticky; top:0; z-index:2; text-align:center; }
+        table.stk thead th.l { text-align:right; }
+        table.stk tbody td { padding:5px 9px; white-space:nowrap; text-align:center; border-bottom:1px solid var(--line-soft); }
+        table.stk tbody td.l { text-align:right; }
+        table.stk tbody tr:hover td { background:rgba(156,122,60,.07); }
+        table.stk td.nm { max-width:240px; overflow:hidden; text-overflow:ellipsis; font-weight:700; text-align:right; }
+        table.stk td.cd { color:var(--accent-ink); font-weight:700; font-size:.72rem; }
+        table.stk td.z { color:#cfc9b6; }
+        table.stk td.tot b { font-weight:800; }
+        table.stk td.tot small { color:var(--ink-3); font-size:.62rem; margin-right:3px; }
+        .stk-act { display:inline-flex; gap:4px; }
+        .stk-act button { width:26px; height:26px; padding:0; display:inline-grid; place-items:center; border-radius:7px; border:1px solid var(--line); background:var(--surface); color:var(--ink-2); cursor:pointer; font-size:.68rem; }
+        .stk-act button:hover { background:var(--accent-soft); color:var(--accent-ink); }
+        .low-badge { display:inline-block; padding:2px 9px; border-radius:99px; font-size:.64rem; font-weight:800; background:var(--rust-soft); color:var(--rust); }
+        @media (min-width:901px) { table.stk { min-width:0; } }
+
+        .filters-section .filter-group { flex:1 1 190px !important; min-width:160px !important; }
+        .filters-section .filter-group input, .filters-section .filter-group select { min-width:0; width:100%; }
+        .btn-reset { flex:0 0 auto; margin:0; white-space:nowrap; }
+        table.stk td.nm { max-width:200px; }
+        table.stk tbody td, table.stk thead th { padding-left:7px; padding-right:7px; }
+        table.stk tr.lowrow td { background:#fff6f4; }
+        table.stk td.tot .warn { color:var(--rust); margin-left:4px; font-size:.7rem; }
+</style>
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
+</head>
+<body>
+
+    <div class="swatch-stripe"><span></span><span></span><span></span><span></span></div>
+
+    <!-- ===== SIDEBAR ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <nav class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="mark">🏭</div>
+            <div class="text">
+                نظام المصنع
+                <span>MGCHEM</span>
+            </div>
+            <button class="close-btn" id="closeSidebar"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="menu">
+            <div class="label">القائمة الرئيسية</div>
+            <a href="index.html" class="item"><i class="fas fa-house"></i> الرئيسية</a>
+            <a href="treasury.html" class="item"><i class="fas fa-coins"></i> الخزينة</a>
+            <a href="entry.html" class="item"><i class="fas fa-pen"></i> إدخال حركة</a>
+
+            <div class="label">المخازن</div>
+            <a href="warehouses.html" class="item"><i class="fas fa-warehouse"></i> إدارة المخازن</a>
+            <a href="warehouse-transfer.html" class="item"><i class="fas fa-exchange-alt"></i> إذن صرف</a>
+            <a href="raw-material-stock.html" class="item active"><i class="fas fa-boxes"></i> مخزن المواد الخام</a>
+            <a href="finished-goods-stock.html" class="item"><i class="fas fa-warehouse"></i> مخزن المنتج التام</a>
+
+            <div class="label">الإنتاج</div>
+            <a href="production-orders.html" class="item"><i class="fas fa-industry"></i> أوامر الإنتاج</a>
+            <a href="formulations.html" class="item"><i class="fas fa-flask"></i> التركيبات</a>
+            <a href="semi-finished-products.html" class="item"><i class="fas fa-cube"></i> المنتجات شبه التامة</a>
+
+            <div class="label">المبيعات والمشتريات</div>
+            <a href="sales.html" class="item"><i class="fas fa-chart-line"></i> المبيعات</a>
+            <a href="purchases.html" class="item"><i class="fas fa-shopping-cart"></i> المشتريات</a>
+
+            <div class="label">التقارير</div>
+            <a href="reports.html" class="item"><i class="fas fa-file-lines"></i> التقارير</a>
+            <a href="general-tabs-reports.html" class="item"><i class="fas fa-chart-column"></i> تقارير التبويبات العامة</a>
+            <a href="daily-report.html" class="item"><i class="fas fa-clipboard-list"></i> التقرير اليومي للمصنع</a>
+            <a href="daily-reports.html" class="item"><i class="fas fa-table-list"></i> كل التقارير اليومية</a>
+            <a href="attendance.html" class="item"><i class="fas fa-user-clock"></i> حضور الموظفين</a>
+        </div>
+        <div class="footer">
+            <div class="user">
+                <div class="avatar">م</div>
+                <div class="info">
+                    <div class="name">محمد خلاف</div>
+                    <div class="role">مدير النظام</div>
+                </div>
+                <button class="logout-btn" onclick="logout()" title="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== HEADER ===== -->
+    <header id="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-mark"><span></span><span></span><span></span><span></span></div>
+                <div class="logo-text">
+                    <h1>مخزن المواد الخام</h1>
+                    <span>MGCHEM</span>
+                </div>
+            </div>
+            <nav>
+                <a href="warehouses.html">المخازن</a>
+                <a href="warehouse-transfer.html">إذن صرف</a>
+                <a href="#" class="active">المواد الخام</a>
+                <a href="finished-goods-stock.html">المنتج التام</a>
+            </nav>
+            <div class="header-actions">
+                <button onclick="loadData()" title="تحديث"><i class="fas fa-sync-alt"></i></button>
+                <button onclick="logout()" title="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></button>
+                <div class="hamburger" id="navToggle"><i class="fas fa-bars"></i></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="main-content">
+
+        <div class="page-header">
+            <h1><i class="fas fa-boxes"></i> مخزن المواد الخام</h1>
+            <div class="actions">
+                <button class="btn-action primary" onclick="openMovementModal()">
+                    <i class="fas fa-right-left"></i> حركة جديدة
+                </button>
+                <button class="btn-action success" onclick="exportToExcel()">
+                    <i class="fas fa-file-excel"></i> تصدير Excel
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== FILTERS ===== -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label><i class="fas fa-tag"></i> اسم / كود الخامة</label>
+                <input type="text" id="filterMaterial" placeholder="ابحث بالاسم أو الكود..." />
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-warehouse"></i> المخزن</label>
+                <select id="filterWarehouse">
+                    <option value="all">جميع المخازن</option>
+                </select>
+            </div>
+            <div class="filter-group" style="flex:0.6;min-width:150px;">
+                <label><i class="fas fa-circle"></i> حالة المخزون</label>
+                <select id="filterStockStatus">
+                    <option value="all">الكل</option>
+                    <option value="low">تحت الحد الأدنى</option>
+                    <option value="ok">طبيعي</option>
+                </select>
+            </div>
+            <button class="btn-reset" onclick="resetFilters()"><i class="fas fa-rotate-left"></i> مسح الفلاتر</button>
+        </div>
+
+        <!-- ===== SUMMARY ===== -->
+        <div class="summary-bar">
+            <div class="total">عدد الخامات: <span id="totalCount">0</span></div>
+            <div class="count">تحت الحد الأدنى: <span id="lowStockCount">0</span></div>
+            <div class="count">إجمالي قيمة المخزون: <span id="totalValue">0</span></div>
+        </div>
+
+        <div class="wh-chips" id="whChips"></div>
+
+        <!-- ===== TABLE ===== -->
+        <div class="table-wrapper">
+            <table class="stk">
+                <thead id="stockHead"></thead>
+                <tbody id="entriesBody">
+                    <tr>
+                        <td colspan="12">
+                            <div class="loading-state">
+                                <i class="fas fa-spinner"></i>
+                                <p>جاري تحميل البيانات...</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- ===== MOVEMENT MODAL ===== -->
+    <div class="modal-overlay" id="movementModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-right-left"></i> حركة مخزون جديدة</h3>
+                <button class="close-modal" onclick="closeMovementModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="movementForm" onsubmit="saveMovement(event)">
+                <div class="form-group">
+                    <label>الخامة <span class="required">*</span></label>
+                    <select id="movementMaterial" required>
+                        <option value="">— اختر الخامة —</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>نوع الحركة <span class="required">*</span></label>
+                    <select id="movementType" onchange="onMovementTypeChange()">
+                        <option value="وارد">وارد (شراء / إضافة للمخزن)</option>
+                        <option value="منصرف">منصرف (سحب للإنتاج)</option>
+                        <option value="opening">رصيد افتتاحي (أول مدة)</option>
+                        <option value="تسوية">جرد وتسوية (أدخل الكمية الفعلية)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>المخزن <span class="required">*</span></label>
+                    <select id="movementWarehouse" required>
+                        <option value="">— اختر المخزن —</option>
+                    </select>
+                </div>
+                <div class="form-group" id="countedGroup" style="display:none;">
+                    <label>الكمية الفعلية بعد الجرد <span class="required">*</span></label>
+                    <input type="number" id="countedQty" placeholder="0.00" min="0" step="0.01" oninput="refreshAdjInfo()" />
+                    <div class="helper-text" id="adjInfo"></div>
+                </div>
+                <div class="form-group">
+                    <label id="movementQtyLabel">الكمية <span class="required">*</span></label>
+                    <input type="number" id="movementQty" placeholder="0.00" step="0.01" required />
+                    <div class="helper-text" id="movementQtyHelper">في الجرد تُحسب تلقائيًا (الفعلي − الرصيد الحالي) وتُسجَّل وارد أو منصرف بمرجع «تسوية جرد»</div>
+                </div>
+                <div class="form-group">
+                    <label>سعر الوحدة (اختياري)</label>
+                    <input type="number" id="movementUnitCost" placeholder="0.00" min="0" step="0.01" value="0" />
+                </div>
+                <div class="form-group">
+                    <label>المرجع / المصدر</label>
+                    <input type="text" id="movementReference" placeholder="مثال: اسم المورد أو رقم أمر الإنتاج" />
+                </div>
+                <div class="form-group">
+                    <label>تاريخ الحركة</label>
+                    <input type="date" id="movementDate" />
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات</label>
+                    <textarea id="movementNotes" placeholder="ملاحظات إضافية..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-save" id="movementSubmitBtn">
+                        <i class="fas fa-save"></i> حفظ الحركة
+                    </button>
+                    <button type="button" class="btn-cancel" onclick="closeMovementModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== HISTORY MODAL ===== -->
+    <div class="modal-overlay" id="historyModal">
+        <div class="modal-box" style="max-width: 920px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-clock-rotate-left"></i> <span id="historyTitle">سجل حركات الخامة</span></h3>
+                <button class="close-modal" onclick="closeHistoryModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="mini-table-wrapper">
+                <table style="width:100%; border-collapse:collapse; font-size:0.7rem;">
+                    <thead>
+                        <tr>
+                            <th style="padding:8px 10px;background:var(--surface-muted);">التاريخ</th>
+                            <th style="padding:8px 10px;background:var(--surface-muted);">النوع</th>
+                            <th style="padding:8px 10px;background:var(--surface-muted);">المخزن</th>
+                            <th style="padding:8px 10px;background:var(--surface-muted);text-align:center;">الكمية</th>
+                            <th style="padding:8px 10px;background:var(--surface-muted);text-align:center;">الرصيد بعد الحركة</th>
+                            <th style="padding:8px 10px;background:var(--surface-muted);">المرجع</th>
+                            <th style="padding:8px 10px;background:var(--surface-muted);text-align:center;">حذف</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        <tr><td colspan="7" style="padding:20px;text-align:center;color:var(--ink-mute);">لا توجد حركات</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // SIDEBAR TOGGLE
+        // ============================================================
+        var sidebar = document.getElementById('sidebar');
+        var sidebarOverlay = document.getElementById('sidebarOverlay');
+        var closeSidebarBtn = document.getElementById('closeSidebar');
+        var navToggle = document.getElementById('navToggle');
+
+        function openSidebar() {
+            sidebar.classList.add('open');
+            sidebarOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        navToggle.addEventListener('click', openSidebar);
+        closeSidebarBtn.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeSidebar();
+                closeMovementModal();
+                closeHistoryModal();
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768 && sidebar.classList.contains('open')) {
+                closeSidebar();
+            }
+        });
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        var entriesBody = document.getElementById('entriesBody');
+        var totalCount = document.getElementById('totalCount');
+        var lowStockCount = document.getElementById('lowStockCount');
+        var totalValue = document.getElementById('totalValue');
+
+        var filterMaterial = document.getElementById('filterMaterial');
+        var filterWarehouse = document.getElementById('filterWarehouse');
+        var filterStockStatus = document.getElementById('filterStockStatus');
+
+        var allMaterials = [];
+        var allMovements = [];
+        var allWarehouses = [];
+        var currentHistoryMaterialId = null;
+
+        // ============================================================
+        // GET DATA
+        // ============================================================
+        async function getMaterials() {
+            try {
+                var data = await getTable('materials', 'code.asc');
+                return data || [];
+            } catch (error) { return []; }
+        }
+
+        async function getMovements() {
+            try {
+                var data = await getTable('raw_material_movements');
+                return (data || []).filter(function(m) { return !m.deleted_at; });   // v3.105: الحركات المحذوفة حذفًا ناعمًا لا تدخل الرصيد
+            } catch (error) { return []; }
+        }
+
+        async function getWarehouses() {
+            try {
+                var data = await getTable('warehouses', 'name.asc');
+                return data || [];
+            } catch (error) { return []; }
+        }
+
+        // ============================================================
+        // COMPUTE BALANCE BY WAREHOUSE
+        // ============================================================
+        function signedQty(movement) {
+            var qty = parseFloat(movement.quantity) || 0;
+            if (movement.type === 'وارد') return Math.abs(qty);
+            if (movement.type === 'منصرف') return -Math.abs(qty);
+            return qty;
+        }
+
+        function computeBalanceInWarehouse(materialId, warehouseId) {
+            var balance = 0;
+            allMovements.forEach(function(mv) {
+                if (mv.material_id == materialId && mv.warehouse_id == warehouseId) {
+                    balance += signedQty(mv);
+                }
+            });
+            return balance;
+        }
+
+        function computeTotalBalance(materialId) {
+            var balance = 0;
+            allMovements.forEach(function(mv) {
+                if (mv.material_id == materialId) {
+                    balance += signedQty(mv);
+                }
+            });
+            return balance;
+        }
+
+        // ============================================================
+        // INSERT MOVEMENT
+        // ============================================================
+        async function insertMovement(data) {
+            var isValid = await checkSessionAndRedirect();
+            if (!isValid) throw new Error('جلسة منتهية');
+
+            var companyId = await getCompanyId();
+            if (!companyId) throw new Error('لم يتم العثور على الشركة');
+
+            var user = await getCurrentUserProfile();
+            if (!user) throw new Error('فشل جلب المستخدم');
+
+            var qty = parseFloat(data.quantity) || 0;
+            var unitCost = parseFloat(data.unit_cost) || 0;
+
+            var payload = {
+                company_id: companyId,
+                user_id: user.id,
+                material_id: data.material_id,
+                material_name: data.material_name || '',
+                type: data.type,
+                quantity: qty,
+                unit_cost: unitCost,
+                total_value: Math.abs(qty) * unitCost,
+                reference: data.reference || '',
+                notes: data.notes || '',
+                warehouse_id: data.warehouse_id,
+                movement_date: data.movement_date || new Date().toISOString().split('T')[0]
+            };
+
+            return await insertRow('raw_material_movements', payload);
+        }
+
+        // ============================================================
+        // DELETE MOVEMENT
+        // ============================================================
+        async function deleteMovement(id) {
+            await deleteRows('raw_material_movements', 'id', id);
+            return true;
+        }
+
+        // ============================================================
+        // POPULATE SELECTS
+        // ============================================================
+        function populateMaterialSelect() {
+            var select = document.getElementById('movementMaterial');
+            select.innerHTML = '<option value="">— اختر الخامة —</option>';
+            allMaterials.forEach(function(m) {
+                var opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = (m.code ? m.code + ' — ' : '') + m.name;
+                select.appendChild(opt);
+            });
+        }
+
+        var KIND_LABEL = { liquids: 'سوائل', cement: 'أسمنتيات', colors: 'أكاسيد وألوان', packaging: 'عبوات' };
+        function whShort(w) { return w.type === 'sub_raw' ? 'العنبر' : (w.type === 'rawakid' ? 'الرواكد' : (KIND_LABEL[w.kind] || w.name)); }
+        function whClass(w) { return w.kind ? w.kind : (w.type === 'sub_raw' ? 'anbar' : (w.type === 'rawakid' ? 'rawakid' : '')); }
+        // مخازن الخامات: الرئيسية (بدون مخزن العبوات) ثم الفرعي
+        function rawColumns() {
+            var order = { liquids: 0, cement: 1, colors: 2 };
+            var mains = allWarehouses.filter(function(w) { return w.type === 'main_raw' && w.kind !== 'packaging'; })
+                .sort(function(a, b) { return (order[a.kind] != null ? order[a.kind] : 9) - (order[b.kind] != null ? order[b.kind] : 9); });
+            return mains.concat(allWarehouses.filter(function(w) { return w.type === 'sub_raw'; }))
+                .concat(allWarehouses.filter(function(w) { return w.type === 'rawakid' && !w.deleted_at; }));
+        }
+
+        function populateWarehouseSelects() {
+            var movementWarehouse = document.getElementById('movementWarehouse');
+            var filterSelect = document.getElementById('filterWarehouse');
+            var keepFilter = filterSelect.value || 'all', keepMove = movementWarehouse.value;
+            var cols = rawColumns();
+            function group(label, list) {
+                return list.length ? '<optgroup label="' + label + '">' + list.map(function(w) { return '<option value="' + w.id + '">' + w.name + '</option>'; }).join('') + '</optgroup>' : '';
+            }
+            var mains = cols.filter(function(w) { return w.type === 'main_raw'; });
+            var subs = cols.filter(function(w) { return w.type === 'sub_raw' || w.type === 'rawakid'; });
+            var opts = group('المخازن الرئيسية', mains) + group('المخزن الفرعي', subs);
+            filterSelect.innerHTML = '<option value="all">جميع المخازن</option>' + opts;
+            movementWarehouse.innerHTML = '<option value="">— اختر المخزن —</option>' + opts;
+            filterSelect.value = keepFilter; if (keepMove) movementWarehouse.value = keepMove;
+        }
+
+        // ============================================================
+        // DISPLAY STOCK
+        // ============================================================
+        function renderStockHead(cols, selId, showValue) {
+            document.getElementById('stockHead').innerHTML = '<tr><th>#</th><th>الكود</th><th class="l">الخامة</th><th>التخصص</th>' +
+                cols.map(function(w) { return '<th class="' + (w.id == selId ? 'col-on' : '') + '">' + whShort(w) + '</th>'; }).join('') +
+                '<th>الإجمالي</th><th>الحد الأدنى</th>' + (showValue ? '<th>قيمة الرصيد</th>' : '') + '<th></th></tr>';
+        }
+
+        function renderWhChips(selId) {
+            var cols = rawColumns();
+            var chips = [{ id: 'all', label: 'كل المخازن', n: allMaterials.filter(function(m) { return computeTotalBalance(m.id) !== 0; }).length }];
+            cols.forEach(function(w) {
+                chips.push({ id: w.id, label: whShort(w), n: allMaterials.filter(function(m) { return computeBalanceInWarehouse(m.id, w.id) !== 0; }).length });
+            });
+            document.getElementById('whChips').innerHTML = chips.map(function(c) {
+                return '<button type="button" class="wh-chip' + (selId === c.id ? ' on' : '') + '" onclick="pickWarehouse(\'' + c.id + '\')">' + c.label + '<em title="عدد الخامات التي لها رصيد">' + c.n + '</em></button>';
+            }).join('');
+        }
+        function pickWarehouse(id) { filterWarehouse.value = id; displayStock(); }
+        window.pickWarehouse = pickWarehouse;
+
+        function displayStock() {
+            var cols = rawColumns();
+            var selId = filterWarehouse.value;
+            var filtered = filterStock(allMaterials);
+            var total = filtered.length;
+            var low = 0;
+            var value = 0;
+
+            filtered.forEach(function(m) {
+                var bal = computeTotalBalance(m.id);
+                var minStock = parseFloat(m.min_stock) || 0;
+                if (minStock > 0 && bal < minStock) low++;
+                value += bal * (parseFloat(m.cost_price) || 0);
+            });
+            var showValue = value > 0;
+            renderStockHead(cols, selId, showValue);
+            renderWhChips(selId);
+            var span = 7 + cols.length + (showValue ? 1 : 0);
+
+            totalCount.textContent = total;
+            lowStockCount.textContent = low;
+            totalValue.textContent = formatNumber(value) + '';
+
+            if (filtered.length === 0) {
+                entriesBody.innerHTML = '<tr><td colspan="' + span + '"><div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد خامات</p></div></td></tr>';
+                return;
+            }
+
+            var html = '';
+            filtered.forEach(function(m, index) {
+                var totalBal = computeTotalBalance(m.id);
+                var minStock = parseFloat(m.min_stock) || 0;
+                var isLow = minStock > 0 && totalBal < minStock;
+                var home = allWarehouses.find(function(w) { return w.id == m.default_warehouse_id; });
+                var homeCell = home ? '<span class="whp ' + whClass(home) + '">' + whShort(home) + '</span>' : '<span style="color:#cfc9b6;">—</span>';
+                var balCells = cols.map(function(w) {
+                    var b = computeBalanceInWarehouse(m.id, w.id);
+                    var cls = (w.id == selId ? 'col-on ' : '') + (b === 0 ? 'z' : '');
+                    var st = b < 0 ? 'color:var(--rust);font-weight:800;' : '';
+                    return '<td class="' + cls + '" style="' + st + '">' + (b === 0 ? '—' : formatNumber(b)) + '</td>';
+                }).join('');
+
+                html += '<tr' + (isLow ? ' class="lowrow"' : '') + '>' +
+                    '<td class="z">' + (index + 1) + '</td>' +
+                    '<td class="cd">' + (m.code || '-') + '</td>' +
+                    '<td class="nm" title="' + (m.name || '').replace(/"/g, '&quot;') + '">' + (m.name || '-') + '</td>' +
+                    '<td>' + homeCell + '</td>' +
+                    balCells +
+                    '<td class="tot" style="' + (isLow || totalBal < 0 ? 'color:var(--rust);' : '') + '">' + (isLow ? '<i class="fas fa-triangle-exclamation warn" title="تحت الحد الأدنى"></i>' : '') + '<b>' + formatNumber(totalBal) + '</b><small>' + (m.unit || '') + '</small></td>' +
+                    '<td' + (minStock ? '' : ' class="z"') + '>' + (minStock ? formatNumber(minStock) : '—') + '</td>' +
+                    (showValue ? '<td>' + formatNumber(totalBal * (parseFloat(m.cost_price) || 0)) + '</td>' : '') +
+                    '<td><span class="stk-act">' +
+                    '<button type="button" title="حركة جديدة (رصيد افتتاحي / جرد)" onclick="openMovementModal(\'' + m.id + '\')"><i class="fas fa-plus"></i></button>' +
+                    '<button type="button" title="سجل الحركات" onclick="openHistoryModal(\'' + m.id + '\')"><i class="fas fa-clock-rotate-left"></i></button>' +
+                    '</span></td>' +
+                    '</tr>';
+            });
+
+            entriesBody.innerHTML = html;
+        }
+
+        function getMainWarehouseId() {
+            var main = allWarehouses.find(function(w) { return w.type === 'main_raw'; });
+            return main ? main.id : null;
+        }
+
+        // رصيد «الرئيسي» = مجموع المخازن الرئيسية الأربعة (سوائل/أسمنتيات/أكاسيد وألوان/عبوات)
+        function computeMainBalance(materialId) {
+            return allWarehouses.filter(function(w) { return w.type === 'main_raw'; })
+                .reduce(function(s, w) { return s + (computeBalanceInWarehouse(materialId, w.id) || 0); }, 0);
+        }
+
+        function getSubWarehouseId() {
+            var sub = allWarehouses.find(function(w) { return w.type === 'sub_raw'; });
+            return sub ? sub.id : null;
+        }
+
+        // ============================================================
+        // FILTER STOCK
+        // ============================================================
+        function filterStock(materials) {
+            var search = filterMaterial.value.trim().toLowerCase();
+            var warehouseFilter = filterWarehouse.value;
+            var stockStatus = filterStockStatus.value;
+
+            return materials.filter(function(m) {
+                if (search) {
+                    var name = (m.name || '').toLowerCase();
+                    var code = (m.code || '').toLowerCase();
+                    if (!name.includes(search) && !code.includes(search)) return false;
+                }
+
+                if (warehouseFilter !== 'all') {
+                    var bal = computeBalanceInWarehouse(m.id, warehouseFilter);
+                    if (bal === 0 && m.default_warehouse_id != warehouseFilter) return false;
+                }
+
+                if (stockStatus !== 'all') {
+                    var totalBal = computeTotalBalance(m.id);
+                    var minStock = parseFloat(m.min_stock) || 0;
+                    var isLow = minStock > 0 && totalBal < minStock;
+                    if (stockStatus === 'low' && !isLow) return false;
+                    if (stockStatus === 'ok' && isLow) return false;
+                }
+
+                return true;
+            });
+        }
+
+        // ============================================================
+        // APPLY / RESET FILTERS
+        // ============================================================
+        function applyFilters() { displayStock(); }
+        function resetFilters() {
+            filterMaterial.value = '';
+            filterWarehouse.value = 'all';
+            filterStockStatus.value = 'all';
+            displayStock();
+        }
+
+        // ============================================================
+        // MOVEMENT MODAL
+        // ============================================================
+        function openMovementModal(materialId) {
+            document.getElementById('movementForm').reset();
+            document.getElementById('movementUnitCost').value = '0';
+            document.getElementById('movementDate').value = new Date().toISOString().split('T')[0];
+            populateMaterialSelect();
+            populateWarehouseSelects();
+            if (materialId) {
+                document.getElementById('movementMaterial').value = materialId;
+            }
+            onMovementTypeChange();
+            document.getElementById('movementModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMovementModal() {
+            document.getElementById('movementModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function onMovementTypeChange() {
+            var type = document.getElementById('movementType').value;
+            var qtyInput = document.getElementById('movementQty');
+            var helper = document.getElementById('movementQtyHelper');
+            var counting = type === 'تسوية';
+            document.getElementById('countedGroup').style.display = counting ? 'block' : 'none';
+            helper.style.display = counting ? 'block' : 'none';
+            qtyInput.readOnly = counting;
+            if (counting) { qtyInput.removeAttribute('min'); refreshAdjInfo(); }
+            else { qtyInput.setAttribute('min', '0.01'); }
+        }
+
+        // الجرد: الفرق = الفعلي − الرصيد الحالي في المخزن المختار
+        function refreshAdjInfo() {
+            var matId = document.getElementById('movementMaterial').value;
+            var whId = document.getElementById('movementWarehouse').value;
+            var info = document.getElementById('adjInfo');
+            var qtyInput = document.getElementById('movementQty');
+            if (document.getElementById('movementType').value !== 'تسوية') return;
+            if (!matId || !whId) { info.textContent = 'اختر الخامة والمخزن أولًا'; qtyInput.value = ''; return; }
+            var cur = computeBalanceInWarehouse(matId, whId);
+            var raw = document.getElementById('countedQty').value;
+            if (raw === '') { info.textContent = 'الرصيد الحالي في هذا المخزن: ' + cur; qtyInput.value = ''; return; }
+            var diff = Math.round(((parseFloat(raw) || 0) - cur) * 10000) / 10000;
+            qtyInput.value = diff;
+            info.textContent = 'الرصيد الحالي: ' + cur + ' ← الفرق: ' + (diff > 0 ? '+' : '') + diff + (diff > 0 ? ' (يُسجَّل وارد)' : diff < 0 ? ' (يُسجَّل منصرف)' : ' (لا فرق)');
+        }
+
+        // اختيار الخامة يحدد مخزنها الرئيسي تلقائيًا
+        document.getElementById('movementMaterial').addEventListener('change', function() {
+            var m = allMaterials.find(function(x) { return x.id == this.value; }.bind(this));
+            var wsel = document.getElementById('movementWarehouse');
+            if (m && m.default_warehouse_id) wsel.value = m.default_warehouse_id;
+            refreshAdjInfo();
+        });
+        document.getElementById('movementWarehouse').addEventListener('change', refreshAdjInfo);
+
+        async function saveMovement(event) {
+            event.preventDefault();
+
+            var materialSelect = document.getElementById('movementMaterial');
+            var materialId = materialSelect.value;
+            var materialName = materialId ? materialSelect.options[materialSelect.selectedIndex].textContent : '';
+            var type = document.getElementById('movementType').value;
+            var qty = parseFloat(document.getElementById('movementQty').value);
+            var warehouseId = document.getElementById('movementWarehouse').value;
+
+            if (!materialId) {
+                showToast('⚠️ تنبيه', 'يرجى اختيار الخامة', 'error');
+                return;
+            }
+            if (!warehouseId) {
+                showToast('⚠️ تنبيه', 'يرجى اختيار المخزن', 'error');
+                return;
+            }
+            var wh = allWarehouses.find(function(w) { return w.id == warehouseId; });
+            var mat = allMaterials.find(function(m) { return m.id == materialId; });
+            if (wh && wh.kind) {
+                if (wh.kind === 'packaging') { showToast('⚠️ تنبيه', 'مخزن العبوات لا يتعامل مع الخامات', 'error'); return; }
+                if (mat && mat.default_warehouse_id && mat.default_warehouse_id != wh.id) {
+                    var home = allWarehouses.find(function(w) { return w.id == mat.default_warehouse_id; });
+                    showToast('⚠️ تنبيه', 'هذه الخامة تتبع «' + (home ? home.name : 'مخزن آخر') + '»', 'error');
+                    return;
+                }
+            }
+            var refText = document.getElementById('movementReference').value.trim();
+            var noteText = document.getElementById('movementNotes').value.trim();
+            if (type === 'تسوية') {
+                if (document.getElementById('countedQty').value === '') { showToast('⚠️ تنبيه', 'أدخل الكمية الفعلية بعد الجرد', 'error'); return; }
+                if (!noteText) { showToast('⚠️ تنبيه', 'اكتب سبب التسوية في الملاحظات', 'error'); return; }
+                qty = parseFloat(document.getElementById('movementQty').value);
+                if (isNaN(qty) || qty === 0) { showToast('⚠️ تنبيه', 'لا يوجد فرق بين الرصيد الحالي والفعلي', 'error'); return; }
+                type = qty > 0 ? 'وارد' : 'منصرف';
+                qty = Math.abs(qty);
+                refText = 'تسوية جرد' + (refText ? ' - ' + refText : '');
+            } else if (type === 'opening') {
+                type = 'وارد';
+                refText = 'رصيد افتتاحي' + (refText ? ' - ' + refText : '');
+            }
+            if (isNaN(qty) || qty <= 0) {
+                showToast('⚠️ تنبيه', 'يرجى إدخال كمية صحيحة', 'error');
+                return;
+            }
+
+            var data = {
+                material_id: materialId,
+                material_name: materialName,
+                type: type,
+                quantity: qty,
+                warehouse_id: warehouseId,
+                unit_cost: parseFloat(document.getElementById('movementUnitCost').value) || 0,
+                reference: refText,
+                notes: noteText,
+                movement_date: document.getElementById('movementDate').value
+            };
+
+            var btn = document.getElementById('movementSubmitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري...';
+
+            try {
+                await insertMovement(data);
+                showToast('✅ تم الحفظ', 'تم تسجيل الحركة بنجاح', 'success');
+                closeMovementModal();
+                loadData();
+            } catch (error) {
+                showToast('❌ خطأ', error.message || 'فشل حفظ الحركة', 'error');
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save"></i> حفظ الحركة';
+        }
+
+        // ============================================================
+        // HISTORY MODAL
+        // ============================================================
+        function openHistoryModal(materialId) {
+            currentHistoryMaterialId = materialId;
+            var material = allMaterials.find(function(m) { return m.id == materialId; });
+            document.getElementById('historyTitle').textContent = 'سجل حركات: ' + (material ? material.name : '');
+            renderHistory(materialId);
+            document.getElementById('historyModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.remove('active');
+            document.body.style.overflow = '';
+            currentHistoryMaterialId = null;
+        }
+
+        function renderHistory(materialId) {
+            var movements = allMovements.filter(function(mv) { return mv.material_id == materialId; });
+            var historyBody = document.getElementById('historyBody');
+
+            if (movements.length === 0) {
+                historyBody.innerHTML = '<tr><td colspan="7" style="padding:20px;text-align:center;color:var(--ink-mute);">لا توجد حركات</td></tr>';
+                return;
+            }
+
+            var sorted = movements.slice().sort(function(a, b) {
+                return new Date(a.movement_date) - new Date(b.movement_date);
+            });
+
+            var running = 0;
+            var html = '';
+            sorted.forEach(function(mv) {
+                running += signedQty(mv);
+                var warehouse = allWarehouses.find(function(w) { return w.id == mv.warehouse_id; });
+                var typeColor = mv.type === 'وارد' ? 'var(--teal)' : (mv.type === 'منصرف' ? 'var(--rust)' : 'var(--blue)');
+                html += '<tr>' +
+                    '<td style="padding:8px 10px;">' + formatDate(mv.movement_date) + '</td>' +
+                    '<td style="padding:8px 10px;color:' + typeColor + ';font-weight:700;">' + mv.type + '</td>' +
+                    '<td style="padding:8px 10px;">' + (warehouse ? warehouse.name : '-') + '</td>' +
+                    '<td style="padding:8px 10px;text-align:center;">' + formatNumber(signedQty(mv)) + '</td>' +
+                    '<td style="padding:8px 10px;text-align:center;font-weight:700;">' + formatNumber(running) + '</td>' +
+                    '<td style="padding:8px 10px;">' + (mv.reference || '-') + '</td>' +
+                    '<td style="padding:8px 10px;text-align:center;">' +
+                    '<button class="btn-action danger" onclick="deleteMovementConfirm(\'' + mv.id + '\')" style="padding:3px 7px;font-size:0.6rem;"><i class="fas fa-trash"></i></button>' +
+                    '</td>' +
+                    '</tr>';
+            });
+
+            historyBody.innerHTML = html;
+        }
+
+        function deleteMovementConfirm(id) {
+            if (!confirm('هل أنت متأكد من حذف هذه الحركة؟ سيتم إعادة حساب الرصيد تلقائياً.')) return;
+
+            deleteMovement(id)
+                .then(async function() {
+                    showToast('✅ تم الحذف', 'تم حذف الحركة بنجاح', 'success');
+                    await loadData();
+                    if (currentHistoryMaterialId) renderHistory(currentHistoryMaterialId);
+                })
+                .catch(function(error) {
+                    showToast('❌ خطأ', error.message || 'فشل الحذف', 'error');
+                });
+        }
+
+        // ============================================================
+        // EXPORT TO EXCEL
+        // ============================================================
+        function exportToExcel() {
+            if (!allMaterials || allMaterials.length === 0) {
+                showToast('⚠️ تنبيه', 'لا توجد بيانات لتصديرها', 'warning');
+                return;
+            }
+
+            try {
+                var cols = rawColumns();
+                var excelData = allMaterials.map(function(m) {
+                    var totalBal = computeTotalBalance(m.id);
+                    var home = allWarehouses.find(function(w) { return w.id == m.default_warehouse_id; });
+                    var row = { 'كود الخامة': m.code || '', 'اسم الخامة': m.name || '', 'الوحدة': m.unit || '', 'المخزن الرئيسي': home ? whShort(home) : '' };
+                    cols.forEach(function(w) { row['رصيد ' + whShort(w)] = computeBalanceInWarehouse(m.id, w.id); });
+                    row['إجمالي الرصيد'] = totalBal;
+                    row['الحد الأدنى'] = m.min_stock || 0;
+                    row['قيمة الرصيد'] = totalBal * (parseFloat(m.cost_price) || 0);
+                    row['الحالة'] = (m.min_stock > 0 && totalBal < m.min_stock) ? 'تحت الحد الأدنى' : 'طبيعي';
+                    return row;
+                });
+
+                var ws = XLSX.utils.json_to_sheet(excelData);
+                var wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'مخزن المواد الخام');
+
+                ws['!cols'] = [{ wch: 15 }, { wch: 28 }, { wch: 10 }, { wch: 16 }].concat(cols.map(function() { return { wch: 14 }; })).concat([{ wch: 14 }, { wch: 12 }, { wch: 16 }, { wch: 16 }]);
+
+                var filename = 'مخزن_المواد_الخام_' + new Date().toISOString().split('T')[0] + '.xlsx';
+                XLSX.writeFile(wb, filename);
+
+                showToast('✅ تم التصدير', 'تم تصدير بيانات المخزن بنجاح', 'success');
+
+            } catch (error) {
+                console.error('❌ خطأ في التصدير:', error);
+                showToast('❌ خطأ', 'فشل تصدير البيانات', 'error');
+            }
+        }
+
+        // ============================================================
+        // LOAD DATA
+        // ============================================================
+        async function loadData() {
+            entriesBody.innerHTML = '<tr><td colspan="12"><div class="loading-state"><i class="fas fa-spinner"></i><p>جاري تحميل البيانات...</p></div></td></tr>';
+
+            var results = await Promise.all([getMaterials(), getMovements(), getWarehouses()]);
+            allMaterials = results[0];
+            allMovements = results[1];
+            allWarehouses = results[2];
+            populateWarehouseSelects();
+            displayStock();
+        }
+
+        // ============================================================
+        // CLOSE MODAL ON OVERLAY CLICK
+        // ============================================================
+        document.getElementById('movementModal').addEventListener('click', function(e) {
+            if (e.target === this) closeMovementModal();
+        });
+        document.getElementById('historyModal').addEventListener('click', function(e) {
+            if (e.target === this) closeHistoryModal();
+        });
+
+        // ============================================================
+        // EXPOSE FUNCTIONS
+        // ============================================================
+        (function liveFilters() {
+            var tmr = null;
+            filterMaterial.addEventListener('input', function() { clearTimeout(tmr); tmr = setTimeout(displayStock, 150); });
+            filterWarehouse.addEventListener('change', displayStock);
+            filterStockStatus.addEventListener('change', displayStock);
+        })();
+        window.applyFilters = applyFilters;
+        window.resetFilters = resetFilters;
+        window.loadData = loadData;
+        window.openMovementModal = openMovementModal;
+        window.closeMovementModal = closeMovementModal;
+        window.saveMovement = saveMovement;
+        window.onMovementTypeChange = onMovementTypeChange;
+        window.openHistoryModal = openHistoryModal;
+        window.closeHistoryModal = closeHistoryModal;
+        window.deleteMovementConfirm = deleteMovementConfirm;
+        window.exportToExcel = exportToExcel;
+
+        // ============================================================
+        // LOGOUT
+        // ============================================================
+        async function logout() {
+            try {
+                var client = getSupabaseClient();
+                if (client) await client.auth.signOut();
+                localStorage.removeItem('mgchem_session');
+                sessionStorage.removeItem('mgchem_session');
+                window.location.href = 'login.html';
+            } catch (error) {
+                console.error('❌ خطأ في تسجيل الخروج:', error);
+                window.location.href = 'login.html';
+            }
+        }
+        window.logout = logout;
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        (async function init() {
+            console.log('🏭 صفحة مخزن المواد الخام - MGCHEM');
+
+            var token = getToken();
+            if (!token) {
+                entriesBody.innerHTML = '<tr><td colspan="12"><div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>يرجى تسجيل الدخول للوصول إلى هذه الصفحة</p></div></td></tr>';
+                setTimeout(function() {
+                    window.location.href = 'login.html';
+                }, 2000);
+                return;
+            }
+
+            // ✅ خطوة 4: فحص صلاحية الوصول لموديول "materials"
+            var allowed = await checkPageAccess('materials', 'view');
+            if (!allowed) {
+                console.warn('⛔ لا يوجد صلاحية وصول لموديول الخامات، تم إيقاف تحميل الصفحة');
+                return;
+            }
+
+            await loadData();
+
+            // فتح الصفحة على مخزن محدد: raw-material-stock.html?wh=liquids|cement|colors|sub_raw|rawakid
+            try {
+                var whKey = new URLSearchParams(window.location.search).get('wh');
+                if (whKey) {
+                    var whTarget = (allWarehouses || []).filter(function(w) { return w.kind === whKey || w.type === whKey; })[0];
+                    if (whTarget) pickWarehouse(whTarget.id);
+                }
+            } catch (e) { console.warn('wh param', e); }
+
+            setTimeout(function() {
+                startSessionMonitor();
+            }, 3000);
+        })();
+    </script>
+
+<script src="lang.js"></script><script src="lang-pages.js"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8" /><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1c2e"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><link rel="icon" href="assets/img/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MGCHEM"><script defer src="pwa.js"></script>
 <script src="latin-digits.js"></script>
 <meta name="theme-color" content="#0e1c2e">
 
@@ -13,13 +13,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
-    <title>بيانات العملاء - QuickData ProSoft</title>
+    <title>بيانات العملاء - MGCHEM</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="supabase-client.js"></script>
-    <script src="client-ledger.js"></script>
     <link rel="stylesheet" href="theme.css">
 
     <style>
@@ -1858,7 +1857,7 @@
     <!-- ===== TOP RIBBON ===== -->
     <div class="top-ribbon">
         <i class="fas fa-swatchbook"></i>
-        <span>QuickData ProSoft · نظام إدارة المبيعات</span>
+        <span>MGCHEM · نظام إدارة المبيعات</span>
         <span class="line"></span>
         <span>MGCHEM</span>
     </div>
@@ -1876,7 +1875,7 @@
                     <div class="logo-icon"><i class="fas fa-paint-roller"></i></div>
                     <div class="logo-text">
                         <h1>بيانات <span>العملاء</span></h1>
-                        <span class="sub">QuickData ProSoft</span>
+                        <span class="sub">MGCHEM</span>
                     </div>
                 </div>
             </div>
@@ -1947,7 +1946,7 @@
                 <div class="stat-icon"><i class="fas fa-wallet"></i></div>
                 <div class="stat-info">
                     <div class="stat-label">إجمالي الرصيد المستحق</div>
-                    <div class="stat-value"><span class="gold" id="totalBalance">0 ج.م</span></div>
+                    <div class="stat-value"><span class="gold" id="totalBalance">0</span></div>
                 </div>
             </div>
             <div class="badge-stat">
@@ -2272,7 +2271,7 @@
                 totalBal += bal;
             });
             totalCount.textContent = total;
-            totalBalance.textContent = formatNumberWithCommas(totalBal) + ' ج.م';
+            totalBalance.textContent = formatNumberWithCommas(totalBal) + '';
             var now = new Date();
             lastUpdate.textContent = now.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
 
@@ -2671,34 +2670,13 @@
         }
 
         // ============================================================
-        // الأرصدة من الحركات الفعلية (نفس ميزان العملاء) بدل الأعمدة المخزّنة في جدول clients
-        // ============================================================
-        async function applyLedger(clients) {
-            try {
-                var res = await RlxClientLedger.load(clients);
-                clients.forEach(function(c) {
-                    var L = res.byId[c.id];
-                    if (!L) return;
-                    c._ledger = L;
-                    c.total_sales = L.sales;                         // إجمالي المبيعات (+الناولون)
-                    c.collections = L.collections - L.refunds;       // صافي التحصيلات (بعد رد التحصيل)
-                    c.due_balance = L.balance;                       // الرصيد المستحق: موجب = عليه / سالب = له
-                });
-                if (res.unlinked) console.warn('⚠️ ' + res.unlinked + ' حركة تحصيل/رد في الخزينة غير مربوطة بعميل');
-            } catch (e) {
-                console.error('❌ تعذر حساب الأرصدة من الحركات:', e);
-                showToast('⚠️ تنبيه', 'تعذر حساب الأرصدة من الحركات، المعروض قد لا يكون دقيقًا', 'error');
-            }
-        }
-
-        // ============================================================
         // LOAD DATA
         // ============================================================
         async function loadData() {
             entriesBody.innerHTML = '<tr><td colspan="13"><div class="loading-state"><i class="fas fa-spinner"></i><p>جاري تحميل البيانات...</p></div></td></tr>';
             try {
                 var clients = await getClients();
-                await applyLedger(clients);
+                // الأرصدة محسوبة من حركات ميجاكيم داخل getTable (supabase-client.js)
                 allClients = clients;
                 displayClients(clients);
                 console.log('✅ تم تحميل ' + clients.length + ' عميل');
@@ -2725,7 +2703,7 @@
         // INIT
         // ============================================================
         (async function init() {
-            console.log('👤 صفحة بيانات العملاء - QuickData ProSoft');
+            console.log('👤 صفحة بيانات العملاء - MGCHEM');
 
             var token = getToken();
             if (!token) {
@@ -2754,5 +2732,6 @@
         })();
     </script>
 
+<script src="lang.js"></script><script src="lang-pages.js"></script>
 </body>
 </html>

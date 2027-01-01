@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8" /><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1c2e"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><link rel="icon" href="assets/img/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MGCHEM"><script defer src="pwa.js"></script>
 <script src="latin-digits.js"></script>
 <meta name="theme-color" content="#0e1c2e">
 
@@ -664,7 +664,7 @@
             <div class="label">الإعدادات</div>
             <a href="tabs-settings.html" class="item" style="--swatch:var(--ochre)"><i class="fas fa-tags"></i> التبويبات العامة</a>
             <a href="settings.html" class="item"><i class="fas fa-gear"></i> الإعدادات</a>
-            <a href="users.html" class="item" style="--swatch:var(--navy)"><i class="fas fa-users"></i> المستخدمين</a>
+            <a href="app.html#users" class="item" style="--swatch:var(--navy)"><i class="fas fa-users"></i> المستخدمين</a>
             <a href="#" class="item"><i class="fas fa-circle-question"></i> المساعدة</a>
         </div>
 
@@ -715,10 +715,10 @@
             <div class="page-header">
                 <h1><i class="fas fa-chart-line"></i> المبيعات</h1>
                 <div class="actions">
-                    <button class="btn-action primary" onclick="window.location.href='app.html#newsale'">
+                    <button class="btn-action primary" onclick="window.location.href='add-invoice.html'">
                         <i class="fas fa-plus"></i> فاتورة بيع جديدة
                     </button>
-                    <button class="btn-action teal" onclick="window.location.href='sales-sheet.html'">
+                    <button class="btn-action teal" onclick="window.location.href='app.html#sales'">
                         <i class="fas fa-table"></i> كشف المبيعات
                     </button>
                     <button class="btn-action" id="btnExportExcel" style="background:var(--ochre);color:#fff;border-color:var(--ochre);">
@@ -748,7 +748,7 @@
             <!-- ========================================================== -->
             <div class="summary-bar">
                 <div class="total">عدد الفواتير: <span id="totalCount">0</span></div>
-                <div class="count">إجمالي المبيعات: <span id="totalSalesSum">0 ج.م</span></div>
+                <div class="count">إجمالي المبيعات: <span id="totalSalesSum">0</span></div>
             </div>
 
             <!-- ========================================================== -->
@@ -832,7 +832,7 @@
         /* NOTIFICATIONS */
         /* ============================================================ */
         document.getElementById('notifBtn').addEventListener('click', function () {
-            alert('📬 لديك 3 إشعارات جديدة:\n\n1. فاتورة جديدة للعميل شركة النور\n2. تحصيل مبلغ 15,000 ج.م\n3. عميل جديد تم إضافته');
+            alert('📬 لديك 3 إشعارات جديدة:\n\n1. فاتورة جديدة للعميل شركة النور\n2. تحصيل مبلغ 15,000\n3. عميل جديد تم إضافته');
         });
 
         /* ============================================================ */
@@ -1220,7 +1220,7 @@
             const totalAll = filtered.reduce((sum, inv) => {
                 return sum + (parseFloat(inv.total_amount) || 0) + (parseFloat(inv.delivery_fee) || 0);
             }, 0);
-            totalSalesSum.textContent = formatNumber(totalAll) + ' ج.م';
+            totalSalesSum.textContent = formatNumber(totalAll) + '';
 
             if (filtered.length === 0) {
                 entriesBody.innerHTML =
@@ -1238,9 +1238,9 @@
                 const grandTotal = (parseFloat(inv.total_amount) || 0) + deliveryFeeVal;
                 const discountVal = parseFloat(inv.discount) || 0;
                 const discountBadge = discountVal > 0 ?
-                    ' <span title="بعد خصم ' + formatNumber(discountVal) + ' ج.م" style="font-size:0.5rem;background:#fdecea;color:var(--rust);padding:1px 5px;border-radius:10px;font-weight:700;">خصم</span>' : '';
+                    ' <span title="بعد خصم ' + formatNumber(discountVal) + '" style="font-size:0.5rem;background:#fdecea;color:var(--rust);padding:1px 5px;border-radius:10px;font-weight:700;">خصم</span>' : '';
                 const deliveryBadge = deliveryFeeVal > 0 ?
-                    ' <span title="يشمل ناولون ' + formatNumber(deliveryFeeVal) + ' ج.م" style="font-size:0.5rem;background:#e8f4fd;color:var(--prussian);padding:1px 5px;border-radius:10px;font-weight:700;">🚚</span>' : '';
+                    ' <span title="يشمل ناولون ' + formatNumber(deliveryFeeVal) + '" style="font-size:0.5rem;background:#e8f4fd;color:var(--prussian);padding:1px 5px;border-radius:10px;font-weight:700;">🚚</span>' : '';
 
                 html += '<tr class="clickable-row" onclick="editInvoice(\'' + inv.id + '\')">' +
                     '<td style="text-align:center;">' + (index + 1) + '</td>' +
@@ -1473,5 +1473,6 @@
         })();
     </script>
 
+<script src="lang.js"></script><script src="lang-pages.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8" /><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1c2e"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><link rel="icon" href="assets/img/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MGCHEM"><script defer src="pwa.js"></script>
 <script src="latin-digits.js"></script>
 <meta name="theme-color" content="#0e1c2e">
 
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
-    <title>الخامات - QuickData ProSoft</title>
+    <title>الخامات - MGCHEM</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -782,7 +782,7 @@
     </style>
     <link rel="stylesheet" href="sidebar.css">
     <script src="sidebar.js" defer></script>
-</head>
+<style>/* خانات رولكس اللي مالهاش عمود في القاعدة */.form-group:has(#materialCategory),.form-group:has(#materialSupplier),.form-group:has(#materialCostPrice),.form-group:has(#materialStatus),.form-group:has(#materialNotes){display:none!important}</style><script>function mgSetUnit(i,v){var s=document.getElementById(i);if(![].some.call(s.options,function(o){return o.value===v}))s.add(new Option(v,v));s.value=v}</script></head>
 <body>
 
     <div class="swatch-stripe"><span></span><span></span><span></span><span></span></div>
@@ -866,7 +866,7 @@
                 <div class="logo-mark"><span></span><span></span><span></span><span></span></div>
                 <div class="logo-text">
                     <h1>الخامات</h1>
-                    <span>QuickData ProSoft</span>
+                    <span>MGCHEM</span>
                 </div>
             </div>
             <nav>
@@ -999,17 +999,7 @@
                 </div>
                 <div class="form-group">
                     <label>وحدة القياس</label>
-                    <select id="materialUnit">
-                        <option value="كجم">كجم</option>
-                        <option value="جرام">جرام</option>
-                        <option value="طن">طن</option>
-                        <option value="لتر">لتر</option>
-                        <option value="مللي لتر">مللي لتر</option>
-                        <option value="جالون">جالون</option>
-                        <option value="قطعة">قطعة</option>
-                        <option value="عبوة">عبوة</option>
-                        <option value="برميل">برميل</option>
-                    </select>
+                    <select id="materialUnit"><option value="كجم">كجم</option><option value="قطعة">قطعة</option><option value="عبوة">عبوة</option><option value="كرتونة">كرتونة</option><option value="طبلية">طبلية</option><option value="لتر">لتر</option><option value="طن">طن</option><option value="جرام">جرام</option><option value="متر">متر</option><option value="رول">رول</option></select>
                 </div>
                 <div class="form-group">
                     <label>المورد الرئيسي</label>
@@ -1018,7 +1008,7 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>تصنيف الخامة (يحدد مخزنها) <span style="color:#c0392b">*</span></label>
+                    <label>مخزن الخامة (يحدد نوعها) <span style="color:#c0392b">*</span></label>
                     <select id="materialWarehouse" required>
                         <option value="">— اختر التصنيف —</option>
                     </select>
@@ -1380,15 +1370,16 @@ function oldCategoryKeyOf(w) { return w.type === 'rawakid' ? 'rawakid' : (w.kind
             var w = allWarehousesList.find(function(x) { return x.id == id; });
             return w ? (CATEGORY_LABEL[categoryKeyOf(w)] || w.name) : '<span style="color:#c0392b">غير محدد</span>';
         }
+        function mgRawWarehouses() {
+            return allWarehousesList.filter(function(w) { return w.type === 'main_raw'; });
+        }
         function populateWarehouseSelect() {
-            var list = allWarehousesList.filter(function(w) { return categoryKeyOf(w) in CATEGORY_LABEL; })
-                .sort(function(a, b) { return CATEGORY_ORDER[categoryKeyOf(a)] - CATEGORY_ORDER[categoryKeyOf(b)]; });
-            document.getElementById('materialWarehouse').innerHTML = '<option value="">— اختر التصنيف —</option>' +
-                list.map(function(w) { return '<option value="' + w.id + '">' + CATEGORY_LABEL[categoryKeyOf(w)] + '</option>'; }).join('');
+            var s = document.getElementById('materialWarehouse');
+            s.innerHTML = '<option value="">— اختر المخزن —</option>';
+            mgRawWarehouses().forEach(function(w) { s.add(new Option(w.name, w.id)); });
         }
         function warehouseIdByCategoryLabel(label) {
-            label = String(label || '').trim();
-            var w = allWarehousesList.find(function(x) { return CATEGORY_LABEL[categoryKeyOf(x)] === label || categoryKeyOf(x) === label; });
+            var w = mgRawWarehouses().find(function(x) { return x.name === String(label || '').trim(); });
             return w ? w.id : '';
         }
 
@@ -1419,7 +1410,7 @@ function oldCategoryKeyOf(w) { return w.type === 'rawakid' ? 'rawakid' : (w.kind
             document.getElementById('materialName').value = material.name || '';
             document.getElementById('materialCode').value = material.code || '';
             document.getElementById('materialCategory').value = material.category || '';
-            document.getElementById('materialUnit').value = material.unit || 'كجم';
+            mgSetUnit('materialUnit', material.unit || 'قطعة');
             document.getElementById('materialCostPrice').value = material.cost_price || 0;
             document.getElementById('materialMinStock').value = material.min_stock || 0;
             document.getElementById('materialStatus').value = material.status || 'نشط';
@@ -1428,7 +1419,8 @@ function oldCategoryKeyOf(w) { return w.type === 'rawakid' ? 'rawakid' : (w.kind
             populateSupplierSelect();
             document.getElementById('materialSupplier').value = material.supplier_id || '';
             populateWarehouseSelect();
-            document.getElementById('materialWarehouse').value = material.default_warehouse_id || '';
+            document.getElementById('materialWarehouse').value = material.default_warehouse_id ||
+                (mgRawWarehouses().find(function(w) { return w.name === (material.item_type === 'packaging' ? 'تغليف' : 'خامات'); }) || {}).id || '';
 
             document.getElementById('materialModal').classList.add('active');
             document.body.style.overflow = 'hidden';
@@ -1474,7 +1466,7 @@ function oldCategoryKeyOf(w) { return w.type === 'rawakid' ? 'rawakid' : (w.kind
             }
 
             if (!data.default_warehouse_id) {
-                showToast('⚠️ تنبيه', 'يرجى اختيار تصنيف الخامة (سوائل / أسمنتيات / أكاسيد وألوان / عبوات / رواكد)', 'error');
+                showToast('⚠️ تنبيه', 'يرجى اختيار مخزن الخامة', 'error');
                 document.getElementById('materialWarehouse').focus();
                 return;
             }
@@ -1764,7 +1756,7 @@ function oldCategoryKeyOf(w) { return w.type === 'rawakid' ? 'rawakid' : (w.kind
         // INIT
         // ============================================================
         (async function init() {
-            console.log('🏭 صفحة الخامات - QuickData ProSoft');
+            console.log('🏭 صفحة الخامات - MGCHEM');
             console.log('🔗 Supabase URL:', SUPABASE_URL);
 
             var token = getToken();
@@ -1792,5 +1784,6 @@ function oldCategoryKeyOf(w) { return w.type === 'rawakid' ? 'rawakid' : (w.kind
         })();
     </script>
 
+<script src="lang.js"></script><script src="lang-pages.js"></script>
 </body>
 </html>
