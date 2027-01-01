@@ -48,7 +48,7 @@ async function home(){const[items,sup,cl,whs,moves,sales,buys]=await Promise.all
  const rows=a=>a.join('')||'<p class="empty">لا توجد بيانات بعد</p>';
  $('#main').innerHTML=`<div class="header"><span><b>الرئيسية</b> / لوحة التحكم</span><input id="gs" list="gl" placeholder="ابحث عن صنف أو عميل أو مورد"><datalist id="gl">${[...items.map(i=>['items',i.name]),...cl.map(i=>['clients',i.name]),...sup.map(i=>['suppliers',i.name])].map(x=>`<option value="${esc(x[1])}" data-p="${x[0]}">`).join('')}</datalist>
   <button id="bell" title="أصناف قربت تنفد"><i class="fa-solid fa-bell"></i><em>${low.length}</em></button><span class="chip"><u>${esc(me.name?.[0])}</u>${esc(me.name)}</span><button id="lo" title="خروج"><i class="fa-solid fa-right-from-bracket"></i></button></div>
- <div class="hello"><div><h1>مرحباً بك في نظام المصنع</h1></div><label>الشهر <input type="month" id="mon" value="${ym(new Date())}"></label><div class="goal" id="goal" title="اضغط لتحديد الهدف"></div></div>
+ <div class="hello"><div></div><label>الشهر <input type="month" id="mon" value="${ym(new Date())}"></label><div class="goal" id="goal" title="اضغط لتحديد الهدف"></div></div>
  <div class="quick">${quick.map(([p,i,t,add])=>`<button data-go="${p}" data-add="${add||''}"><i class="fa-solid ${i}"></i>${t}</button>`).join('')}</div>
  <div class="stats" id="cards"></div>
  <div class="dash"><div class="box"><div class="hd"><div><h3>أداء المبيعات الشهري</h3></div><span class="seg" id="span"><button data-n="6" class="on">6 أشهر</button><button data-n="12">12 شهر</button></span></div><div class="cv"><canvas id="c1"></canvas></div></div>
