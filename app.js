@@ -392,11 +392,14 @@ const PRESET={sales:'مبيعات',purchases:'مشتريات',warehouse:'أمي�
 const NEED={payroll:'employees',requests:'purchases',receipts:'purchases',quality:'production',recall:'production',pos:'sales',commission:'sales','r:salesmen':'salesmen','r:export':'export','r:maintenance':'maintenance',orders:'purchases',prices:'sales',transfer:'warehouses',count:'warehouses',stock:'warehouses',wh:'warehouses',items:'items',suppliers:'suppliers',purchases:'purchases',newpurchase:'purchases',clients:'clients',sales:'sales',newsale:'sales',recipes:'production',variance:'production',production:'production',treasury:'treasury',journal:'liabilities',trial:'liabilities',statements:'liabilities',costing:'liabilities',aging:'liabilities',profit:'liabilities','r:posm':'posm','r:machines':'machines','r:routes':'production','r:lines':'production','r:assets':'assets','r:cash':'cash','r:cheques':'cheques','r:liabilities':'liabilities','r:employees':'employees','r:access':'access'};
 let PERMS=[];
 const allowed=k=>me.role==='admin'||k==='home'||PERMS.some(p=>p.user_id===me.id&&p.module===NEED[k.startsWith('wh:')?'wh':k]&&p.can_view);
-async function users(){const{data,error}=await db.from('profiles').select('*');if(error)throw error;
- $('#main').innerHTML=`<h2>المستخدمين والصلاحيات</h2><div class="acts"><button class="g" id="add">تحديد وظيفة مستخدم</button><button id="sql">تنزيل ملف SQL للقاعدة</button></div>`+
- table(['الاسم','البريد','الدور','الحالة'],data.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role==='admin'?'مدير':'موظف'}</td><td>${u.is_active?'مفعّل':'موقوف'}</td></tr>`));
- $('#sql').onclick=async()=>{const{data,error}=await db.rpc('export_schema');if(error)return fail(error);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/sql'}));a.download='schema.sql';a.click();URL.revokeObjectURL(a.href)};
-  $('#add').onclick=()=>dialog('وظيفة المستخدم',[F('email','البريد الإلكتروني'),F('name','الاسم'),F('preset','الوظيفة','sel',PRESET)],{},o=>db.rpc('set_user_access',{p_email:o.email||'',p_name:o.name||'',p_preset:o.preset}))}
+async function users(){const[all_,pend]=await Promise.all([db.from('profiles').select('*'),db.rpc('list_pending_users')]);if(all_.error)throw all_.error;if(pend.error)throw pend.error;
+  const wait=pend.data,data=all_.data.filter(u=>!wait.some(w=>w.id===u.id)),list=[...wait,...data];
+  const btn=(u,i)=>u.id===me.id?'':`<button class="${u.is_active?'':'p'}" data-u="${i}">${u.is_active?'تغيير الوظيفة':'تفعيل'}</button>`;
+  $('#main').innerHTML=`<h2>المستخدمين والصلاحيات${wait.length?` (${wait.length} بانتظار التفعيل)`:''}</h2><div class="acts"><button id="sql">تنزيل ملف SQL للقاعدة</button></div>`+
+  table(['الاسم','البريد','الدور','الحالة',''],list.map((u,i)=>{const w=i<wait.length;return`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${w?'—':u.role==='admin'?'مدير':'موظف'}</td><td>${w?'بانتظار التفعيل':u.is_active?'مفعّل':'موقوف'}</td><td>${btn(u,i)}</td></tr>`}));
+  $('#sql').onclick=async()=>{const{data,error}=await db.rpc('export_schema');if(error)return fail(error);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/sql'}));a.download='schema.sql';a.click();URL.revokeObjectURL(a.href)};
+  $('#main').querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{const u=list[x.dataset.u];dialog(`${u.is_active?'وظيفة':'تفعيل'} ${esc(u.email)}`,[F('name','الاسم'),F('preset','الوظيفة','sel',{'':'اختر الوظيفة',...PRESET})],{name:u.name},
+   o=>o.preset?db.rpc('set_user_access',{p_email:u.email,p_name:o.name||'',p_preset:o.preset}):{error:{message:'اختر الوظيفة أولا'}})})}
 async function audit(){const{data,error}=await db.from('audit_log').select('*').order('at',{ascending:false}).limit(500);if(error)throw error;
  const T={sales:'فواتير البيع',purchases:'فواتير الشراء',returns:'المرتجعات',cash_moves:'الخزينة',items:'الأصناف',suppliers:'الموردين',clients:'العملاء',registers:'السجلات',recipe_lines:'التركيبات',production_orders:'الإنتاج',user_permissions:'الصلاحيات',profiles:'المستخدمين'},A={INSERT:'إضافة',UPDATE:'تعديل',DELETE:'حذف أو إلغاء'};
  $('#main').innerHTML=`<h2>سجل التدقيق</h2><div class="bar"><input id="q" placeholder="بحث"></div>`+table(['الوقت','المستخدم','العملية','القسم','السجل'],data.map(r=>{const d=r.details||{};return`<tr><td>${esc(new Date(r.at).toLocaleString('en-GB'))}</td><td>${esc(r.user_name)}</td><td>${A[r.action]}</td><td>${T[r.table_name]||esc(r.table_name)}</td><td>${esc(d.invoice_no||d.order_no||d.name||d.code||d.note||d.email||d.amount)}</td></tr>`}));search()}
@@ -531,9 +534,9 @@ async function maintenance(){const regs=await all('registers','created_at'),of=k
 let me;
 async function start(){const{data:{session}}=await db.auth.getSession();
  if(session){const{data}=await db.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(data?.is_active){me=data;PERMS=(await db.from('user_permissions').select('*')).data||[];$('#login').hidden=true;$('#app').hidden=false;return render()}
-  await db.auth.signOut();$('#le').textContent='الحساب غير مفعّل'}
+  await db.auth.signOut();if(SIGNUP)$('#sw').click();$('#le').textContent='الحساب مسجل وينتظر تفعيل المدير'}
  if(!session&&!location.search.includes('signup')){location.replace('login.html');return}
- $('#login').hidden=false;if(location.search.includes('signup'))$('#sw').click()}
+ $('#login').hidden=false;if(!session&&location.search.includes('signup'))$('#sw').click()}
 let SIGNUP=false;
 $('#sw').onclick=()=>{SIGNUP=!SIGNUP;$('#nn').hidden=!SIGNUP;$('#go').textContent=SIGNUP?'إنشاء الحساب':'دخول';$('#sw').textContent=SIGNUP?'لدي حساب بالفعل':'إنشاء حساب جديد';$('#le').textContent=''};
 $('#go').onclick=async()=>{const le=$('#le'),email=$('#em').value.trim(),password=$('#pw').value;le.textContent='';

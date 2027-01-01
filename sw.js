@@ -3,7 +3,7 @@
    - الأيقونات: الكاش أولًا.  مكتبات CDN والخطوط (jsdelivr / cdnjs / Google Fonts): كاش فوري + تحديث بالخلفية.
    - لا يعترض أي طلب لقاعدة البيانات (Supabase) أو أي دومين آخر ← البيانات دائمًا مباشرة من السيرفر.
    عند تعديل هذا الملف غيّر VERSION. */
-const VERSION = "mgchem-v62";
+const VERSION = "mgchem-v64";
 const STATIC = VERSION + "-static";
 const RUNTIME = VERSION + "-runtime";
 const PRECACHE = [
