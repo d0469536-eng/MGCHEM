@@ -1436,7 +1436,7 @@
                 <div class="copy">
                     <div class="eyebrow">لوحة التحكم</div>
                     <h1>مرحباً بك في نظام المصنع</h1>
-                    <p>ملخص أداء المبيعات والمخزون والإنتاج اليومي.</p>
+                    
                     <div class="goal-row">
                         <label class="month-pick">الشهر <input type="month" id="month"></label>
                         <div class="goal">
@@ -1479,7 +1479,7 @@
                 <div class="p-head">
                     <div>
                         <div class="p-title">أداء المبيعات الشهري</div>
-                        <div class="p-sub">مقارنة المبيعات والمرتجعات حتى الشهر المختار</div>
+                        
                     </div>
                     <div class="tabs">
                         <button class="active" data-range="6">6 أشهر</button>
@@ -2386,7 +2386,7 @@ function renderStock() {
     var out = x.b <= 0;
     return '<div class="srow"><span>' + escHtml(x.m.name) + '</span><b style="color:' + (out ? '#b3403a' : '#a86b00') + '">' + (out ? 'نفدت' : 'قربت: ' + fmtNum(x.b) + ' ' + escHtml(x.m.unit || '')) + '</b></div>';
   }).join('') || '<p>لا توجد خامات ناقصة ضمن المسجل.</p>') +
-    (unknown ? '<p style="font-size:.75rem;color:#7a8599">' + unknown + ' خامة من غير حركات أو حد أدنى، فلا يمكن الحكم عليها. <a href="raw-material-stock.html">مخزن الخامات</a></p>' : '');
+    '';
 }
 
 async function updateStats() {

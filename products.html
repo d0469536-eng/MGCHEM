@@ -1169,11 +1169,7 @@
             <button class="btn-filter" onclick="applyFilters()"><i class="fas fa-filter"></i> تطبيق</button>
             <button class="btn-reset" onclick="resetFilters()"><i class="fas fa-undo"></i> إلغاء</button>
             <div class="active-filters-row" id="activeFiltersRow" style="display:none;"></div>
-            <div class="filter-hint">
-                <span>البحث يتم تلقائيًا أثناء الكتابة</span> ·
-                <span>اضغط <kbd>/</kbd> للبحث السريع</span> ·
-                <span><kbd>Ctrl</kbd>+<kbd>N</kbd> منتج جديد</span>
-            </div>
+            
         </div>
 
         <div class="bulk-toolbar" id="bulkToolbar">
@@ -1265,12 +1261,12 @@
                         <input type="checkbox" id="productFormulaExempt" onchange="onFormulaExemptToggle()" style="width:auto;" />
                         منتج لا يحتاج تركيبة (مستثنى)
                     </label>
-                    <div class="helper-text" id="productFormulaHelp">يمكنك ترك الحقل فارغًا وربط التركيبة لاحقًا (لكن المنتج بدون تركيبة لا يُحفظ في فاتورة مبيعات إلا لو اتربط أو اتستثنى). لو الاسم تركيبة موجودة: تُنسخ للمنتج الجديد بكل خاماتها (وتعدّلها بعد كده من صفحة التركيبات). لو اسم جديد: تُنشأ تركيبة فارغة مرتبطة بالمنتج لتكمّلها.</div>
+                    <div class="helper-text" id="productFormulaHelp"></div>
                 </div>
                 <div class="form-group">
                     <label>وزن المنتج <span class="required">*</span></label>
                     <input type="number" id="productWeight" placeholder="0.00" min="0" step="0.01" value="0" />
-                    <div class="helper-text">وزن الوحدة بالكيلوجرام أو الجرام (مطلوب للتمييز بين نفس المنتج بأوزان مختلفة)</div>
+                    
                 </div>
                 <div class="form-group">
                     <label>وحدة القياس</label>
@@ -1279,7 +1275,7 @@
                 <div class="form-group">
                     <label>تكلفة المنتج</label>
                     <input type="number" id="productCostPrice" placeholder="0.00" min="0" step="0.01" value="0" />
-                    <div class="helper-text">سعر التكلفة للوحدة</div>
+                    
                 </div>
                 <div class="form-group">
                     <label>سعر بيع المنتج</label>
@@ -1288,7 +1284,7 @@
                 <div class="form-group">
                     <label>الحد الأدنى للمخزون</label>
                     <input type="number" id="productMinStock" placeholder="0" min="0" step="0.01" value="0" />
-                    <div class="helper-text">للتنبيه عند نقص المخزون</div>
+                    
                 </div>
                 <div class="form-group">
                     <label>الحالة</label>
@@ -1320,14 +1316,14 @@
                 <div class="form-group">
                     <label>تحميل قالب Excel</label>
                     <button type="button" class="btn-action" onclick="downloadTemplate()" style="width:100%;justify-content:center;padding:10px;"><i class="fas fa-download"></i> تحميل القالب</button>
-                    <div class="helper-text">قم بتحميل القالب واملأ البيانات ثم ارفعه</div>
+                    
                 </div>
                 <div class="form-group">
                     <label>ملف Excel <span style="color:var(--rust);">*</span></label>
                     <input type="file" id="importFile" accept=".xlsx,.xls" required />
-                    <div class="helper-text">الصيغ المدعومة: .xlsx, .xls</div>
+                    
                     <div class="helper-text" style="color:var(--accent-ink);font-weight:700;">الأعمدة المطلوبة: كود المنتج، اسم المنتج، وزن المنتج، عبوة المنتج، تكلفة المنتج، سعر بيع المنتج، الحد الأدنى للمخزون، الحالة، ملاحظات</div>
-                    <div class="helper-text" style="color:var(--teal);font-weight:600;">ملاحظة: الوزن مطلوب للتمييز بين نفس المنتج بأوزان مختلفة</div>
+                    
                 </div>
 
                 <div class="import-progress" id="importProgress">
@@ -2783,7 +2779,7 @@
                     entriesBody.innerHTML = `<tr><td colspan="11"><div class="empty-state">
                         <i class="fas fa-lock" style="color:var(--rust);"></i>
                         <p>⚠️ لا توجد صلاحية للوصول إلى المنتجات</p>
-                        <div class="empty-sub">تأكد من وجود جدول products في قاعدة البيانات ومن تفعيل RLS</div>
+                        <div class="empty-sub"></div>
                         <button class="btn-action primary" onclick="loadData()" style="margin-top:12px;">
                             <i class="fas fa-sync-alt"></i> إعادة المحاولة
                         </button>
@@ -2792,7 +2788,7 @@
                     entriesBody.innerHTML = `<tr><td colspan="11"><div class="empty-state">
                         <i class="fas fa-table" style="color:var(--accent-ink);"></i>
                         <p>❌ جدول المنتجات غير موجود</p>
-                        <div class="empty-sub">يرجى إنشاء جدول products في قاعدة البيانات أولاً</div>
+                        <div class="empty-sub"></div>
                         <button class="btn-action primary" onclick="loadData()" style="margin-top:12px;">
                             <i class="fas fa-sync-alt"></i> إعادة المحاولة
                         </button>
