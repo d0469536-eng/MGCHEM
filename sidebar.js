@@ -30,7 +30,7 @@ var NAV=[['','',[['home','fa-house','الرئيسية']]],
  ['الشركة','fa-building',[['company','fa-building','بيانات الشركة']]],
  ['العملاء والمبيعات','fa-users',[['clients','fa-users','العملاء'],['statement','fa-file-invoice-dollar','كشف حساب العميل'],['pos','fa-cash-register','الكاشير'],['newsale','fa-file-circle-plus','فاتورة بيع جديدة'],['sales','fa-receipt','فواتير المبيعات'],['saleslog','fa-chart-line','سجل المبيعات'],['prices','fa-tags','قوائم الأسعار'],['r:salesmen','fa-user-tie','المندوبين'],['commission','fa-percent','عمولات المندوبين'],['r:export','fa-ship','شحنات التصدير'],['r:posm','fa-snowflake','الثلاجات والاستاندات']]],
  ['الموردين والمشتريات','fa-truck',[['suppliers','fa-truck-field','الموردين'],['requests','fa-hand','طلبات الشراء'],['orders','fa-clipboard-list','أوامر الشراء'],['receipts','fa-dolly','أذون الاستلام'],['newpurchase','fa-cart-plus','فاتورة شراء جديدة'],['purchases','fa-cart-shopping','فواتير المشتريات']]],
- ['المخازن','fa-warehouse',[['items','fa-cubes','دليل الأصناف'],['materials','fa-flask-vial','الخامات ومواد التغليف'],['products','fa-cubes','المنتجات'],['stock','fa-layer-group','كل الأرصدة'],['rawstock','fa-boxes-stacked','مخزن الخامات (رولكس)'],['fgstock','fa-pallet','مخزن المنتج التام (رولكس)'],['transfer','fa-right-left','التحويل بين المخازن'],['count','fa-clipboard-check','جرد المخازن'],...WH.map(w=>['wh:'+w,'fa-warehouse',w])]],
+ ['المخازن','fa-warehouse',[['items','fa-cubes','دليل الأصناف'],['materials','fa-flask-vial','الخامات ومواد التغليف'],['products','fa-cubes','المنتجات'],['stock','fa-layer-group','كل الأرصدة'],['rawstock','fa-boxes-stacked','مخزن الخامات'],['fgstock','fa-pallet','مخزن المنتج التام'],['transfer','fa-right-left','التحويل بين المخازن'],['count','fa-clipboard-check','جرد المخازن'],...WH.map(w=>['wh:'+w,'fa-warehouse',w])]],
  ['الجودة','fa-vial-circle-check',[['quality','fa-vial','فحص الجودة'],['recall','fa-bullhorn','استدعاء الدفعة']]],
  ['الإنتاج','fa-industry',[['recipes','fa-flask','التركيبات'],['production','fa-industry','أوامر الإنتاج'],['variance','fa-scale-unbalanced','المعياري مقابل الفعلي'],['r:lines','fa-industry','الخطوط والخزانات'],['r:routes','fa-route','مسارات التصنيع'],['r:machines','fa-gears','الآلات والقوالب'],['r:maintenance','fa-screwdriver-wrench','أوامر الصيانة']]],
  ['المالية والأصول','fa-coins',[['treasury','fa-cash-register','الخزينة: تحصيل وسداد'],['journal','fa-book','قيود اليومية'],['trial','fa-scale-balanced','ميزان المراجعة'],['statements','fa-file-invoice-dollar','القوائم المالية'],['costing','fa-calculator','التكاليف والإهلاك'],['aging','fa-hourglass-half','أعمار الديون'],['profit','fa-chart-line','الربحية'],['r:cash','fa-vault','الصناديق والبنوك'],['r:cheques','fa-money-check','الشيكات والكمبيالات'],['r:liabilities','fa-scale-balanced','التزامات أخرى'],['r:assets','fa-truck-moving','الأصول والمركبات']]],
@@ -107,6 +107,7 @@ var NAV=[['','',[['home','fa-house','الرئيسية']]],
                     var hwh = (/[?&]wh=([a-z_]+)/.exec(href) || [])[1] || '';
                     isActive = effectivePage === 'raw-material-stock.html' && whq === hwh;
                 }
+                else if (href.indexOf('app.html#') === 0) isActive = effectivePage === 'app.html' && decodeURIComponent(href.slice(9)) === decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
                 else isActive = href === effectivePage;
                 if (isActive) containsActive = true;
                 itemsHtml += '<a href="' + item.href + '" class="item' + (isActive ? ' active' : '') + '">' +
@@ -176,6 +177,28 @@ var NAV=[['','',[['home','fa-house','الرئيسية']]],
         });
     }
 
+    // تحديث العنصر النشط داخل app.html من غير إعادة رسم القائمة
+    window.rlxSyncActive = function () {
+        if (currentPage().toLowerCase() !== 'app.html') return;
+        var key = decodeURIComponent(location.hash.slice(1));
+        document.querySelectorAll('#sidebar .menu a.item').forEach(function (a) {
+            var h = a.getAttribute('href');
+            var on = h.indexOf('app.html#') === 0 && decodeURIComponent(h.slice(9)) === key;
+            a.classList.toggle('active', on);
+            var g = on && a.closest('.group');
+            if (g) g.classList.add('open', 'has-active');
+        });
+        document.querySelectorAll('#sidebar .group').forEach(function (g) { if (!g.querySelector('a.active')) g.classList.remove('has-active'); });
+    };
+    window.addEventListener('hashchange', window.rlxSyncActive);
+    // القائمة تفضل في نفس مكان التمرير بين الصفحات
+    function keepMenuScroll() {
+        var m = document.querySelector('#sidebar .menu');
+        if (!m) return;
+        try { m.scrollTop = Number(sessionStorage.getItem('rlx_menu_scroll')) || 0; } catch (e) {}
+        window.addEventListener('pagehide', function () { try { sessionStorage.setItem('rlx_menu_scroll', m.scrollTop); } catch (e) {} });
+    }
+
     function buildSidebarHtml() {
         return '' +
             '<div class="sidebar-overlay" id="sidebarOverlay"></div>' +
@@ -224,6 +247,7 @@ var NAV=[['','',[['home','fa-house','الرئيسية']]],
             document.body.insertBefore(wrapper.firstChild, document.body.firstChild);
         }
 
+        keepMenuScroll();
         var mainEl = findMain();
         if (!mainEl) mainEl = document.body;
         mainEl.classList.add('rlx-pushed');

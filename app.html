@@ -49,9 +49,10 @@ html[dir=ltr] th,html[dir=ltr] td{text-align:left}
 #tg{position:fixed;bottom:16px;inset-inline-start:16px;z-index:1002;width:40px;height:40px;padding:0;border-radius:50%;background:var(--primary);color:#fff}</style>
 <link rel="stylesheet" href="sidebar.css"><link rel="stylesheet" href="bridge.css"><link rel="stylesheet" href="rollex-screens.css"></head><body>
 <div id="login" hidden><div class="form"><h1>MGCHEM</h1><p>نظام إدارة المصنع</p><input id="nn" type="text" placeholder="الاسم" hidden><input id="em" type="email" placeholder="البريد الإلكتروني" dir="ltr"><input id="pw" type="password" placeholder="كلمة المرور" dir="ltr"><button class="p" id="go">دخول</button><button type="button" id="sw">إنشاء حساب جديد</button><p class="err" id="le"></p></div></div>
-<div id="app" hidden><nav class="sidebar" id="nav"></nav><button id="tg" title="طي القائمة" aria-label="طي القائمة">&#8250;</button><main id="main" class="rlx-pushed"></main></div>
+<div id="app" hidden><main id="main" class="rlx-pushed"></main></div>
+<script>try{if(JSON.parse(localStorage.getItem('mgchem_session')).access_token&&!location.search.includes('signup'))document.getElementById('app').hidden=false}catch(e){}</script>
 <dialog id="dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="parse.js"></script><script src="lang.js"></script><script src="lang-pages.js"></script><script src="app.js"></script></body></html>
+<script src="sidebar.js"></script><script src="parse.js"></script><script src="lang.js"></script><script src="lang-pages.js"></script><script src="app.js"></script></body></html>

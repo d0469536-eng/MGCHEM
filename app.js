@@ -79,7 +79,7 @@ async function home(){const[items,sup,cl,whs,moves,sales,buys]=await Promise.all
 async function all(t,order){let out=[];for(let i=0;;i+=1000){let q=db.from(t).select('*').range(i,i+999);if(order)q=q.order(order);if(!['warehouses','stock_balances','recipe_lines','production_orders','production_runs'].includes(t))q=q.is('deleted_at',null);
  const{data,error}=await q;if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
 const nm=v=>{const p=String(v??'').split(' - ');if(LANG==='tr'&&p.length>1)p.push(p.shift());return esc(p[0])+(p.length>1?`<small>${esc(p.slice(1).join(' - '))}</small>`:'')};
-const LEG='<p class="legend"><i></i>الشريط الأصفر: بيانات تقديرية تحتاج تأكيد</p>';
+const LEG='';
 const COL=['#0f6b54','#2a9d8f','#f2a900','#e76f51','#7b6cd9','#8a9a94'];
 const fail=e=>alert('لم يتم التنفيذ: '+e.message);
 function table(heads,rows){return`<div class="wrap"><table><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')||`<tr><td colspan="${heads.length}">لا توجد بيانات بعد</td></tr>`}</table></div>`}
@@ -147,7 +147,7 @@ const NAV=[['','',[['home','fa-house','الرئيسية']]],
  ['الشركة','fa-building',[['company','fa-building','بيانات الشركة']]],
  ['العملاء والمبيعات','fa-users',[['clients','fa-users','العملاء'],['statement','fa-file-invoice-dollar','كشف حساب العميل'],['pos','fa-cash-register','الكاشير'],['newsale','fa-file-circle-plus','فاتورة بيع جديدة'],['sales','fa-receipt','فواتير المبيعات'],['saleslog','fa-chart-line','سجل المبيعات'],['prices','fa-tags','قوائم الأسعار'],['r:salesmen','fa-user-tie','المندوبين'],['commission','fa-percent','عمولات المندوبين'],['r:export','fa-ship','شحنات التصدير'],['r:posm','fa-snowflake','الثلاجات والاستاندات']]],
  ['الموردين والمشتريات','fa-truck',[['suppliers','fa-truck-field','الموردين'],['requests','fa-hand','طلبات الشراء'],['orders','fa-clipboard-list','أوامر الشراء'],['receipts','fa-dolly','أذون الاستلام'],['newpurchase','fa-cart-plus','فاتورة شراء جديدة'],['purchases','fa-cart-shopping','فواتير المشتريات']]],
- ['المخازن','fa-warehouse',[['items','fa-cubes','دليل الأصناف'],['materials','fa-flask-vial','الخامات ومواد التغليف'],['products','fa-cubes','المنتجات'],['stock','fa-layer-group','كل الأرصدة'],['rawstock','fa-boxes-stacked','مخزن الخامات (رولكس)'],['fgstock','fa-pallet','مخزن المنتج التام (رولكس)'],['transfer','fa-right-left','التحويل بين المخازن'],['count','fa-clipboard-check','جرد المخازن'],...WH.map(w=>['wh:'+w,'fa-warehouse',w])]],
+ ['المخازن','fa-warehouse',[['items','fa-cubes','دليل الأصناف'],['materials','fa-flask-vial','الخامات ومواد التغليف'],['products','fa-cubes','المنتجات'],['stock','fa-layer-group','كل الأرصدة'],['rawstock','fa-boxes-stacked','مخزن الخامات'],['fgstock','fa-pallet','مخزن المنتج التام'],['transfer','fa-right-left','التحويل بين المخازن'],['count','fa-clipboard-check','جرد المخازن'],...WH.map(w=>['wh:'+w,'fa-warehouse',w])]],
  ['الجودة','fa-vial-circle-check',[['quality','fa-vial','فحص الجودة'],['recall','fa-bullhorn','استدعاء الدفعة']]],
  ['الإنتاج','fa-industry',[['recipes','fa-flask','التركيبات'],['production','fa-industry','أوامر الإنتاج'],['variance','fa-scale-unbalanced','المعياري مقابل الفعلي'],['r:lines','fa-industry','الخطوط والخزانات'],['r:routes','fa-route','مسارات التصنيع'],['r:machines','fa-gears','الآلات والقوالب'],['r:maintenance','fa-screwdriver-wrench','أوامر الصيانة']]],
  ['المالية والأصول','fa-coins',[['treasury','fa-cash-register','الخزينة: تحصيل وسداد'],['journal','fa-book','قيود اليومية'],['trial','fa-scale-balanced','ميزان المراجعة'],['statements','fa-file-invoice-dollar','القوائم المالية'],['costing','fa-calculator','التكاليف والإهلاك'],['aging','fa-hourglass-half','أعمار الديون'],['profit','fa-chart-line','الربحية'],['r:cash','fa-vault','الصناديق والبنوك'],['r:cheques','fa-money-check','الشيكات والكمبيالات'],['r:liabilities','fa-scale-balanced','التزامات أخرى'],['r:assets','fa-truck-moving','الأصول والمركبات']]],
@@ -156,14 +156,7 @@ const NAV=[['','',[['home','fa-house','الرئيسية']]],
 async function logout(){await db.auth.signOut();location.reload()}
 function render(after){if(page==='rawstock'||page==='fgstock'){location.href=(page==='rawstock'?'raw-material-stock':'finished-goods-stock')+'.html';return}if(page==='home'&&!location.search.includes('signup')){location.href='index.html';return}if(page==='r:employees'){location.href='employees.html';return}if(['clients','suppliers','statement','materials','products','saleslog'].includes(page)){location.href=(page==='saleslog'?'sales':page)+'.html';return}history.replaceState(null,'','#'+encodeURIComponent(page));const link=([k,i,t])=>`<a data-p="${k}" class="item${k===page?' active':''}"><i class="fa-solid ${i}"></i> ${t}</a>`;
  const groups=NAV.map(([g,i,all])=>[g,i,all.filter(x=>allowed(x[0]))]).filter(x=>x[2].length);
- $('#nav').classList.remove('open');
- $('#nav').innerHTML=`<div class="brand"><div class="mark"><i class="fa-solid fa-industry"></i></div><div class="text">نظام المصنع<span>MGCHEM</span></div></div><div class="menu"><div class="menu-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="ns" placeholder="ابحث في القائمة…"></div>`+
- groups.map(([g,i,l])=>{if(!g)return l.map(link).join('');const on=l.some(x=>x[0]===page);return`<div class="group${on?' open has-active':''}"><button type="button" class="group-head"><i class="fa-solid ${i} gicon"></i><span class="glabel">${g}</span><span class="gcount">${l.length}</span><i class="fa-solid fa-chevron-down chev"></i></button><div class="group-body">${l.map(link).join('')}</div></div>`}).join('')+
- `</div><div class="footer"><div class="user"><div class="avatar">${esc(me.name?.[0])}</div><div class="info"><div class="name">${esc(me.name)}</div><div class="role">${me.role==='admin'?'مدير النظام':'موظف'}</div></div><button class="logout" title="خروج"><i class="fa-solid fa-arrow-right-from-bracket"></i></button></div></div>`;
- $('#nav').querySelectorAll('a[data-p]').forEach(b=>b.onclick=()=>{const f={newsale:'add-invoice.html',newpurchase:'purchases.html',treasury:'treasury.html',recipes:'formulations.html',production:'production-orders.html',quality:'quality.html'}[b.dataset.p];if(f&&me.role==='admin')return void(location.href=f);page=b.dataset.p;render()});
- $('#nav').querySelectorAll('.group-head').forEach(b=>b.onclick=()=>b.parentNode.classList.toggle('open'));
- $('#nav .logout').onclick=logout;
- $('#ns').oninput=e=>{const v=e.target.value.toLowerCase();$('#nav .menu').classList.toggle('searching',!!v);$('#nav').querySelectorAll('a.item').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(v));$('#nav').querySelectorAll('.group').forEach(d=>d.hidden=!d.querySelector('a.item:not([hidden])'))};
+ syncShell();
  $('#main').textContent='جار التحميل…';
  Promise.resolve(page==='r:maintenance'?maintenance():page==='payroll'?payroll():page==='costing'?costing():page==='statements'?statements():page==='journal'?journal():page==='trial'?trial():page==='variance'?variance():page==='aging'?aging():page==='profit'?profit():page==='production'?production():page==='pos'?pos():page==='commission'?commission():page==='quality'?quality():page==='recall'?recall():page==='requests'?requests():page==='receipts'?receipts():page==='orders'?orders():page==='prices'?prices():page==='transfer'?transfer():page==='count'?count():page==='users'?users():page==='audit'?audit():page==='treasury'?treasury():page==='import'?importer():page==='company'?company():page.startsWith('r:')?register(page.slice(2)):page.startsWith('wh:')?stock(page.slice(3)):page==='home'?home():page==='purchases'||page==='sales'?invoiceList(page):page==='newsale'?invoiceNew('sales'):page==='newpurchase'?invoiceNew('purchases'):page==='recipes'?recipes():page==='stock'?stock():crud(page)).then(()=>page!=='home'&&tools()).then(()=>typeof after==='function'&&after()).catch(e=>$('#main').textContent='تعذر التحميل: '+e.message)}
 async function recipes(){const[items,lines,moves]=await Promise.all([all('items','code'),all('recipe_lines'),all('stock_movements','created_at')]);
@@ -552,9 +545,11 @@ $('#go').onclick=async()=>{const le=$('#le'),email=$('#em').value.trim(),passwor
   start()};
 $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
 startLang();
-$('#tg').onclick=()=>{const m=$('#app').classList.toggle('mini');try{localStorage.setItem('mini',m?'1':'')}catch(e){}};
-try{if(localStorage.getItem('mini'))$('#app').classList.add('mini')}catch(e){}
 start();
 
-document.addEventListener('click',e=>{if(e.target.closest('#tg')&&innerWidth<=768)$('#nav').classList.toggle('open')});
+// القائمة نفسها بتاعة باقي الصفحات (sidebar.js): هنا بس الصلاحيات واسم المستخدم
+function syncShell(){window.rlxSyncActive?.();const m=$('#sidebar');if(!m)return;m.classList.remove('open');$('#sidebarOverlay')?.classList.remove('active');document.body.style.overflow='';
+ m.querySelectorAll('a.item').forEach(x=>{const h=x.getAttribute('href'),k=h.startsWith('app.html#')?decodeURIComponent(h.slice(9)):null;if(k&&!allowed(k))x.style.display='none'});
+ $('#sidebarUserName').textContent=me.name||'';$('#sidebarAvatar').textContent=me.name?.[0]||'';$('#sidebarUserRole').textContent=me.role==='admin'?'مدير':'موظف';
+ if(me.role==='admin'){$('#rlxBackupBtn').style.display='';window.rlxTool=n=>n==='print'?print():backup($('#rlxBackupBtn'))}}
 addEventListener('hashchange',()=>{page=decodeURIComponent(location.hash.slice(1))||'home';if(me)render()});

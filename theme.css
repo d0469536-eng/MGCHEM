@@ -199,3 +199,11 @@
     --font-serif: 'Marcellus', 'Cairo', serif;
     --scale-factor: 1;
 }
+
+/* انتقال ثابت بين الصفحات: من غير ومضة بيضاء، والقائمة تفضل في مكانها */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .12s; }
+@media screen { #sidebar { view-transition-name: rlx-sidebar; } }
+::view-transition-group(rlx-sidebar) { animation: none; }
+::view-transition-old(rlx-sidebar) { display: none; }
+::view-transition-new(rlx-sidebar) { animation: none; }
